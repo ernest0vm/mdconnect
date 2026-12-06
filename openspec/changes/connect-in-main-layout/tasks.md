@@ -36,9 +36,9 @@
   - after an unplug, the replug hint shows;
   - the failure message for no device found shows (usb-device-access: "Failure message").
 
-  With `?demo`, check Exit and the replug hint. Check the rest in the desktop app.
+  With `?demo`, check Exit. The replug hint appears only in the web app, for a device without a USB serial number (`replugHint`), so check it there with a real deck (3.2); check the failure message in the desktop app (3.1).
 
-  Partly checked with `?demo`: after Exit from More the card returned and More was gone. **Still open:** the replug hint and the failure message, which need a real device (desktop app, 3.1).
+  Partly checked with `?demo`: after Exit from More the card returned and More was gone. **Still open:** the replug hint (web app, 3.2) and the failure message (desktop app, 3.1), which need a real device.
 
 - [x] 2.6 Add a line to `CHANGELOG.md`. Verify that the repo-policy tests pass.
 
@@ -46,5 +46,7 @@
 
 - [ ] 3.1 **Desktop app on macOS:**
   1. Open the app with no device. Check the layout, then connect a deck through the chooser.
-  2. Unplug the deck. Check that the card returns with the replug hint.
-  3. Open Settings from the header before connecting.
+  2. Unplug the deck. Check that the card returns; the desktop app shows no replug hint, since it reconnects by itself.
+  3. Connect with no deck plugged in. Check the "no supported MiniDisc device was found" message in the card.
+  4. Open Settings from the header before connecting.
+- [ ] 3.2 **Web app in Chrome**, with a deck that has no USB serial number: connect it, unplug it, and check that the card shows the replug hint.

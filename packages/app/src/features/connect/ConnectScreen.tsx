@@ -147,6 +147,15 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
           focusAfterConnect.current = !connected && document.activeElement === event.currentTarget;
           requestDevice();
         }}
+        onBlur={(event) => {
+          // Focus that leaves the button while it stays on the page went where the user put it
+          // (another control, or plain content), so it is not moved later. A button that is
+          // removed because the device appeared keeps the intent.
+          const button = event.currentTarget;
+          queueMicrotask(() => {
+            if (button.isConnected) focusAfterConnect.current = false;
+          });
+        }}
       >
         {connected ? 'Connect another device' : 'Connect device'}
       </GlassButton>

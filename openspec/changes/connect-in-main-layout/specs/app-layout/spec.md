@@ -68,4 +68,4 @@ With no device connected, the header SHALL show "mdconnect" and Settings. The di
 #### Scenario: After connecting
 
 - **WHEN** the user connects a device from the card
-- **THEN** the card gives way to the disc summary, the header gains the device name, USB ID, Connect another device and More, and focus moves to Connect another device
+- **THEN** the card gives way to the disc summary, the header gains the device name, USB ID, Connect another device and More, and focus moves to Connect another device if the card's Connect device still had focus when the device appeared; focus the user moved elsewhere stays there
