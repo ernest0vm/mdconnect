@@ -1,0 +1,39 @@
+# Tasks
+
+## 1. Shared pieces
+
+- [ ] 1.1 Add `TRACK_ACTIONS` in `features/disc/track-actions.ts`: the toolbar's labels in order. Use it for the labels in `DiscEditor`. Verify with a test on its order, and with the existing disc tests still passing.
+- [ ] 1.2 Move `DiscAreas` and `TRACKS_REGION_ID` out of `DiscPanel.tsx` into `features/disc/DiscAreas.tsx`, unchanged, and import them back. Verify that `yarn check:affected` passes and that `?demo` still shows the disc summary and tracks.
+- [ ] 1.3 Add `connect-view.ts` with the player blocker "Connect a device to play." and the tracks text "Connect a device to see and edit its tracks.". Verify with tests (app-layout: "Controls before connecting", "First open").
+
+## 2. Layout before connecting
+
+- [ ] 2.1 Add `ConnectAreas`:
+  - the connect card in the Disc region: an `h2`, the prompt or the device with its badge, the alerts, Connect device with its spinner;
+  - the disabled `PlayerBar`;
+  - the disabled toolbar from `TRACK_ACTIONS`;
+  - the empty state in the Tracks region.
+
+  Check with `?demo` before connecting (app-layout: "First open", "Controls before connecting"; usb-device-access: "Card in the main layout").
+
+- [ ] 2.2 Make `ConnectScreen` always render `PageShell layout="app"`, with the header and the shared grid around `ConnectAreas` or `DiscPanel`, and no More menu without a device. Check with `?demo` that Settings is in the header before connecting and that the connected screen is unchanged (app-settings: "Connect screen", "Disc screen"; app-layout: "Device connected").
+- [ ] 2.3 Move focus to Connect another device after connecting when Connect device had focus. Check with `?demo` by keyboard (app-layout: "After connecting").
+- [ ] 2.4 Check with `?demo` at these widths, with no horizontal scroll at any of them (app-layout: "Desktop window before connecting", "Phone width before connecting", "Tablet width"):
+  - 1200 px: two columns;
+  - 800 px: one column;
+  - 375 and 320 px: one column.
+- [ ] 2.5 Check that the alerts still show in the card:
+  - after Exit from the More menu, the card returns;
+  - after an unplug, the replug hint shows;
+  - the failure message for no device found shows (usb-device-access: "Failure message").
+
+  With `?demo`, check Exit and the replug hint. Check the rest in the desktop app.
+
+- [ ] 2.6 Add a line to `CHANGELOG.md`. Verify that the repo-policy tests pass.
+
+## 3. Manual verification
+
+- [ ] 3.1 **Desktop app on macOS:**
+  1. Open the app with no device. Check the layout, then connect a deck through the chooser.
+  2. Unplug the deck. Check that the card returns with the replug hint.
+  3. Open Settings from the header before connecting.
