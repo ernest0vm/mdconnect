@@ -229,7 +229,12 @@ function RecognitionSection() {
 }
 
 /** The header's Settings control: its sections, applied as they change. */
-export function SettingsDialog() {
+export function SettingsDialog({
+  variant = 'ghost',
+}: {
+  /** `soft` beside the header's other buttons; `ghost` beside the footer. */
+  readonly variant?: 'ghost' | 'soft';
+} = {}) {
   const { saved: uploadsSaved } = useUploadPreferences();
   const { saved: recognitionSaved } = useRecognitionPreferences();
   const saveProblem = saveFailedText({ uploads: uploadsSaved, recognition: recognitionSaved });
@@ -237,7 +242,7 @@ export function SettingsDialog() {
     <GlassDialog>
       {/* The trigger is where Radix returns focus when the dialog closes. */}
       <GlassDialogTrigger asChild>
-        <GlassButton variant="ghost" size="sm">
+        <GlassButton variant={variant} size="sm">
           Settings
         </GlassButton>
       </GlassDialogTrigger>

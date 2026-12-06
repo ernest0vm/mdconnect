@@ -4,13 +4,14 @@ import { GlassBadge } from '@mdconnect/ui/components/glassyui/glass-badge';
 import { GlassButton } from '@mdconnect/ui/components/glassyui/glass-button';
 import { GlassCheckbox } from '@mdconnect/ui/components/glassyui/glass-checkbox';
 import { GlassMeter } from '@mdconnect/ui/components/glassyui/glass-meter';
-import { GlassPanel } from '@mdconnect/ui/components/glassyui/glass-panel';
 import { GlassSpinner } from '@mdconnect/ui/components/glassyui/glass-spinner';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { PlatformRecordingFolders, UsbDeviceHandle } from '../../platform';
 import { Action } from './Action';
+import { DiscAreas, TRACKS_REGION_ID } from './DiscAreas';
+import { TRACK_ACTIONS } from './track-actions';
 import { csvFileName, formatCsv, importPlan, parseCsv, reviewImport, type CsvRow } from './csv';
 import { DeleteDialog } from './DeleteDialog';
 import { DiscMenu, menuTrigger } from './DiscMenu';
@@ -71,7 +72,6 @@ import { useRecordFlow } from '../recording/useRecordFlow';
 import { useUploadFlow, type UploadFlow } from '../upload/useUploadFlow';
 
 /** The tracks region, a focus target that outlives the rows in it. */
-const TRACKS_REGION_ID = 'disc-tracks';
 
 type Dialog =
   | { readonly kind: 'rename-disc' }
@@ -80,52 +80,6 @@ type Dialog =
   | { readonly kind: 'new-group'; readonly tracks: readonly number[] }
   | { readonly kind: 'rename-group'; readonly track: number }
   | { readonly kind: 'delete'; readonly tracks: readonly number[]; readonly fromMenu?: boolean };
-
-/** The two grid areas the disc fills in the connected layout: its summary and its tracks. */
-function DiscAreas({
-  summary,
-  tracks,
-  busy,
-  upload,
-}: {
-  readonly summary: ReactNode;
-  readonly tracks: ReactNode;
-  readonly busy: boolean;
-  /** Makes both areas a drop target for audio files. */
-  readonly upload?: Pick<UploadFlow, 'dropZone' | 'dragging'>;
-}) {
-  // Outlines both areas while files are dragged over them.
-  const dropTarget =
-    upload?.dragging === true
-      ? 'outline-2 outline-dashed outline-indigo-600 dark:outline-indigo-300'
-      : '';
-  return (
-    <>
-      <GlassPanel
-        role="region"
-        aria-label="Disc"
-        // It scrolls on its own in two columns; scrollable regions must be reachable by keyboard.
-        tabIndex={0}
-        className={`flex shrink-0 flex-col gap-3 p-4 lg:min-h-0 lg:overflow-y-auto ${dropTarget}`}
-        {...upload?.dropZone}
-      >
-        {summary}
-      </GlassPanel>
-      <GlassPanel
-        role="region"
-        aria-label="Tracks"
-        id={TRACKS_REGION_ID}
-        // Where focus goes after the tracks it was on are deleted.
-        tabIndex={-1}
-        aria-busy={busy}
-        className={`flex min-h-96 flex-1 flex-col gap-3 p-4 lg:min-h-0 ${dropTarget}`}
-        {...upload?.dropZone}
-      >
-        {tracks}
-      </GlassPanel>
-    </>
-  );
-}
 
 interface EditorProps {
   readonly disc: DiscView;
@@ -356,7 +310,7 @@ function DiscEditor({
             </GlassButton>
           )}
           <Action
-            label="Rename"
+            label={TRACK_ACTIONS.rename}
             blocked={locked || single === undefined}
             describedBy={reasonId}
             onRun={() => {
@@ -364,7 +318,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label="Move up"
+            label={TRACK_ACTIONS.moveUp}
             blocked={locked || single === undefined || single === 0}
             describedBy={reasonId}
             onRun={() => {
@@ -372,7 +326,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label="Move down"
+            label={TRACK_ACTIONS.moveDown}
             blocked={locked || single === undefined || single === raw.trackCount - 1}
             describedBy={reasonId}
             onRun={() => {
@@ -380,7 +334,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label="Group"
+            label={TRACK_ACTIONS.group}
             blocked={locked || grouping.kind !== 'plan'}
             describedBy={
               grouping.kind === 'invalid' && selection.size > 0 ? `${reasonId}-group` : reasonId
@@ -390,7 +344,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label="Delete"
+            label={TRACK_ACTIONS.delete}
             blocked={locked || selection.size === 0}
             describedBy={reasonId}
             onRun={() => {
@@ -398,7 +352,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label="Record"
+            label={TRACK_ACTIONS.record}
             blocked={recordReason !== null}
             describedBy={`${reasonId}-record`}
             onRun={() => {
@@ -406,7 +360,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label="Identify"
+            label={TRACK_ACTIONS.identify}
             blocked={identifyReason !== null}
             describedBy={`${reasonId}-identify`}
             onRun={() => {
