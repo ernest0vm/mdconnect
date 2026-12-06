@@ -42,6 +42,10 @@
 
 - [x] 2.6 Add a line to `CHANGELOG.md`. Verify that the repo-policy tests pass.
 
+- [x] 2.7 Add the MD Connect logo at the start of the header, in the text colour. Check with `?demo` in the Light and Dark appearances, and that the heading is named "MD Connect" (app-layout: "Light and dark themes", "Assistive technology").
+
+  Checked on `yarn dev:web`: the logo is the text colour in both appearances (dark on Light, white on Dark), 28 px high, before the device name once connected, and the page has no horizontal scroll at 320 px. Its SVG has `role="img"` and the label "MD Connect".
+
 ## 3. Manual verification
 
 - [ ] 3.1 **Desktop app on macOS:**

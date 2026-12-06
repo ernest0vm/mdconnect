@@ -5,6 +5,7 @@ import { GlassSpinner } from '@mdconnect/ui/components/glassyui/glass-spinner';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import type { Platform, UsbConnectionEventLike } from '../../platform';
+import { Logo } from '../../Logo';
 import { PageShell } from '../../PageShell';
 import { AboutDialog } from '../about/AboutDialog';
 import { ChangelogDialog } from '../changelog/ChangelogDialog';
@@ -177,7 +178,9 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
       layout="app"
       header={
         <>
-          <h1 className="text-base font-semibold">mdconnect</h1>
+          <h1 className="shrink-0">
+            <Logo className="h-7 w-auto" />
+          </h1>
           {connected && (
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate text-base font-medium">{state.device.name}</span>

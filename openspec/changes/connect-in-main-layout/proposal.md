@@ -19,6 +19,7 @@ Before a MiniDisc is connected, mdconnect shows a small card in the middle of an
   - the player controls show unavailable, saying "Connect a device to play.";
   - the track toolbar (Rename, Move up, Move down, Group, Delete, Record, Identify) shows unavailable, saying "Connect a device to see and edit its tracks.";
   - the track area shows that empty state where the tracks would be.
+- **Logo in the header:** the MD Connect logo, drawn in the style of Sony's NetMD logo, replaces the app name as text at the start of the header. It follows the theme: dark on the light theme, light on the dark one.
 - **Settings in the header:** Settings moves from beside the footer into the header on this screen. On both screens it sits right after the header's other buttons (More, once connected), in their style instead of a plainer one. The unsupported-browser page keeps its centered card.
 - **Unchanged:**
   - connecting, switching devices, unplugging and Exit work as now;

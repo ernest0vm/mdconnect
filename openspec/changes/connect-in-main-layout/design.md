@@ -42,6 +42,16 @@
 
 Alternative considered: keeping the centered card and only restyling it. That does not make the player the default view, which is what was asked.
 
+### 1b. The header logo
+
+`Logo` (`packages/app/src/Logo.tsx`) is the MD Connect wordmark as an inline SVG.
+
+- **Shapes:** its M, D, e and t are Sony's NetMD glyphs; C, o, n and c are drawn as filled outlines with the same weight, corner radii and heights. The frame is the logo's own rounded rectangle, widened to fit.
+- **Colour:** the letters are filled, and the frame stroked, with `currentColor`. It therefore follows the header's text colour (`text-slate-900`, `dark:text-slate-100`) through the theme with no second file.
+- **Accessibility:** it sits in the header's `h1` with `role="img"` and the label "MD Connect".
+
+A light (black) and a dark (white) SVG file of the same drawing were delivered for use outside the app.
+
 ### 2. The disc columns become a shared component
 
 `DiscAreas` moves out of `DiscPanel.tsx` into `features/disc/DiscAreas.tsx` and is exported, with `TRACKS_REGION_ID`. `DiscPanel` imports it unchanged.

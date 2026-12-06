@@ -51,14 +51,28 @@ Below 1024 CSS pixels the whole-window layout, with or without a device connecte
 
 ## ADDED Requirements
 
+### Requirement: Header logo
+
+The header SHALL start with the MD Connect logo, the NetMD-style wordmark in its frame, in place of the app name as text, before and after a device is connected. It SHALL take the header's text colour, dark on the light theme and light on the dark theme, and SHALL be named "MD Connect" for assistive technology.
+
+#### Scenario: Light and dark themes
+
+- **WHEN** the user switches Appearance from Light to Dark
+- **THEN** the logo turns from dark to light with the header's text
+
+#### Scenario: Assistive technology
+
+- **WHEN** a screen reader reads the page heading
+- **THEN** it says "MD Connect"
+
 ### Requirement: Layout before connecting
 
-With no device connected, the header SHALL show "mdconnect" and Settings. The disc summary's place SHALL hold the connect card. The player controls SHALL be shown unavailable, saying "Connect a device to play.", and the track toolbar SHALL be shown unavailable, saying "Connect a device to see and edit its tracks.", which the track area SHALL also show where the tracks would be. No More menu SHALL be shown.
+With no device connected, the header SHALL show the MD Connect logo and Settings. The disc summary's place SHALL hold the connect card. The player controls SHALL be shown unavailable, saying "Connect a device to play.", and the track toolbar SHALL be shown unavailable, saying "Connect a device to see and edit its tracks.", which the track area SHALL also show where the tracks would be. No More menu SHALL be shown.
 
 #### Scenario: First open
 
 - **WHEN** the app opens with no device connected
-- **THEN** the header shows "mdconnect" and Settings, the connect card is where the disc summary goes, and the track area says "Connect a device to see and edit its tracks."
+- **THEN** the header shows the MD Connect logo and Settings, the connect card is where the disc summary goes, and the track area says "Connect a device to see and edit its tracks."
 
 #### Scenario: Controls before connecting
 
