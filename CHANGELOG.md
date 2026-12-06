@@ -18,4 +18,5 @@ All notable changes to mdconnect are listed here, newest first. The format follo
 - Identify the songs on a disc and turn them into track titles: by listening to the deck with Shazam (desktop app) or AcoustID, or by searching MusicBrainz by name.
 - Settings: theme and transparency, full-width title fields on or off, the defaults for adding tracks, and withdrawing consent to the online encoder.
 - See what changed in each version in the Changelog, which opens by itself once after an update.
+- The player layout is shown from the start: before a device is connected, the connect card sits where the disc summary goes, with the player and track actions shown unavailable. Settings sits next to More in the same style.
 - Links to the MiniDisc guide, the source code and donations in the More menu.

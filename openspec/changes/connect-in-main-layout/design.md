@@ -38,7 +38,7 @@
 | Header  | "mdconnect"                     | "mdconnect", device name, USB ID badge, Connect another device, the More menu slot |
 | Columns | `ConnectAreas`, described below | `DiscPanel`, as today                                                              |
 
-Settings stays where `PageShell` puts it, at the end of the header, in both states. Alerts, the chooser and the About and Changelog dialogs stay where they are. The grid wrapper becomes shared, rendered once around either content, so its classes exist in one place.
+`PageShell`'s app layout gains an `actions` slot. It renders the actions and then Settings as one group at the end of the header, with Settings as a `soft` button like More. Before, Settings was a `ghost` button outside that group, which looked different and could wrap away from More. `ConnectScreen` passes Connect another device and the More slot as the actions once a device is open. Alerts, the chooser and the About and Changelog dialogs stay where they are. The grid wrapper becomes shared, rendered once around either content, so its classes exist in one place.
 
 Alternative considered: keeping the centered card and only restyling it. That does not make the player the default view, which is what was asked.
 

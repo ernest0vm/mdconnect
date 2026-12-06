@@ -19,7 +19,7 @@ Before a MiniDisc is connected, mdconnect shows a small card in the middle of an
   - the player controls show unavailable, saying "Connect a device to play.";
   - the track toolbar (Rename, Move up, Move down, Group, Delete, Record, Identify) shows unavailable, saying "Connect a device to see and edit its tracks.";
   - the track area shows that empty state where the tracks would be.
-- **Settings in the header:** Settings moves from beside the footer into the header on this screen. The unsupported-browser page keeps its centered card.
+- **Settings in the header:** Settings moves from beside the footer into the header on this screen. On both screens it sits right after the header's other buttons (More, once connected), in their style instead of a plainer one. The unsupported-browser page keeps its centered card.
 - **Unchanged:**
   - connecting, switching devices, unplugging and Exit work as now;
   - when a device connects, its name, USB ID and Connect another device appear in the header as today.

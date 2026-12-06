@@ -1,7 +1,6 @@
 import { GlassAlert } from '@mdconnect/ui/components/glassyui/glass-alert';
 import { GlassBadge } from '@mdconnect/ui/components/glassyui/glass-badge';
 import { GlassButton } from '@mdconnect/ui/components/glassyui/glass-button';
-import { GlassPanel } from '@mdconnect/ui/components/glassyui/glass-panel';
 import { GlassSpinner } from '@mdconnect/ui/components/glassyui/glass-spinner';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
@@ -15,13 +14,15 @@ import { endingNotice } from '../recognition/identify-view';
 import { summaryLines } from '../recording/record-view';
 import type { RecordingSummary } from '../recording/session';
 import { ChooserDialog } from './ChooserDialog';
+import { ConnectAreas } from './ConnectAreas';
 import { connectReducer, formatUsbId, initialConnectState } from './connect-state';
 import { ConnectionController } from './connection-controller';
 import { connectPrompt, guidanceFor, replugHint } from './guidance';
 
 /**
- * The walking-skeleton screen: connect a MiniDisc device and show it, or explain why not.
- * Connection logic lives in ConnectionController; this component renders its state.
+ * The main screen: the player layout, with the connect card in place of the disc summary until a
+ * device is connected, then the device's disc. Connection logic lives in ConnectionController;
+ * this component renders its state.
  */
 export function ConnectScreen({ platform }: { readonly platform: Platform }) {
   const [state, dispatch] = useReducer(connectReducer, initialConnectState);
@@ -33,6 +34,10 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
   /** Identification the device's disconnection stopped, reported until the next one starts. */
   const [identifyInterrupted, setIdentifyInterrupted] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
+  /** Connect another device, where focus goes after connecting from the card's button. */
+  const headerConnect = useRef<HTMLButtonElement>(null);
+  /** Whether the card's Connect device had focus when the last request started. */
+  const focusAfterConnect = useRef(false);
   const controller = useMemo(
     () => new ConnectionController(platform.usb, platform.deviceKinds, dispatch),
     [platform.usb, platform.deviceKinds],
@@ -81,6 +86,14 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
           deviceKinds: platform.deviceKinds,
         });
 
+  // Once the device is shown, focus moves from the card's button (now gone) to the header's.
+  const shownDevice = state.device;
+  useEffect(() => {
+    if (shownDevice === null || !focusAfterConnect.current) return;
+    focusAfterConnect.current = false;
+    headerConnect.current?.focus();
+  }, [shownDevice]);
+
   const hint = replugHint(state, platform.kind);
   // The controller sets the open device before dispatching `connected`, so it is current here.
   const openDevice = state.device === null ? null : controller.openDevice();
@@ -116,15 +129,22 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
       )}
     </>
   );
+  const connected = openDevice !== null && state.device !== null;
   const connectButton = (
     <div className="flex items-center gap-3">
       <GlassButton
-        variant={state.device ? 'soft' : 'primary'}
-        size={state.device ? 'sm' : 'md'}
+        ref={connected ? headerConnect : undefined}
+        variant={connected ? 'soft' : 'primary'}
+        size={connected ? 'sm' : 'md'}
         disabled={state.requesting}
-        onClick={requestDevice}
+        onClick={(event) => {
+          // The card's button goes away once the device is shown; focus then follows to the
+          // header's Connect another device.
+          focusAfterConnect.current = !connected && document.activeElement === event.currentTarget;
+          requestDevice();
+        }}
       >
-        {state.device ? 'Connect another device' : 'Connect device'}
+        {connected ? 'Connect another device' : 'Connect device'}
       </GlassButton>
       {state.requesting && <GlassSpinner label="Connecting" size="sm" />}
     </div>
@@ -138,30 +158,36 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
     />
   );
 
-  if (openDevice !== null && state.device) {
-    return (
-      <PageShell
-        commit={platform.buildCommit}
-        layout="app"
-        header={
-          <>
-            <h1 className="text-base font-semibold">mdconnect</h1>
+  return (
+    <PageShell
+      commit={platform.buildCommit}
+      layout="app"
+      header={
+        <>
+          <h1 className="text-base font-semibold">mdconnect</h1>
+          {connected && (
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate text-base font-medium">{state.device.name}</span>
               <GlassBadge tone="green" className="shrink-0 font-mono">
                 {formatUsbId(state.device.vendorId, state.device.productId)}
               </GlassBadge>
             </span>
-            <span className="flex items-center gap-2 sm:ml-auto">
-              {connectButton}
-              <span ref={setMenuSlot} className="contents" />
-            </span>
+          )}
+        </>
+      }
+      actions={
+        connected && (
+          <>
+            {connectButton}
+            <span ref={setMenuSlot} className="contents" />
           </>
-        }
-      >
-        <div className="flex h-full min-h-0 flex-col gap-3 pb-2">
-          {alerts}
-          <div className="flex min-h-0 flex-1 flex-col gap-4 lg:grid lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+        )
+      }
+    >
+      <div className="flex h-full min-h-0 flex-col gap-3 pb-2">
+        {connected && alerts}
+        <div className="flex min-h-0 flex-1 flex-col gap-4 lg:grid lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+          {connected ? (
             <DiscPanel
               key={deviceKey(openDevice)}
               device={openDevice}
@@ -180,50 +206,43 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
                 controller.exit(device);
               }}
             />
-          </div>
+          ) : (
+            <ConnectAreas
+              prompt={connectPrompt(platform.deviceKinds)}
+              device={
+                state.device === null
+                  ? null
+                  : {
+                      name: state.device.name,
+                      usbId: formatUsbId(state.device.vendorId, state.device.productId),
+                    }
+              }
+              alerts={alerts}
+              connect={connectButton}
+            />
+          )}
         </div>
-        {chooser}
-        {aboutOpen && (
-          <AboutDialog
-            returnFocus={() => menuTrigger(menuSlot)}
-            version={platform.version}
-            commit={platform.buildCommit}
-            onClose={() => {
-              setAboutOpen(false);
-            }}
-          />
-        )}
-        {changelogOpen && (
-          <ChangelogDialog
-            title="Changelog"
-            returnFocus={() => menuTrigger(menuSlot)}
-            onClose={() => {
-              setChangelogOpen(false);
-            }}
-          />
-        )}
-      </PageShell>
-    );
-  }
-
-  return (
-    <PageShell commit={platform.buildCommit}>
-      <GlassPanel className="flex w-full flex-col gap-4 p-6">
-        <h1 className="text-xl font-semibold">Connect your MiniDisc</h1>
-        {state.device ? (
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-base font-medium">{state.device.name}</span>
-            <GlassBadge tone="green" className="font-mono">
-              {formatUsbId(state.device.vendorId, state.device.productId)}
-            </GlassBadge>
-          </div>
-        ) : (
-          <p className="text-sm opacity-80">{connectPrompt(platform.deviceKinds)}</p>
-        )}
-        {alerts}
-        {connectButton}
-        {chooser}
-      </GlassPanel>
+      </div>
+      {chooser}
+      {aboutOpen && (
+        <AboutDialog
+          returnFocus={() => menuTrigger(menuSlot)}
+          version={platform.version}
+          commit={platform.buildCommit}
+          onClose={() => {
+            setAboutOpen(false);
+          }}
+        />
+      )}
+      {changelogOpen && (
+        <ChangelogDialog
+          title="Changelog"
+          returnFocus={() => menuTrigger(menuSlot)}
+          onClose={() => {
+            setChangelogOpen(false);
+          }}
+        />
+      )}
     </PageShell>
   );
 }
