@@ -91,7 +91,11 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
   useEffect(() => {
     if (shownDevice === null || !focusAfterConnect.current) return;
     focusAfterConnect.current = false;
-    headerConnect.current?.focus();
+    // Only when focus went away with the card's button: a request that was cancelled leaves the
+    // flag set, and a later automatic connect must not pull focus from where the user is.
+    if (document.activeElement === null || document.activeElement === document.body) {
+      headerConnect.current?.focus();
+    }
   }, [shownDevice]);
 
   const hint = replugHint(state, platform.kind);
