@@ -5,11 +5,11 @@ import { useMessages } from './features/language/LanguageContext';
 export function SourceFooter({ commit }: { readonly commit: string }) {
   const m = useMessages();
   return (
-    <footer className="text-xs opacity-80">
+    <p className="text-xs opacity-80">
       {m.shell.freeSoftware(licenseName)}{' '}
       <a className="underline" href={sourceLink(commit)} target="_blank" rel="noreferrer">
         {m.shell.sourceCode}
       </a>
-    </footer>
+    </p>
   );
 }

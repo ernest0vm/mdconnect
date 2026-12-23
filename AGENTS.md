@@ -13,6 +13,7 @@ The skills and `/opsx` commands named below are Markdown files in `.claude/skill
 - `packages/netmd`: NetMD protocol (reading the disc, editing titles, tracks and groups, playback and uploads), a TypeScript port of part of netmd-js (GPL-2.0, upstream attribution in each file). No React, DOM or Node imports, and no other workspace.
 - `packages/ui`: shadcn/ui + GlassyUI components and theme tokens.
 - `packages/app`: React screens and feature logic, written against `Platform`.
+- `packages/e2e`: browser tests (Playwright and axe) of the web app with the demo device.
 - `packages/tsconfig`, `packages/repo-policy`: shared TS config and executable repo rules.
 
 ## Commands
@@ -20,6 +21,7 @@ The skills and `/opsx` commands named below are Markdown files in `.claude/skill
 - `yarn check:affected`: format, lint, types, tests and OpenSpec validation for what changed relative to `main` (committed and uncommitted). Run this before calling a task done.
 - `yarn check`: the same checks for the whole repo (CI runs this on `main`).
 - `yarn lint` / `yarn format:check` / `yarn typecheck` / `yarn test`: one check across the repo through turbo.
+- `yarn e2e`: the browser tests, against the development server and the production build. The first time, install the browser with `yarn workspace @mdconnect/e2e playwright install --only-shell chromium`.
 - `yarn lint:fix` / `yarn format`: autofix.
 - `yarn workspace <pkg> vitest run <file>`: run one test file.
 
@@ -29,7 +31,7 @@ The skills and `/opsx` commands named below are Markdown files in `.claude/skill
 - Root-level files are checked by `root:*` scripts (registered as `//#root:*` turbo tasks). Root ESLint/Prettier ignore `apps/**` and `packages/**`, which the workspaces check themselves.
 - Files in `turbo.json` `globalDependencies` (root `package.json`, `.yarnrc.yml`, `packages/tsconfig/*.json`, ESLint/Prettier configs, `.husky/**`) mark every workspace and root task as affected. With `futureFlags.affectedUsingTaskInputs`, a task's `inputs` also decide whether it is affected: `@mdconnect/repo-policy#test` lists every workspace `package.json` / `tsconfig.json` and `lint-staged.config.mjs`, and root `root:*` tasks exclude `apps/**` and `packages/**`. When a check reads files outside its package, add them to that task's `inputs`.
 - Pre-commit: `lint-staged --concurrent false --hide-all` fixes staged files, then runs `turbo run root:typecheck typecheck test --affected` on the staged snapshot only (unstaged edits and untracked files are hidden).
-- CI: `.github/workflows/code-quality.yml` runs `check:affected` on pull requests (base `origin/<base_ref>` via `TURBO_SCM_BASE`) and `check` on `main`. `.github/workflows/release.yml` builds the installers for a version tag, and for pull requests that change the packaging.
+- CI: `.github/workflows/code-quality.yml` runs `check:affected` on pull requests (base `origin/<base_ref>` via `TURBO_SCM_BASE`) and `check` on `main`. `.github/workflows/release.yml` builds the installers for a version tag, and for pull requests that change the packaging. `.github/workflows/e2e.yml` runs `yarn e2e` on pull requests that change more than documentation or planning files; a failed run keeps its report.
 
 ## Rules
 
@@ -38,10 +40,12 @@ The skills and `/opsx` commands named below are Markdown files in `.claude/skill
   - **Protect main** (no bypass): PR required, the Code quality check must pass with the branch up to date, no force pushes or deletion.
   - **Require review on main** (repo admins may bypass, only when merging a PR): 1 approval and resolved review threads. The approval comes from CodeRabbit (`.coderabbit.yaml`, `auto_approvals`) once its blocking threads are resolved and the latest commit is reviewed. Pushes dismiss stale approvals; with fewer than 10 repo stars, trigger a review with `@coderabbitai review`.
   - If CodeRabbit is unavailable, the maintainer can merge with `gh pr merge <n> --admin`. That skips only the review ruleset; CI is still required. Only the maintainer decides to use it. Work on a feature branch (`feat/…`, `fix/…`, `chore/…`, `docs/…`).
+- **Clean up after every merge.** Pull `main`; delete the merged branches, never `main` or the base of another open PR (point that PR at `main` first); remove the worktrees the work used; and delete the reports, screenshots and caches it left, never anything tracked by git. Delete branches with `git branch -d`, which refuses one that isn't merged, and look for uncommitted changes and `.env` files before removing a worktree.
 - **Code review on every PR.** Before opening a PR, and again after any push that changes its code, run `/code-review` on the branch. Fix each finding or state why it was not applied, and fill the "Code review" section of the PR template.
 - Package manager is **Yarn 4** (never npm/pnpm). `npmMinimalAgeGate: 7d` rejects versions younger than 7 days; do not bypass it. When `latest` is still quarantined, pin the newest eligible major. Dependency install scripts are disabled; opt a package in with `dependenciesMeta.<pkg>.built: true` in the **root** `package.json` (Yarn ignores it in workspaces) only when required and add it to the allowlist in `packages/repo-policy/src/policy.test.ts`.
 - TypeScript is pinned to `~6.0` because typescript-eslint does not support TS 7 yet.
 - Test-first: use the `tdd` skill for any behaviour change, and start a bug fix with a test that reproduces the bug. Never delete, skip (`.skip`, `.only`) or loosen a test to make a change pass; when a test is wrong, say so and fix it in its own step. A refactor leaves the tests green and unchanged; where nothing covers the code, first add tests of what it does today.
+- **Browser tests ship with the feature.** Anything new that a person does on a screen comes with its browser tests in `packages/e2e/tests`, in the same change, and changing a feature keeps them up to date (or adds them for what it touches). They add to the unit tests, never replace them, and call `expectAccessible` on each screen and dialog they open. Run `yarn e2e` before opening a PR that changes an app or a package. What the demo device can't do is checked by hand with a real deck: say so in the proposal.
 - Clean code: follow the `typescript-clean-code` skill (vendored, see its `SOURCE.md`) when writing, reviewing or refactoring TypeScript, and cite its rule number (for example `G25`) in reviews and fixes. Where it conflicts with this file, this file wins: use the Yarn commands above instead of its `npm` examples (E1/E2), and its "< 100ms per test" rule (T9) applies to unit tests, not to manual hardware verification.
 - UI: shadcn/ui + Tailwind + GlassyUI. No Material UI, Emotion, styled-components, tss-react or react95 (enforced by repo-policy tests).
 - **Commits** follow Conventional Commits, as in the `git-commit` skill (vendored, see its `SOURCE.md`): `<type>(<scope>): <summary>`, imperative, 72 characters at most, no final period; the body says what changed and why. The scope is the workspace (`feat(desktop): …`), or `openspec` for planning files, and is left out when the change isn't about one. Never use `--no-verify`.
@@ -60,4 +64,4 @@ New or changed screens MUST meet **WCAG 2.2 level AA**, in the desktop app and o
 - **Contrast and color:** text at 4.5:1 or more (3:1 for large text and controls), also over the translucent glass surfaces and in both themes; color is never the only signal.
 - **Changes on screen:** results, notices, progress and a device that connects or disconnects are announced; motion honors `prefers-reduced-motion`.
 - **Size and zoom:** targets of at least 24×24 CSS px; screens work at 200% zoom and 320 px wide.
-- **Tests** find elements by role, label or accessible name. If that is not possible, it is an accessibility bug.
+- **Tests** find elements by role, label or accessible name. If that is not possible, it is an accessibility bug. `expectAccessible` finds what a machine can; check the focus and the announcements in the flow itself.

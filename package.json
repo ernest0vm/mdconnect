@@ -25,6 +25,7 @@
     "format:check": "turbo run root:format format:check",
     "typecheck": "turbo run root:typecheck typecheck",
     "test": "turbo run test",
+    "e2e": "turbo run e2e",
     "root:lint": "eslint . --max-warnings 0 --ignore-pattern 'apps/**' --ignore-pattern 'packages/**'",
     "root:format": "prettier --check . '!apps/**' '!packages/**'",
     "root:typecheck": "tsc -p tsconfig.json",

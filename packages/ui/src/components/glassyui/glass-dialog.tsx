@@ -2,6 +2,7 @@
 
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import clsx from 'clsx';
+import { useRef } from 'react';
 import { GlassPanel } from './glass-panel';
 
 const radixSlotProps = { asChild: true };
@@ -29,8 +30,7 @@ export type GlassDialogContentProps = React.ComponentPropsWithoutRef<
   thickness?: number;
   /**
    * Where focus goes when the dialog closes, for a dialog opened from something that is gone by
-   * then, such as a menu item. Radix's default (the element focused when it opened) applies when
-   * this returns nothing.
+   * then, such as a menu item. The element focused when it opened applies when this returns nothing.
    */
   returnFocus?: () => HTMLElement | null | undefined;
 };
@@ -41,21 +41,37 @@ export function GlassDialogContent({
   children,
   closeLabel,
   returnFocus,
+  onOpenAutoFocus,
   onCloseAutoFocus,
   ...props
 }: GlassDialogContentProps) {
+  // For the dialogs without a GlassDialogTrigger, the only element that Radix gives the focus to.
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <GlassDialogPortal>
       <GlassDialogOverlay />
       <DialogPrimitive.Content
         {...props}
         {...radixSlotProps}
+        onOpenAutoFocus={(event) => {
+          const { activeElement } = document;
+          const dialog = event.currentTarget as HTMLElement | null;
+          if (activeElement instanceof HTMLElement && dialog?.contains(activeElement) !== true) {
+            opener.current = activeElement;
+          }
+          onOpenAutoFocus?.(event);
+        }}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
+          if (event.defaultPrevented) return;
           const target = returnFocus?.();
-          if (target && !event.defaultPrevented) {
+          if (target) {
             event.preventDefault();
             target.focus();
+          } else {
+            // Not prevented: a dialog with a trigger then gives the focus to it, even if the click
+            // that opened it left the focus elsewhere, as in Safari.
+            opener.current?.focus();
           }
         }}
       >

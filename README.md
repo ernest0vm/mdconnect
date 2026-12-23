@@ -104,6 +104,7 @@ Text uses the system's fonts. If Chinese, Japanese, Korean, Hindi or Arabic show
 | `yarn dev:web`        | Run the web app in development                                              |
 | `yarn check`          | Format, lint, type-check, test and validate OpenSpec for the whole repo     |
 | `yarn check:affected` | The same, only for what changed relative to `main`                          |
+| `yarn e2e`            | Browser and accessibility tests with a demo device                          |
 | `yarn package`        | Build an unsigned installer for the current OS into `apps/desktop/release/` |
 
 ## Repository layout
@@ -117,6 +118,7 @@ packages/ui       Design system: GlassyUI components, theme
 packages/app      React screens and translations, written against a Platform interface
 packages/tsconfig Shared TypeScript configs
 packages/repo-policy  Executable repository rules
+packages/e2e          Browser tests (Playwright and axe)
 docs/             Platform setup, release, deployment and translation guides, app icon proposals
 openspec/         Specs and change proposals
 ```

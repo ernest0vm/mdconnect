@@ -30,6 +30,7 @@ rules:
   proposal:
     - State what is out of scope.
     - For a new or changed screen, say how it meets the Accessibility section of AGENTS.md.
+    - Say which browser tests (`packages/e2e`) the change adds or updates; for what they can't cover, say why and how it is checked instead.
   design:
     - List new dependencies with their purpose, license and maintenance status.
     - Cover macOS, Windows and Linux behaviour where USB, filesystem or packaging is involved.
@@ -44,7 +45,7 @@ operations:
     guidance:
       - Use the `tdd` skill for every task that changes behaviour; write the failing test first.
       - Apply the `typescript-clean-code` skill when writing and refactoring; repo rules in AGENTS.md win on conflicts.
-      - Run `yarn check:affected` before ticking a task.
+      - Run `yarn check:affected` before ticking a task, and `yarn e2e` when a screen changed.
       - Commit with the `git-commit` skill; the scope is the workspace, or `openspec` for planning files.
 
 # Project context (optional)
