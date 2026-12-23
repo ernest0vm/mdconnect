@@ -11,6 +11,8 @@ import type {
 /** The only privileged API the renderer sees, exposed by the preload as `window.mdconnect`. */
 export interface MdconnectBridge {
   readonly os: DesktopOs;
+  /** The languages set in the operating system, most preferred first. */
+  readonly languages: readonly string[];
   readonly usb: {
     onChooseDevice(callback: (request: ChooseDeviceRequestPayload) => void): () => void;
     respondChooseDevice(requestId: string, deviceId: string | null): void;
@@ -24,7 +26,8 @@ export interface MdconnectBridge {
    * and names cross the bridge, never a path.
    */
   readonly recordings: {
-    chooseFolder(): Promise<RecordingFolderPayload | null>;
+    /** `title` is the title of the system's folder dialog. */
+    chooseFolder(title: string): Promise<RecordingFolderPayload | null>;
     create(folderId: string, fileName: string): Promise<RecordingFilePayload>;
     append(fileId: string, bytes: Uint8Array): Promise<void>;
     finish(fileId: string): Promise<void>;

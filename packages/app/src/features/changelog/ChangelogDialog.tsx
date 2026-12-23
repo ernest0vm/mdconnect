@@ -39,19 +39,24 @@ export function ChangelogDialog({
           {m.changelog.description}
         </GlassDialogDescription>
         {/* Only the list scrolls, so the title and the close button stay in view. */}
-        <div className="mt-4 -mr-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-5 overflow-y-auto pr-2">
+        {/* The changelog itself is written in English. */}
+        <div
+          lang="en"
+          dir="ltr"
+          className="mt-4 -me-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-5 overflow-y-auto pe-2"
+        >
           {versions.map((entry) => (
             <section key={entry.version} className="flex flex-col gap-2">
               <h3 className="text-base font-semibold">
                 {entry.version}
                 {entry.date !== '' && (
-                  <span className="ml-2 text-sm font-normal opacity-80">{entry.date}</span>
+                  <span className="ms-2 text-sm font-normal opacity-80">{entry.date}</span>
                 )}
               </h3>
               {entry.sections.map((section) => (
                 <div key={section.title} className="flex flex-col gap-1">
                   <h4 className="text-sm font-semibold">{section.title}</h4>
-                  <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+                  <ul className="flex list-disc flex-col gap-1 ps-5 text-sm">
                     {section.items.map((item, index) => (
                       // Two bullets can read the same, so the position keeps them apart.
                       <li key={index}>{item}</li>

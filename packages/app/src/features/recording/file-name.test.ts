@@ -13,7 +13,7 @@ describe('recordingFileName', () => {
     expect(recordingFileName(track(2, 'Dawn: Part 1/2'), 12)).toBe('03 Dawn- Part 1-2.wav');
   });
 
-  it('names an untitled track by its number (deck-recording: "Untitled track")', () => {
+  it('names an untitled track by its number (deck-recording: "Untitled track"; app-language: "Untitled recording")', () => {
     expect(recordingFileName(track(6), 12)).toBe('07 Track 07.wav');
   });
 

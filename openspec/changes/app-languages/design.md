@@ -85,13 +85,13 @@ The provider also sets `lang` and `dir` on `<html>`. `lang` makes the browser ch
 
 - Classes that name left or right become logical ones (`ms-`, `me-`, `ps-`, `pe-`, `text-start`, `text-end`, `end-4`).
 - `packages/ui` wraps the app in Radix's `DirectionProvider`, so the arrow keys and the submenu side follow the language.
-- **Player icons** are not mirrored: they show the direction of the tape, not of reading.
+- **Player controls** are not mirrored, neither the icons nor their order: they show the direction of the tape, not of reading.
 - **Data inside text:** in components, titles and names go in `<bdi>`, and lengths in an element with `dir="ltr"`. Inside the Arabic sentences, parameters are wrapped in Unicode isolates (U+2068 and U+2069). A test fails when an Arabic message leaves a text parameter bare.
 
 ### 5. Text the main process shows
 
 - **Folder dialog:** `chooseFolder` takes the title from the page. The main process accepts only a string of at most 200 characters, and only from the app's origin as today. Sending the sentence keeps the catalogs out of the main process.
-- **Microphone reason:** macOS reads it from the bundle. The package carries an `InfoPlist.strings` file for each language in `Contents/Resources/<language>.lproj`. The English text in `Info.plist` stays as the fallback. A test checks that every language has one. Whether macOS picks it up can only be seen in the packaged app, so that is a manual check. If it does not work, the text stays in English and the spec is changed to say so.
+- **Microphone reason:** macOS reads it from the bundle. The package carries an `InfoPlist.strings` file for each language in `Contents/Resources/<language>.lproj`. The folders take the names Electron gives its own (`pt_BR`, `zh_CN`): with a second folder such as `pt-BR`, macOS reads Electron's and finds no reason. The English text in `Info.plist` stays as the fallback. A test checks that every language has one. Whether macOS picks it up can only be seen in the packaged app, so that is a manual check. If it does not work, the text stays in English and the spec is changed to say so.
 - Windows and Linux have no such text.
 
 ### 6. Unreviewed translations

@@ -15,9 +15,16 @@ const SUPPORTED_BROWSERS = ['Google Chrome', 'Microsoft Edge', 'Opera'];
  * Shown instead of the app when WebUSB is unavailable (Firefox, Safari, or an insecure context).
  * It never touches `navigator.usb`.
  */
-export function UnsupportedBrowser({ commit }: { readonly commit: string }) {
+export function UnsupportedBrowser({
+  commit,
+  languages,
+}: {
+  readonly commit: string;
+  /** The languages the browser prefers, most preferred first. */
+  readonly languages: readonly string[];
+}) {
   return (
-    <LanguageProvider>
+    <LanguageProvider preferred={languages}>
       <AppearanceRoot>
         <UploadPreferencesProvider>
           <RecognitionPreferencesProvider>

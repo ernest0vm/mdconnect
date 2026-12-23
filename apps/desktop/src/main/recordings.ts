@@ -9,8 +9,8 @@ import { IPC, type RecordingFilePayload, type RecordingFolderPayload } from '../
 import { isAppOrigin, type OriginContext } from './url-policy';
 
 export interface RecordingFolderDependencies {
-  /** Shows the native folder dialog; null when the user cancels. */
-  readonly pickFolder: () => Promise<string | null>;
+  /** Shows the native folder dialog with a title; null when the user cancels. */
+  readonly pickFolder: (title: string) => Promise<string | null>;
   readonly newId: () => string;
 }
 
@@ -35,8 +35,8 @@ export class RecordingFolders {
 
   constructor(private readonly dependencies: RecordingFolderDependencies) {}
 
-  async choose(): Promise<RecordingFolderPayload | null> {
-    const path = await this.dependencies.pickFolder();
+  async choose(title: string): Promise<RecordingFolderPayload | null> {
+    const path = await this.dependencies.pickFolder(title);
     if (path === null) return null;
     const id = this.dependencies.newId();
     this.paths.set(id, path);
@@ -116,6 +116,16 @@ export class RecordingFolders {
   }
 }
 
+const MAX_TITLE_LENGTH = 200;
+
+/** The folder dialog's title as the page sent it; throws when it is not a short text. */
+export function dialogTitle(value: unknown): string {
+  if (typeof value !== 'string' || value.length > MAX_TITLE_LENGTH) {
+    throw new Error('Bad folder dialog title');
+  }
+  return value;
+}
+
 /**
  * Answers the page's recording-folder calls: the native folder dialog and writes into a picked
  * folder. Calls from any other origin are refused.
@@ -125,9 +135,11 @@ export function installRecordingHandlers(
   origins: OriginContext,
 ): void {
   const folders = new RecordingFolders({
-    pickFolder: async () => {
+    pickFolder: async (title) => {
       const options: Electron.OpenDialogOptions = {
-        title: 'Choose a folder for the recordings',
+        title,
+        // macOS shows no title in this dialog, only the message.
+        message: title,
         properties: ['openDirectory', 'createDirectory'],
       };
       const owner = window();
@@ -164,7 +176,7 @@ export function installRecordingHandlers(
     if (typeof value !== 'string') throw new Error('Bad recording call');
     return value;
   };
-  handle(IPC.recordingsChooseFolder, () => folders.choose());
+  handle(IPC.recordingsChooseFolder, (_page, title) => folders.choose(dialogTitle(title)));
   handle(IPC.recordingsCreate, (page, folderId, fileName) => {
     discardWhenGone(page);
     return folders.create(text(folderId), text(fileName), page.id);

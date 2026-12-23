@@ -55,7 +55,7 @@ export function RecordSetupDialog({
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
           {m.recording.description}
         </GlassDialogDescription>
-        <ol className="mt-4 flex list-decimal flex-col gap-1 pl-5 text-sm">
+        <ol className="mt-4 flex list-decimal flex-col gap-1 ps-5 text-sm">
           <li>{m.recording.stepConnect}</li>
           <li>{m.recording.stepChoose}</li>
           <li>{m.recording.stepLevel}</li>

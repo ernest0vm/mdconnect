@@ -41,6 +41,12 @@ yarn dev
 
 `yarn dev` starts the desktop app with hot reload; `yarn dev:web` starts the web app at <http://localhost:5173>. Without a device, open <http://localhost:5173/?demo> and click Connect device: a demo MZ-NE410 replays a recorded 60-track disc (read-only, development builds only). Before connecting a device on Windows or Linux, follow [docs/platform-setup.md](docs/platform-setup.md).
 
+## Languages
+
+The app speaks English, Spanish (Latin America and Spain), French, Portuguese (Brazil and Portugal), German, Russian, Arabic, Hindi, Chinese (Simplified and Traditional), Japanese and Korean. It starts in the system's or the browser's language, and Settings → Language changes it. All but English were translated automatically; [docs/translations.md](docs/translations.md) says how to correct them.
+
+Text uses the system's fonts. If Chinese, Japanese, Korean, Hindi or Arabic shows as boxes on Linux, install fonts for them, for example `fonts-noto-core` and `fonts-noto-cjk` on Debian and Ubuntu.
+
 ## Commands
 
 | Command               | What it does                                                                |

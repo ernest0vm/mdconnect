@@ -4,6 +4,7 @@ export const IPC = {
   deviceChosen: 'usb:device-chosen',
   appearanceChanged: 'appearance:changed',
   appearanceGet: 'appearance:get',
+  languagesGet: 'languages:get',
   recordingsChooseFolder: 'recordings:choose-folder',
   recordingsCreate: 'recordings:create',
   recordingsAppend: 'recordings:append',

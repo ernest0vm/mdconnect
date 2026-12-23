@@ -33,6 +33,11 @@ mac:
   extendInfo:
     # Without this key macOS ends the app the first time it captures audio (recording from a deck).
     NSMicrophoneUsageDescription: mdconnect records the audio from your MiniDisc deck through this input.
+  # The microphone reason in each of the app's languages; macOS picks by the system language. The
+  # folders have the names Electron gives its own, so that each language has one folder.
+  extraResources:
+    - from: resources/mac
+      to: .
 win:
   target: nsis
   icon: resources/icon/icon.ico

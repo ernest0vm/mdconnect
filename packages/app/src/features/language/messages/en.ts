@@ -7,9 +7,10 @@ import { formatter } from '../formatter';
  * - A message is a whole sentence with its parameters: languages order words differently.
  * - A part between tags, such as `<link>…</link>`, is drawn by the component (see `rich`).
  * - A comment above a message says what its translations must not lose.
+ * - docs/translations.md has the word each language uses for the MiniDisc terms.
  */
 // British lists have no comma before "and": "11, 12 and 13".
-const { plural, list } = formatter('en-GB');
+const { plural, list } = formatter('en', 'en-GB');
 
 /** Names between quotation marks: “a”, “b”. */
 const quoted = (names: readonly string[]) => names.map((name) => `“${name}”`).join(', ');
@@ -25,6 +26,7 @@ export const en = {
     cancel: 'Cancel',
     close: 'Close',
     done: 'Done',
+    tryAgain: 'Try again',
     settings: 'Settings',
   },
 
@@ -388,8 +390,9 @@ export const en = {
     lookingForInputs: 'Looking for inputs…',
     noInput: 'No input available',
     level: 'Input level',
+    /** The title of the system dialog that asks for a folder. */
+    chooseFolder: 'Choose a folder for the recordings',
     problemTitle: 'The input cannot be used',
-    tryAgain: 'Try again',
     problems: {
       /** Name the menus as macOS and Windows show them in the language. */
       refused:
@@ -508,10 +511,21 @@ export const en = {
   settings: {
     description: 'Changes apply right away and are remembered on this device.',
     sections: {
+      /** Keep "Language" in the title in every language, so anyone can find the way back. */
+      language: 'Language',
       appearance: 'Appearance',
       titles: 'Titles',
       uploads: 'Uploads',
       recognition: 'Song recognition',
+    },
+    language: {
+      label: 'App language',
+      /** `language` is the name of the system's language, in that language. */
+      system: (language: string) => `Same as the system (${language})`,
+      loadFailed: (language: string) =>
+        `${language} could not be loaded, so the language has not changed. Check the connection and try again, or reload the app.`,
+      unreviewed:
+        'This translation was made automatically and no speaker has reviewed it yet. <link>Suggest a correction</link>.',
     },
     fullWidthHint:
       'Shows the full-width (Japanese) title fields when renaming and adding tracks. Full-width titles already on a disc are kept either way.',

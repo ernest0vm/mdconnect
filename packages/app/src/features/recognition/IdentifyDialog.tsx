@@ -277,7 +277,7 @@ export function IdentifyDialog({
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
           {m.identify.description}
         </GlassDialogDescription>
-        <div className="mt-4 -mr-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-4 overflow-y-auto pr-2 text-sm">
+        <div className="mt-4 -me-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-4 overflow-y-auto pe-2 text-sm">
           <fieldset className="flex flex-col gap-1" disabled={busy || asking !== null}>
             <legend className="mb-1 font-semibold">{m.identify.method}</legend>
             {methodChoices(shazam !== undefined, m).map((choice) => (
@@ -368,20 +368,20 @@ export function IdentifyDialog({
             </GlassAlert>
           )}
 
-          <table className="w-full border-collapse text-left">
+          <table className="w-full border-collapse">
             <caption className="sr-only">{m.identify.tableCaption}</caption>
             <thead>
               <tr className="border-b border-[var(--lg-border)]">
-                <th scope="col" className="w-8 py-1">
+                <th scope="col" className="w-8 py-1 text-start">
                   <span className="sr-only">{m.identify.apply}</span>
                 </th>
-                <th scope="col" className="w-10 py-1">
+                <th scope="col" className="w-10 py-1 text-start">
                   #
                 </th>
-                <th scope="col" className="py-1">
+                <th scope="col" className="py-1 text-start">
                   {m.identify.currentTitle}
                 </th>
-                <th scope="col" className="py-1">
+                <th scope="col" className="py-1 text-start">
                   {m.identify.newTitle}
                 </th>
               </tr>
@@ -404,7 +404,9 @@ export function IdentifyDialog({
                       />
                     </td>
                     <td className="py-2">{row.number}</td>
-                    <td className="py-2">{row.current || m.tracks.untitled}</td>
+                    <td className="py-2">
+                      <bdi>{row.current || m.tracks.untitled}</bdi>
+                    </td>
                     <td className="flex flex-col gap-1 py-2">
                       <GlassInput
                         aria-label={m.identify.newTitleFor(row.number)}
@@ -590,13 +592,13 @@ function SearchRow({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-auto w-full justify-start text-left whitespace-normal"
+                className="h-auto w-full justify-start text-start whitespace-normal"
                 disabled={busy}
                 onClick={() => {
                   onPick(result);
                 }}
               >
-                {resultLine(result)}
+                <bdi>{resultLine(result)}</bdi>
               </GlassButton>
             </li>
           ))}

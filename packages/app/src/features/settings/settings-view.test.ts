@@ -50,6 +50,7 @@ describe('Settings view', () => {
 describe('Song recognition in Settings', () => {
   it('has its own section (app-settings: "Open from the Connect screen")', () => {
     expect(Object.values(en.settings.sections)).toEqual([
+      'Language',
       'Appearance',
       'Titles',
       'Uploads',

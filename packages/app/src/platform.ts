@@ -93,8 +93,11 @@ export interface PlatformRecognition {
 }
 
 export interface PlatformRecordingFolders {
-  /** Asks the user for a folder; null when they cancel. */
-  choose(): Promise<RecordingFolder | null>;
+  /**
+   * Asks the user for a folder; null when they cancel. `title` is for the dialog's title, where the
+   * platform lets the app set it (the desktop).
+   */
+  choose(title: string): Promise<RecordingFolder | null>;
 }
 
 export interface Platform {
@@ -104,6 +107,8 @@ export interface Platform {
   /** Desktop only: the in-app chooser bridge. On the web, the browser shows its own chooser. */
   readonly deviceChooser?: DeviceChooserBridge | undefined;
   readonly appearance: PlatformAppearance;
+  /** The languages the user prefers, as BCP 47 tags, most preferred first. */
+  readonly languages: readonly string[];
   /** USB device kinds this shell can open: every kind on desktop, NetMD only on the web. */
   readonly deviceKinds: readonly DeviceKind[];
   /** Commit the build was made from (empty in development), for the GPL source link. */

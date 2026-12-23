@@ -36,7 +36,10 @@ export function PageShell({
     return (
       <div className={`grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] ${BACKDROP}`}>
         <header className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3 pb-2 sm:px-6">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">{header}</div>
+          {/* At least as wide as the logo, so on a phone the buttons wrap instead of covering it. */}
+          <div className="flex min-w-0 grow basis-48 flex-wrap items-center gap-x-4 gap-y-2">
+            {header}
+          </div>
           <div className="flex items-center gap-2">
             {actions}
             <SettingsDialog variant="soft" />

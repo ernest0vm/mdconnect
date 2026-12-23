@@ -55,7 +55,7 @@ export function ChooserDialog({ chooser, onCancel }: ChooserDialogProps) {
                   answer(entry.deviceId);
                 }}
               >
-                <span>{entry.title}</span>
+                <bdi>{entry.title}</bdi>
                 <span className="font-mono text-xs opacity-80">{entry.detail}</span>
               </GlassButton>
             </li>
