@@ -56,6 +56,7 @@ test('listening keeps the focus and tells how it ended', async ({ page }) => {
   await collectAnnouncements(page);
   await connectDemo(page);
   await selectTrack(page, 1);
+  await expectAccessible(page);
   await page.getByRole('button', { name: 'Identify', exact: true }).press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Identify track' });
   await dialog.getByRole('radio', { name: 'AcoustID' }).check();

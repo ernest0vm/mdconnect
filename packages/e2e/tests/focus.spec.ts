@@ -58,6 +58,7 @@ test('removing a file moves the focus to the next one, then to Add more files', 
   page,
 }) => {
   await connectDemo(page);
+  await expectAccessible(page);
   const dialog = await addTracks(page, 'a.wav', 'b.wav', 'c.wav');
   await dialog.getByRole('button', { name: 'Remove track 2' }).press('Enter');
   await expect(dialog.getByRole('textbox', { name: 'Title of track 2', exact: true })).toHaveValue(
