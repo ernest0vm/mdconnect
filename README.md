@@ -108,7 +108,7 @@ packages/ui       Design system: GlassyUI components, theme
 packages/app      React screens and translations, written against a Platform interface
 packages/tsconfig Shared TypeScript configs
 packages/repo-policy  Executable repository rules
-docs/             Platform setup, deployment and translation guides
+docs/             Platform setup, deployment and translation guides, app icon proposals
 openspec/         Specs and change proposals
 ```
 
