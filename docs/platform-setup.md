@@ -33,6 +33,18 @@ The installer is unsigned for now, so Windows SmartScreen shows a warning; choos
 
 ## Linux
 
+To open the AppImage, make it executable first:
+
+```bash
+chmod +x mdconnect-*.AppImage
+```
+
+To install the Debian package instead:
+
+```bash
+sudo apt install ./mdconnect-*.deb
+```
+
 Your user needs read/write access to the USB device node. mdconnect ships a udev rule (`60-mdconnect.rules`) that grants it to the logged-in user for every supported device (`uaccess`). Copy it into `/etc/udev/rules.d/` from wherever you have mdconnect:
 
 - **`.deb` package** (installs to `/opt/mdconnect`):

@@ -25,7 +25,7 @@ Port of [webminidisc](https://github.com/asivery/webminidisc) for Sony NetMD / H
 - Root-level files are checked by `root:*` scripts (registered as `//#root:*` turbo tasks). Root ESLint/Prettier ignore `apps/**` and `packages/**`, which the workspaces check themselves.
 - Files in `turbo.json` `globalDependencies` (root `package.json`, `.yarnrc.yml`, `packages/tsconfig/*.json`, ESLint/Prettier configs, `.husky/**`) mark every workspace and root task as affected. With `futureFlags.affectedUsingTaskInputs`, a task's `inputs` also decide whether it is affected: `@mdconnect/repo-policy#test` lists every workspace `package.json` / `tsconfig.json` and `lint-staged.config.mjs`, and root `root:*` tasks exclude `apps/**` and `packages/**`. When a check reads files outside its package, add them to that task's `inputs`.
 - Pre-commit: `lint-staged --concurrent false --hide-all` fixes staged files, then runs `turbo run root:typecheck typecheck test --affected` on the staged snapshot only (unstaged edits and untracked files are hidden).
-- CI: `.github/workflows/code-quality.yml` runs `check:affected` on pull requests (base `origin/<base_ref>` via `TURBO_SCM_BASE`) and `check` on `main`.
+- CI: `.github/workflows/code-quality.yml` runs `check:affected` on pull requests (base `origin/<base_ref>` via `TURBO_SCM_BASE`) and `check` on `main`. `.github/workflows/release.yml` builds the installers for a version tag, and for pull requests that change the packaging.
 
 ## Rules
 
@@ -41,4 +41,5 @@ Port of [webminidisc](https://github.com/asivery/webminidisc) for Sony NetMD / H
 - Clean code: follow the `typescript-clean-code` skill (vendored, see its `SOURCE.md`) when writing, reviewing or refactoring TypeScript. Where it conflicts with this file, this file wins: use the Yarn commands above instead of its `npm` examples (E1/E2), and its "< 100ms per test" rule (T9) applies to unit tests, not to manual hardware verification.
 - UI: shadcn/ui + Tailwind + GlassyUI. No Material UI, Emotion, styled-components, tss-react or react95 (enforced by repo-policy tests).
 - **Changelog.** A user-visible change adds a line to `CHANGELOG.md` (Keep a Changelog). A version bump sets the same `version` in `apps/desktop` and `apps/web` and adds a `## [x.y.z] - date` entry; repo-policy fails when they differ. The app bundles the file, so it shows under More → Changelog.
+- **Releases.** Pushing a `v<version>` tag builds the desktop installers and leaves them in a draft release ([docs/releasing.md](docs/releasing.md)). Only the maintainer decides to push a version tag or publish a draft.
 - Work goes through OpenSpec: `/opsx:propose` → `/opsx:apply` → `/opsx:archive`. Project constraints live in `openspec/config.yaml`.

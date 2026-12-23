@@ -81,6 +81,8 @@
         "$TURBO_ROOT$/apps/*/tsconfig.json",
         "$TURBO_ROOT$/packages/*/tsconfig.json",
         "$TURBO_ROOT$/lint-staged.config.mjs",
+        "$TURBO_ROOT$/.github/workflows/**",
+        "$TURBO_ROOT$/apps/desktop/electron-builder.yml",
         "$TURBO_ROOT$/yarn.lock",
         "$TURBO_ROOT$/packages/app/src/**/*.tsx",
         "$TURBO_ROOT$/CHANGELOG.md",

@@ -28,7 +28,16 @@ Hi-MD mode is not supported yet. Most testing so far was on macOS; [docs/platfor
 ## Download
 
 - **Web app:** open <https://mdconnect.vercel.app> in Google Chrome, Microsoft Edge, Opera or another Chromium-based browser. Firefox and Safari do not support WebUSB. Deployment is described in [docs/deployment.md](docs/deployment.md). The web app supports NetMD devices, including Hi-MD devices switched to NetMD mode.
-- **Desktop app:** there are no published installers yet. Build one for your OS from source with `yarn package` (see [Getting started](#getting-started)); the installer is written to `apps/desktop/release/`. Once a release workflow exists, installers will be on the [GitHub Releases](https://github.com/ernest0vm/mdconnect/releases) page.
+- **Desktop app:** get the installer from [GitHub Releases](https://github.com/ernest0vm/mdconnect/releases):
+
+  | Your computer               | File                                                                                        |
+  | --------------------------- | ------------------------------------------------------------------------------------------- |
+  | Mac with Apple silicon      | `mdconnect-…-mac-arm64.dmg`                                                                 |
+  | Mac with an Intel processor | `mdconnect-…-mac-x64.dmg`                                                                   |
+  | Windows, 64-bit             | `mdconnect-…-windows-x64.exe`                                                               |
+  | Linux, 64-bit               | `mdconnect-…-linux-x86_64.AppImage`, or `mdconnect-…-linux-amd64.deb` for Debian and Ubuntu |
+
+  The installers are unsigned, so macOS and Windows warn before opening them; [docs/platform-setup.md](docs/platform-setup.md) says how to continue. While the page has no release yet, build the installer from source with `yarn package` (see [Getting started](#getting-started)); it is written to `apps/desktop/release/`.
 
 Before connecting a device on Windows or Linux, follow [docs/platform-setup.md](docs/platform-setup.md). It also covers cabling a deck to record or identify its tracks.
 
@@ -108,7 +117,7 @@ packages/ui       Design system: GlassyUI components, theme
 packages/app      React screens and translations, written against a Platform interface
 packages/tsconfig Shared TypeScript configs
 packages/repo-policy  Executable repository rules
-docs/             Platform setup, deployment and translation guides, app icon proposals
+docs/             Platform setup, release, deployment and translation guides, app icon proposals
 openspec/         Specs and change proposals
 ```
 
