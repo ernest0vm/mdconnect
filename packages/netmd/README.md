@@ -12,4 +12,4 @@ It is a TypeScript port of part of [netmd-js](https://github.com/cybercase/netmd
 
 Callers convert titles with `sanitizeHalfWidthTitle` or `sanitizeFullWidthTitle` before writing them. The write commands encode exactly what they are given and throw on a character Shift-JIS cannot store.
 
-See `openspec/changes/archive/2026-11-09-read-disc-contents/design.md` for why this is a port rather than a dependency, `openspec/changes/archive/2026-11-09-edit-disc/design.md` for the write path, and `openspec/changes/upload-tracks/design.md` for uploads.
+See `openspec/changes/archive/2026-11-09-read-disc-contents/design.md` for why this is a port rather than a dependency, `openspec/changes/archive/2026-11-09-edit-disc/design.md` for the write path, and `openspec/changes/archive/2026-11-10-upload-tracks/design.md` for uploads.

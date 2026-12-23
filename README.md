@@ -2,18 +2,58 @@
 
 Keep Sony NetMD and Hi-MD MiniDisc devices usable. mdconnect is a port of [Web MiniDisc Pro](https://github.com/asivery/webminidisc) that ships as a **desktop app** (Electron, macOS / Windows / Linux) and a **web app** for Chromium-based browsers, from one TypeScript codebase.
 
-Current status: reading, editing, playback, CSV titles and track uploads work on NetMD devices. [CHANGELOG.md](CHANGELOG.md) lists what each version adds; the app shows it under More → Changelog.
+## What it does
+
+With a NetMD device, or a Hi-MD device switched to NetMD mode:
+
+- **Read the disc:** its title, groups and tracks, and the time used and left.
+- **Edit it:** rename, move, group and delete tracks, wipe the disc, and export or import the titles as CSV.
+- **Play it:** play, pause, stop and skip from the app.
+- **Add tracks** from audio files in SP, LP2 or LP4.
+- **Record tracks** from the deck's audio output into WAV files.
+- **Identify songs** and turn them into track titles, with Shazam, AcoustID or a MusicBrainz search.
+
+The two apps differ in a few points:
+
+|                 | Desktop app              | Web app                                                                           |
+| --------------- | ------------------------ | --------------------------------------------------------------------------------- |
+| Runs on         | macOS, Windows and Linux | Chromium-based browsers, on computers and Android                                 |
+| Shazam          | Yes                      | No, its service refuses web pages; AcoustID and MusicBrainz work                  |
+| Recorded tracks | Saved to a folder        | Saved to a folder, or offered as downloads where the browser has no folder access |
+
+Hi-MD mode is not supported yet. Most testing so far was on macOS; [docs/platform-setup.md](docs/platform-setup.md#verified-hardware) lists the devices tried, and [issue #8](https://github.com/ernest0vm/mdconnect/issues/8) what is still to be checked on Windows, Linux and other devices.
+
+[CHANGELOG.md](CHANGELOG.md) lists what each version adds; the app shows it under More → Changelog.
 
 ## Download
 
 - **Web app:** open <https://mdconnect.vercel.app> in Google Chrome, Microsoft Edge, Opera or another Chromium-based browser. Firefox and Safari do not support WebUSB. Deployment is described in [docs/deployment.md](docs/deployment.md). The web app supports NetMD devices, including Hi-MD devices switched to NetMD mode.
 - **Desktop app:** there are no published installers yet. Build one for your OS from source with `yarn package` (see [Getting started](#getting-started)); the installer is written to `apps/desktop/release/`. Once a release workflow exists, installers will be on the [GitHub Releases](https://github.com/ernest0vm/mdconnect/releases) page.
 
-Before connecting a device on Windows or Linux, follow [docs/platform-setup.md](docs/platform-setup.md).
+Before connecting a device on Windows or Linux, follow [docs/platform-setup.md](docs/platform-setup.md). It also covers cabling a deck to record or identify its tracks.
+
+## What leaves your computer
+
+Reading, editing, playing and recording stay between the app and the deck. Four outside services are used, each only after you agree to it, and Settings lets you withdraw that:
+
+| Service                   | Used for                                 | What it receives                                |
+| ------------------------- | ---------------------------------------- | ----------------------------------------------- |
+| `atrac.minidisc.wiki`     | Encoding LP2 and LP4 with Sony's encoder | The audio files you add                         |
+| Shazam (desktop app only) | Identifying songs by listening           | A signature of each 12-second excerpt, no audio |
+| AcoustID                  | Identifying songs by listening           | A fingerprint and the track's length, no audio  |
+| MusicBrainz               | Searching songs by name                  | The text you search for                         |
+
+The built-in encoder works offline and needs none of them.
 
 ## Credits and license
 
-mdconnect is derived from Web MiniDisc Pro by asivery and builds on [netmd-js](https://github.com/cybercase/netmd-js) and [himd-js](https://github.com/asivery/himd-js). `packages/netmd` is a TypeScript port of part of netmd-js 4.4.1 by Stefano Brilli and Asivery. Like them, it is licensed under the **GNU General Public License v2.0** ([LICENSE](LICENSE)). The UI uses [GlassyUI](https://glassyui.com/) components (MIT).
+mdconnect is derived from Web MiniDisc Pro by asivery. Like it, mdconnect is licensed under the **GNU General Public License v2.0** ([LICENSE](LICENSE)). It also builds on:
+
+- [netmd-js](https://github.com/cybercase/netmd-js) 4.4.1 by Stefano Brilli and Asivery (GPL-2.0): `packages/netmd` is a TypeScript port of part of it.
+- [shazam-api](https://www.npmjs.com/package/shazam-api) by asivery (GPL-2.0): the Shazam signatures in `packages/core` are ported from it.
+- [atracdenc](https://github.com/dcherednik/atracdenc) by Daniil Cherednik and [libsndfile](https://github.com/libsndfile/libsndfile) (LGPL-2.1): the built-in LP encoder, compiled to WebAssembly.
+- [Chromaprint](https://acoustid.org/chromaprint) (LGPL-2.1), through `@unimusic/chromaprint` (MIT): the fingerprints for AcoustID.
+- [GlassyUI](https://glassyui.com/) (MIT): the UI components.
 
 ## Getting started
 
@@ -62,12 +102,13 @@ Text uses the system's fonts. If Chinese, Japanese, Korean, Hindi or Arabic show
 ```
 apps/desktop      Electron shell (main process, preload, renderer entry)
 apps/web          Vite web shell, deployed on Vercel
-packages/core     Platform-agnostic logic: device table, USB filters, error kinds
-packages/netmd    NetMD protocol (read-only port of netmd-js)
+packages/core     Platform-agnostic logic: device table, USB errors, security policy, Shazam signatures
+packages/netmd    NetMD protocol: reading, editing, playback and uploads (port of netmd-js)
 packages/ui       Design system: GlassyUI components, theme
-packages/app      React screens written against a Platform interface
+packages/app      React screens and translations, written against a Platform interface
 packages/tsconfig Shared TypeScript configs
 packages/repo-policy  Executable repository rules
+docs/             Platform setup, deployment and translation guides
 openspec/         Specs and change proposals
 ```
 

@@ -14,7 +14,10 @@ The first time a MiniDisc device is plugged in, recent macOS versions ask whethe
 
 If connecting fails with "Device busy", quit other apps that may be using the device (for example another MiniDisc tool), unplug the device and plug it back in.
 
-The installer is unsigned for now. The first time, right-click `mdconnect.app` and choose **Open** to get past Gatekeeper.
+The installer is unsigned for now, so Gatekeeper blocks a downloaded copy the first time:
+
+- **macOS 15 and later:** try to open `mdconnect.app`, close the warning, then choose **Open Anyway** under **System Settings → Privacy & Security** and confirm with **Open**.
+- **macOS 14 and earlier:** right-click `mdconnect.app` and choose **Open**.
 
 ## Windows
 
@@ -60,9 +63,27 @@ Then reload the rules, and unplug the device and plug it back in:
 sudo udevadm control --reload && sudo udevadm trigger
 ```
 
-The `.deb` path was verified by inspecting a built package (`/opt/mdconnect/resources/linux/60-mdconnect.rules`). The AppImage extraction command matches the packaged layout but has not yet been run against a built AppImage; that, and installing and connecting on a real Linux machine, is still open as scaffold-desktop-app task 11.4.
+The `.deb` path was verified by inspecting a built package (`/opt/mdconnect/resources/linux/60-mdconnect.rules`). The AppImage extraction command matches the packaged layout but has not yet been run against a built AppImage; that, and installing and connecting on a real Linux machine, is still open in [#8](https://github.com/ernest0vm/mdconnect/issues/8).
 
 The rule file is generated from the supported device table (`packages/core/src/devices.ts`); a unit test fails if the two drift apart.
+
+## Recording and identifying tracks
+
+**Record**, and **Identify** with Shazam or AcoustID, listen to the deck through the computer's audio input; USB carries no audio from the deck. Searching MusicBrainz by name needs none of this.
+
+1. Cable the deck's line-out, or its headphone out, to the computer's line-in, or to a USB audio interface if the computer has none.
+2. Allow microphone access when asked. The systems treat every audio input as a microphone.
+3. In the dialog, choose that input and set the deck's volume by the level meter.
+
+If access was refused, allow it again:
+
+- **macOS:** **System Settings → Privacy & Security → Microphone**.
+- **Windows:** **Settings → Privacy → Microphone**, with **Let desktop apps access your microphone** on.
+- **Web app:** the browser's site settings, and the system setting above for the browser itself.
+
+mdconnect refuses an input that keeps echo cancellation, noise suppression or automatic gain on, because they change the music. Use a line-in or a USB audio interface instead.
+
+Tracks play in real time, so recording takes as long as the music. Each file is a WAV about 1.5 seconds longer than its track.
 
 ## Web app (browsers)
 
@@ -84,3 +105,4 @@ The tested MZ-NE410 stayed in Edit after disc edits and lost the changes after u
 | macOS 27.0.1 (Apple Silicon) | Sony MZ-NE410/NF520D (NetMD, `054c:00ca`) | Works  | Web app in Google Chrome 156 (https://mdconnect.vercel.app): with a SanDisk flash drive (`0781:5595`) also attached, Chrome's chooser lists only the MiniDisc device; picking it shows name and IDs; reload reconnects without the chooser; cancelling the chooser shows the no-device message with the browser-list hint; unplug returns to the Connect prompt. Replug needs the chooser again: this model has no USB serial number, so Chrome's grant ends when it is unplugged.                                                                                                                                                                                                                                                                                          |
 | macOS 27.0.1 (Apple Silicon) | Sony MZ-NE410/NF520D (NetMD, `054c:00ca`) | Works  | Disc reading, desktop app and Chrome: a grouped 60-track LP4 disc in about 6 s; no disc; Refresh after inserting a 37-track LP2 disc. The device stores a space where another tool dropped accented letters, and mdconnect shows titles as stored.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | macOS 27 (Apple Silicon)     | Sony MZ-N510/N610 (NetMD, `054c:00c9`)    | Works  | Uploads in the desktop app (2026-11-10): SP, LP2 and LP4 from the built-in encoder, LP2 from Sony's online encoder, three tracks in one upload, cancelling after the current track, and unplugging mid-transfer. The deck's display shows every title and length, and the tracks play. macOS asked to allow the deck as a new accessory; until then Electron and Chrome saw no USB device at all. Uploads also work in the web app in Chrome, on `yarn dev:web` and on mdconnect.vercel.app. A 1:55 MP3 uploaded in SP from the desktop app (82 s), `yarn dev:web` (103 s) and production (90 s), titled from its tags. Its status reply has no trailing byte (#23). On a low battery, uploads hung with the display blinking Edit; on mains power the same uploads worked. |
+| macOS 27 (Apple Silicon)     | Sony MZ-NE410/NF520D (NetMD, `054c:00ca`) | Works  | Recording (2026-11-12), with the MacBook's built-in microphone as the input, not a cable: the desktop app and Chrome on `yarn dev:web` saved complete WAV files; in the desktop app, cancelling and unplugging kept the finished tracks. Recording the deck's own output through a cable, and identifying songs by listening, are not checked yet.                                                                                                                                                                                                                                                                                                                                                                                                                          |
