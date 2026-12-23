@@ -10,6 +10,7 @@ import {
 
 import { formatDuration } from '../disc/disc-view';
 import { type DeckBusy, deckBusyReason } from '../disc/deck-busy';
+import type { Messages } from '../language/messages/en';
 import type { ConversionFailure, Encoder, RecordingMode } from './convert-track';
 import type { AudioTags } from './tags';
 import { titleFromSource, type TitleSource } from './title-source';
@@ -77,15 +78,18 @@ export function audioFiles(files: readonly File[]): {
 }
 
 /** Why tracks cannot be added now, or null when they can. */
-export function addTracksBlocker(state: {
-  readonly writeProtected: boolean;
-  readonly busy: boolean;
-  readonly deckBusy?: DeckBusy;
-}): string | null {
-  const deckReason = deckBusyReason(state.deckBusy);
+export function addTracksBlocker(
+  state: {
+    readonly writeProtected: boolean;
+    readonly busy: boolean;
+    readonly deckBusy?: DeckBusy;
+  },
+  m: Messages,
+): string | null {
+  const deckReason = deckBusyReason(state.deckBusy, m);
   if (deckReason !== null) return deckReason;
-  if (state.writeProtected) return 'The disc is write-protected. Slide its tab to add tracks.';
-  if (state.busy) return 'Wait for the current change or upload to finish.';
+  if (state.writeProtected) return m.upload.writeProtected;
+  if (state.busy) return m.blocked.changing;
   return null;
 }
 
@@ -109,27 +113,21 @@ export const initialMode = (
   offered: readonly RecordingMode[],
 ): RecordingMode => (offered.includes(preferred) ? preferred : 'sp');
 
-export const MODE_LABELS: Readonly<Record<UploadMode, string>> = {
-  sp: 'SP',
-  spMono: 'SP mono',
-  lp2: 'LP2',
-  lp105: 'LP105',
-  lp4: 'LP4',
-};
-
-export const ENCODER_LABELS: Readonly<Record<Encoder, string>> = {
-  'built-in': 'Built-in, offline',
-  online: "Sony's encoder, online",
-};
-
-export const TITLE_SOURCE_LABELS: Readonly<Record<TitleSource, string>> = {
-  file: 'File name',
-  title: 'Title',
-  'album-title': 'Album – Title',
-  'artist-title': 'Artist – Title',
-  'title-artist': 'Title – Artist',
-  'artist-album-title': 'Artist – Album – Title',
-};
+/** A mode as shown. The names are the same in every language, except for "mono". */
+export function modeLabel(mode: UploadMode, m: Messages): string {
+  switch (mode) {
+    case 'sp':
+      return 'SP';
+    case 'spMono':
+      return m.tracks.mono('SP');
+    case 'lp2':
+      return 'LP2';
+    case 'lp105':
+      return 'LP105';
+    case 'lp4':
+      return 'LP4';
+  }
+}
 
 /** A length as m:ss, rounding the total so 59.6 seconds never shows as 0:60. */
 export function formatSeconds(seconds: number): string {
@@ -193,6 +191,7 @@ export function fitView(
   chosen: RecordingMode,
   disc: Disc,
   fullWidth: boolean,
+  m: Messages,
 ): FitView {
   const uploadable = items.filter((item) => item.problem === null);
   const time = timeFit(
@@ -210,12 +209,11 @@ export function fitView(
   const reading = items.some((item) => item.tags === null || item.durationSeconds === null);
   const seconds = (value: number) => formatDuration(Math.round(value * FRAMES_PER_SECOND));
   let reason: string | null = null;
-  if (uploadable.length === 0) reason = 'Add at least one track that can be uploaded.';
-  else if (reading) reason = 'Reading the files…';
-  else if (!time.fits)
-    reason = 'The tracks do not fit in the free time. Choose a long-play mode or remove tracks.';
+  if (uploadable.length === 0) reason = m.upload.needsTrack;
+  else if (reading) reason = m.upload.readingFiles;
+  else if (!time.fits) reason = m.upload.doesNotFit;
   return {
-    text: `${seconds(time.neededSeconds)} needed of ${seconds(time.freeSeconds)} free`,
+    text: m.upload.time(seconds(time.neededSeconds), seconds(time.freeSeconds)),
     neededSeconds: time.neededSeconds,
     freeSeconds: time.freeSeconds,
     canUpload: reason === null,
@@ -224,37 +222,25 @@ export function fitView(
   };
 }
 
-const SKIP_REASONS: Readonly<Record<ConversionFailure, string>> = {
-  unreadable: 'the file could not be read',
-  'not-decodable': 'it could not be decoded',
-  'not-supported': 'this kind of file cannot be uploaded',
-  'online-encoder-unavailable': 'the online encoder is not available',
-  'encoder-failed': 'it could not be encoded',
-  empty: 'it has no audio',
-};
-
-export const skipReasonText = (reason: ConversionFailure): string => SKIP_REASONS[reason];
-
 /** One summary line for a track that was skipped. */
-export const skippedLine = (title: string, reason: ConversionFailure): string =>
-  `Skipped “${title}”: ${skipReasonText(reason)}.`;
-
-const quoted = (titles: readonly string[], indexes: readonly number[]) =>
-  indexes.map((index) => `“${titles[index] ?? `Track ${String(index + 1)}`}”`).join(', ');
+export const skippedLine = (title: string, reason: ConversionFailure, m: Messages): string =>
+  m.upload.skipped(title, m.upload.skipReasons[reason]);
 
 /** The lines that close the upload dialog: what reached the disc, and what did not and why. */
-export function summaryText(summary: UploadSummary, titles: readonly string[]): string[] {
-  const count = summary.uploaded.length;
-  const lines = [`${String(count)} ${count === 1 ? 'track' : 'tracks'} uploaded.`];
+export function summaryText(
+  summary: UploadSummary,
+  titles: readonly string[],
+  m: Messages,
+): string[] {
+  const titleOf = (index: number) => titles[index] ?? m.tracks.name(index + 1);
+  const lines = [m.upload.uploaded(summary.uploaded.length)];
   for (const { index, reason } of summary.skipped) {
-    lines.push(skippedLine(titles[index] ?? `Track ${String(index + 1)}`, reason));
+    lines.push(skippedLine(titleOf(index), reason, m));
   }
   if (summary.cancelled && summary.notUploaded.length > 0) {
-    lines.push(`Cancelled before ${quoted(titles, [summary.notUploaded[0] ?? 0])}.`);
+    lines.push(m.upload.cancelledBefore(titleOf(summary.notUploaded[0] ?? 0)));
   } else if (summary.notUploaded.length > 0) {
-    lines.push(
-      `Not uploaded because the device stopped answering or refused the track: ${quoted(titles, summary.notUploaded)}.`,
-    );
+    lines.push(m.upload.notUploaded(summary.notUploaded.map(titleOf)));
   }
   return lines;
 }

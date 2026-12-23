@@ -6,7 +6,16 @@ import {
   GlassDialogTitle,
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 
-import { buildLabel, versionLabel } from './about-view';
+import { useMessages } from '../language/LanguageContext';
+import { rich } from '../language/rich';
+import { buildLabel } from './about-view';
+
+/** Draws a part of a sentence as a link to `href`. */
+const linkTo = (href: string) => (text: string) => (
+  <a key={href} className="underline" href={href} target="_blank" rel="noreferrer">
+    {text}
+  </a>
+);
 
 /** Credits and license: mdconnect is a port of webminidisc and uses a port of netmd-js. */
 export function AboutDialog({
@@ -21,6 +30,7 @@ export function AboutDialog({
   /** Where focus goes when the dialog closes. */
   readonly returnFocus?: () => HTMLElement | null;
 }) {
+  const m = useMessages();
   return (
     <GlassDialog
       open
@@ -28,42 +38,27 @@ export function AboutDialog({
         if (!open) onClose();
       }}
     >
-      <GlassDialogContent closeLabel="Close" returnFocus={returnFocus}>
-        <GlassDialogTitle className="text-lg font-semibold">About mdconnect</GlassDialogTitle>
+      <GlassDialogContent closeLabel={m.common.close} returnFocus={returnFocus}>
+        <GlassDialogTitle className="text-lg font-semibold">{m.about.title}</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
-          Manage the discs in Sony NetMD MiniDisc devices from your computer.
+          {m.about.description}
         </GlassDialogDescription>
         <div className="mt-4 flex flex-col gap-3 text-sm">
           <p>
-            {versionLabel(version)}
-            <span className="ml-2 font-mono opacity-80">{buildLabel(commit)}</span>
+            {m.about.version(version)}
+            <span className="ml-2 font-mono opacity-80">{buildLabel(commit, m)}</span>
           </p>
           <p>
-            mdconnect is free software under {licenseName}.{' '}
+            {m.shell.freeSoftware(licenseName)}{' '}
             <a className="underline" href={sourceLink(commit)} target="_blank" rel="noreferrer">
-              Source code
+              {m.shell.sourceCode}
             </a>
           </p>
           <p>
-            A port of{' '}
-            <a
-              className="underline"
-              href="https://github.com/asivery/webminidisc"
-              target="_blank"
-              rel="noreferrer"
-            >
-              webminidisc
-            </a>{' '}
-            by Stefano Brilli and Asivery, using a port of{' '}
-            <a
-              className="underline"
-              href="https://github.com/cybercase/netmd-js"
-              target="_blank"
-              rel="noreferrer"
-            >
-              netmd-js
-            </a>{' '}
-            by the same authors, both under GPL-2.0.
+            {rich(m.about.credits, {
+              webminidisc: linkTo('https://github.com/asivery/webminidisc'),
+              netmd: linkTo('https://github.com/cybercase/netmd-js'),
+            })}
           </p>
         </div>
       </GlassDialogContent>

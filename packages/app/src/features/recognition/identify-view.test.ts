@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { IDENTIFYING_IN_PROGRESS, RECORDING_IN_PROGRESS } from '../disc/deck-busy';
 import { editBlocker } from '../disc/editing';
 import { playerBlocker } from '../disc/player-view';
+import { en } from '../language/messages/en';
 import { recordBlocker } from '../recording/record-view';
 import { addTracksBlocker } from '../upload/upload-view';
 import {
@@ -29,22 +29,22 @@ const free = { selected: 2, busy: false, playBlocker: null, deckBusy: null } as 
 
 describe('identifyBlocker', () => {
   it('is available with tracks selected and the player usable', () => {
-    expect(identifyBlocker(free)).toBeNull();
+    expect(identifyBlocker(free, en)).toBeNull();
   });
 
   it('asks to select tracks when none are (song-recognition: "Nothing selected")', () => {
-    expect(identifyBlocker({ ...free, selected: 0 })).toBe('Select tracks to identify them.');
+    expect(identifyBlocker({ ...free, selected: 0 }, en)).toBe('Select tracks to identify them.');
   });
 
   it('says a recording is in progress (song-recognition: "During a recording")', () => {
-    expect(identifyBlocker({ ...free, deckBusy: 'recording' })).toBe(RECORDING_IN_PROGRESS);
+    expect(identifyBlocker({ ...free, deckBusy: 'recording' }, en)).toBe(en.blocked.recording);
   });
 
   it('waits for a change or upload and gives the player reason', () => {
-    expect(identifyBlocker({ ...free, busy: true })).toBe(
+    expect(identifyBlocker({ ...free, busy: true }, en)).toBe(
       'Wait for the current change or upload to finish.',
     );
-    expect(identifyBlocker({ ...free, playBlocker: 'Insert a disc to play it.' })).toBe(
+    expect(identifyBlocker({ ...free, playBlocker: 'Insert a disc to play it.' }, en)).toBe(
       'Insert a disc to play it.',
     );
   });
@@ -53,18 +53,18 @@ describe('identifyBlocker', () => {
 describe('controls while identifying (song-recognition: "Blocked controls")', () => {
   it('say that identification is in progress', () => {
     const deckBusy = 'identifying';
-    expect(editBlocker({ writeProtected: false, busy: false, deckBusy })).toBe(
-      IDENTIFYING_IN_PROGRESS,
+    expect(editBlocker({ writeProtected: false, busy: false, deckBusy }, en)).toBe(
+      en.blocked.identifying,
     );
-    expect(addTracksBlocker({ writeProtected: false, busy: false, deckBusy })).toBe(
-      IDENTIFYING_IN_PROGRESS,
+    expect(addTracksBlocker({ writeProtected: false, busy: false, deckBusy }, en)).toBe(
+      en.blocked.identifying,
     );
-    expect(recordBlocker({ ...free, deckBusy })).toBe(IDENTIFYING_IN_PROGRESS);
-    expect(identifyBlocker({ ...free, deckBusy })).toBe(IDENTIFYING_IN_PROGRESS);
+    expect(recordBlocker({ ...free, deckBusy }, en)).toBe(en.blocked.identifying);
+    expect(identifyBlocker({ ...free, deckBusy }, en)).toBe(en.blocked.identifying);
     expect(
-      playerBlocker({ status: null, reading: false, saving: false, readable: true, deckBusy }),
-    ).toBe(IDENTIFYING_IN_PROGRESS);
-    expect(IDENTIFYING_IN_PROGRESS).toBe('Wait for identification to finish.');
+      playerBlocker({ status: null, reading: false, saving: false, readable: true, deckBusy }, en),
+    ).toBe(en.blocked.identifying);
+    expect(en.blocked.identifying).toBe('Wait for identification to finish.');
   });
 });
 
@@ -79,10 +79,12 @@ describe('the Identify dialog rows', () => {
     const rows = initialRows(tracks);
     expect(rows.map((row) => [row.number, row.current, row.ticked, row.searchText])).toEqual([
       [2, 'Two', true, 'Two'],
-      [7, 'Untitled', true, ''],
+      [7, '', true, ''],
     ]);
-    expect(searchBlocker(rows[1]?.searchText ?? '')).toBe('Type a title or an artist to search.');
-    expect(searchBlocker('Dawn')).toBeNull();
+    expect(searchBlocker(rows[1]?.searchText ?? '', en)).toBe(
+      'Type a title or an artist to search.',
+    );
+    expect(searchBlocker('Dawn', en)).toBeNull();
   });
 
   it('show and search the full-width title first, as the disc view does', () => {
@@ -123,21 +125,23 @@ describe('the Identify dialog rows', () => {
   it('say why a track has no new title', () => {
     const [row] = initialRows(tracks);
     if (row === undefined) throw new Error('no row');
-    expect(resultLabel({ ...row, result: { kind: 'not-found' } })).toBe('Not recognised');
-    expect(resultLabel({ ...row, result: { kind: 'too-short' } })).toBe('Too short to identify');
-    expect(resultLabel({ ...row, result: { kind: 'unreachable' } })).toBe(
+    expect(resultLabel({ ...row, result: { kind: 'not-found' } }, en)).toBe('Not recognised');
+    expect(resultLabel({ ...row, result: { kind: 'too-short' } }, en)).toBe(
+      'Too short to identify',
+    );
+    expect(resultLabel({ ...row, result: { kind: 'unreachable' } }, en)).toBe(
       'The service could not be reached',
     );
-    expect(resultLabel(row)).toBe('');
+    expect(resultLabel(row, en)).toBe('');
   });
 });
 
 describe('the methods', () => {
   it('offer Shazam only where it can be used (song-recognition: "Shazam in the web app")', () => {
-    expect(methodChoices(false).find((choice) => choice.method === 'shazam')?.blocker).toBe(
+    expect(methodChoices(false, en).find((choice) => choice.method === 'shazam')?.blocker).toBe(
       'Shazam works only in the desktop app.',
     );
-    expect(methodChoices(true).every((choice) => choice.blocker === null)).toBe(true);
+    expect(methodChoices(true, en).every((choice) => choice.blocker === null)).toBe(true);
   });
 
   it('need an audio input only to listen (song-recognition: "Search needs no input")', () => {
@@ -147,8 +151,8 @@ describe('the methods', () => {
   });
 
   it('say how long listening takes', () => {
-    expect(listeningEstimate(initialRows(tracks), 'acoustid')).toBe('About 4 minutes.');
-    expect(listeningEstimate(initialRows(tracks), 'shazam')).toBe('Up to about 2 minutes.');
+    expect(listeningEstimate(initialRows(tracks), 'acoustid', en)).toBe('About 4 minutes.');
+    expect(listeningEstimate(initialRows(tracks), 'shazam', en)).toBe('Up to about 2 minutes.');
   });
 });
 
@@ -162,14 +166,14 @@ describe('consent (song-recognition: "First use of AcoustID", "Declined")', () =
 
   it('says what is sent to whom', () => {
     for (const word of [/fingerprint/u, /length/u, /AcoustID/u]) {
-      expect(consentNotice('acoustid').body).toMatch(word);
+      expect(consentNotice('acoustid', en).body).toMatch(word);
     }
-    expect(consentNotice('shazam').body).toMatch(/unofficial/u);
+    expect(consentNotice('shazam', en).body).toMatch(/unofficial/u);
     for (const word of [/search text/u, /MusicBrainz/u]) {
-      expect(consentNotice('musicbrainz').body).toMatch(word);
+      expect(consentNotice('musicbrainz', en).body).toMatch(word);
     }
     for (const service of ['shazam', 'acoustid', 'musicbrainz'] as const) {
-      expect(consentNotice(service).body).toMatch(/No audio/u);
+      expect(consentNotice(service, en).body).toMatch(/No audio/u);
     }
   });
 });
@@ -177,22 +181,30 @@ describe('consent (song-recognition: "First use of AcoustID", "Declined")', () =
 describe('identifyProgressLabel (song-recognition: "Progress")', () => {
   it('names the track out of how many and what the app is doing', () => {
     expect(
-      identifyProgressLabel({ position: 1, total: 3, title: 'Dawn', stage: 'listening' }, 'shazam'),
+      identifyProgressLabel(
+        { position: 1, total: 3, title: 'Dawn', stage: 'listening' },
+        'shazam',
+        en,
+      ),
     ).toBe('Track 2 of 3: “Dawn” — listening');
     expect(
-      identifyProgressLabel({ position: 1, total: 3, title: 'Dawn', stage: 'asking' }, 'acoustid'),
+      identifyProgressLabel(
+        { position: 1, total: 3, title: 'Dawn', stage: 'asking' },
+        'acoustid',
+        en,
+      ),
     ).toBe('Track 2 of 3: “Dawn” — asking AcoustID');
   });
 
   it('explains how listening ended early', () => {
-    expect(endingNotice('done')).toBeNull();
-    expect(endingNotice('cancelled')).toBe(
+    expect(endingNotice('done', en)).toBeNull();
+    expect(endingNotice('cancelled', en)).toBe(
       'Identification cancelled. The results found so far are kept.',
     );
-    expect(endingNotice('disconnected')).toMatch(/disconnected/u);
-    expect(endingNotice('input-lost')).toMatch(/input stopped/u);
-    expect(endingNotice('refused')).toMatch(/refused/u);
-    expect(endingNotice('failed')).toMatch(/unexpected/u);
+    expect(endingNotice('disconnected', en)).toMatch(/disconnected/u);
+    expect(endingNotice('input-lost', en)).toMatch(/input stopped/u);
+    expect(endingNotice('refused', en)).toMatch(/refused/u);
+    expect(endingNotice('failed', en)).toMatch(/unexpected/u);
   });
 });
 

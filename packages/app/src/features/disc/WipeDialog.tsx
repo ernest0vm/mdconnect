@@ -6,6 +6,8 @@ import {
   GlassDialogTitle,
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 
+import { useMessages } from '../language/LanguageContext';
+
 /** Asks before erasing the whole disc: nothing on it can be recovered afterwards. */
 export function WipeDialog({
   discName,
@@ -19,6 +21,7 @@ export function WipeDialog({
   /** Where focus goes when the dialog closes. */
   readonly returnFocus?: () => HTMLElement | null;
 }) {
+  const m = useMessages();
   return (
     <GlassDialog
       open
@@ -28,7 +31,7 @@ export function WipeDialog({
     >
       <GlassDialogContent
         returnFocus={returnFocus}
-        closeLabel="Cancel"
+        closeLabel={m.common.cancel}
         role="alertdialog"
         onOpenAutoFocus={(event) => {
           // Start on Cancel, so Enter does not erase the disc by accident.
@@ -41,16 +44,18 @@ export function WipeDialog({
           }
         }}
       >
-        <GlassDialogTitle className="text-lg font-semibold">Wipe “{discName}”?</GlassDialogTitle>
+        <GlassDialogTitle className="text-lg font-semibold">
+          {m.erase.wipeTitle(discName)}
+        </GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm">
-          Every track and title on this disc will be erased. This cannot be undone.
+          {m.erase.wipeWarning}
         </GlassDialogDescription>
         <div className="mt-4 flex justify-end gap-2">
           <GlassButton data-cancel type="button" variant="ghost" size="sm" onClick={onClose}>
-            Cancel
+            {m.common.cancel}
           </GlassButton>
           <GlassButton type="button" variant="primary" size="sm" onClick={onConfirm}>
-            Wipe disc
+            {m.erase.wipe}
           </GlassButton>
         </div>
       </GlassDialogContent>

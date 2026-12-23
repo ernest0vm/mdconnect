@@ -1,3 +1,4 @@
+import type { Messages } from '../language/messages/en';
 import type { EditOutcome } from './disc-reader';
 import type { EditPlan, GroupTracksResult, LayoutPlan } from './edit-plan';
 import { type DeckBusy, deckBusyReason } from './deck-busy';
@@ -10,17 +11,6 @@ export function toggleTrack(selection: Selection, track: number): Selection {
   if (next.has(track)) next.delete(track);
   else next.add(track);
   return new Set([...next].sort((a, b) => a - b));
-}
-
-/** "1 track", "3 tracks". */
-export function trackCountLabel(count: number): string {
-  return `${String(count)} ${count === 1 ? 'track' : 'tracks'}`;
-}
-
-/** Describes the selection, for example "2 tracks selected". */
-export function selectionLabel(selection: Selection): string {
-  if (selection.size === 0) return 'No tracks selected';
-  return `${trackCountLabel(selection.size)} selected`;
 }
 
 /** Whether none, some or all tracks are selected, for the select-all box. */
@@ -39,50 +29,53 @@ export function moveDestination(from: number, over: number, side: 'before' | 'af
 }
 
 /** Why editing is unavailable right now, or null when it is available. */
-export function editBlocker(state: {
-  writeProtected: boolean;
-  busy: boolean;
-  deckBusy?: DeckBusy;
-}): string | null {
-  const deckReason = deckBusyReason(state.deckBusy);
+export function editBlocker(
+  state: {
+    writeProtected: boolean;
+    busy: boolean;
+    deckBusy?: DeckBusy;
+  },
+  m: Messages,
+): string | null {
+  const deckReason = deckBusyReason(state.deckBusy, m);
   if (deckReason !== null) return deckReason;
-  if (state.writeProtected) return 'The disc is write-protected. Slide its tab to edit it.';
-  if (state.busy) return 'Wait for the current change to finish.';
+  if (state.writeProtected) return m.blocked.protectedEdit;
+  if (state.busy) return m.blocked.saving;
   return null;
 }
 
 type GroupProblem = Extract<GroupTracksResult, { kind: 'invalid' }>['reason'];
 
 /** Why the selected tracks cannot be grouped, in words. */
-export function groupBlocker(reason: GroupProblem): string {
+export function groupBlocker(reason: GroupProblem, m: Messages): string {
   switch (reason) {
     case 'empty':
-      return 'Select the tracks to group.';
+      return m.editing.groupEmpty;
     case 'not-consecutive':
-      return 'Select consecutive tracks to group them.';
+      return m.editing.groupNotConsecutive;
     case 'already-grouped':
-      return 'Some selected tracks are already in a group.';
+      return m.editing.groupAlready;
   }
 }
 
-type FailureReason = Extract<EditOutcome, { kind: 'failed' }>['reason'];
+/** Why a change was not saved: the device's answer, or `no-room` when it was never sent. */
+export type EditFailure = Extract<EditOutcome, { kind: 'failed' }>['reason'] | 'no-room';
 
 /** A readable message for a failed edit; never a raw error. */
-export function editFailureMessage(reason: FailureReason): string {
+export function editFailureMessage(reason: EditFailure, m: Messages): string {
   switch (reason) {
     case 'rejected':
-      return 'The device refused the change, so it could not be saved. The disc is shown as the device reports it.';
+      return m.editing.refused;
     case 'unsupported-title':
-      return 'The title has characters the disc cannot store, so nothing was saved. Edit the title and try again.';
+      return m.editing.unsupportedTitle;
     case 'failed':
-      return 'The device stopped answering while the change was saved. The disc is shown as the device reports it; check it before trying again.';
+      return m.editing.failed;
+    case 'no-room':
+      return m.editing.noRoom;
   }
 }
 
 /** Why a plan must not run, or null. A plan that would lose groups from the disc title field must not. */
-export function planBlocker(plan: EditPlan | LayoutPlan): string | null {
-  if ('fits' in plan && !plan.fits) {
-    return 'There is no room on the disc for these titles and groups, so nothing was changed. Shorten some titles and try again.';
-  }
-  return null;
+export function planBlocker(plan: EditPlan | LayoutPlan): 'no-room' | null {
+  return 'fits' in plan && !plan.fits ? 'no-room' : null;
 }

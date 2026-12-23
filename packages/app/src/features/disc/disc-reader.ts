@@ -16,7 +16,6 @@ import {
 
 import type { UsbDeviceHandle } from '../../platform';
 import type { UploadPort, UploadSummary } from '../upload/upload-pipeline';
-import { toDiscView, type DiscView } from './disc-view';
 import type { EditCommand, EditPlan } from './edit-plan';
 
 /** The NetMD queries the reader needs; a real session talks to the device. */
@@ -62,7 +61,7 @@ const SETTLE_MS = 500;
 
 export type DiscReadResult =
   /** `raw` is the disc as read, which edits are planned from. */
-  | { readonly kind: 'disc'; readonly disc: DiscView; readonly raw: Disc }
+  | { readonly kind: 'disc'; readonly raw: Disc }
   | { readonly kind: 'no-disc' }
   /**
    * `not-netmd`: the device is in Hi-MD mode (positive evidence, see `isHiMdMode`).
@@ -451,7 +450,7 @@ export class DiscReader {
     try {
       if (!(await session.isDiscPresent())) return { kind: 'no-disc' };
       const raw = await session.listContent();
-      return { kind: 'disc', disc: toDiscView(raw), raw };
+      return { kind: 'disc', raw };
     } catch {
       // Reopen on Retry: initialising the transport drains a reply a failed command left behind.
       this.session = null;

@@ -7,9 +7,10 @@ import {
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 import { useState } from 'react';
 
+import { useMessages } from '../language/LanguageContext';
 import { AudioInputField } from './AudioInputField';
 import type { LiveCapture } from './capture-source';
-import { FOLDER_PROBLEM, longTrackWarning } from './record-view';
+import { longTrackWarning } from './record-view';
 import type { RecordingTrack } from './session';
 import { useLiveInput } from './useLiveInput';
 
@@ -30,12 +31,12 @@ export function RecordSetupDialog({
   /** Where focus goes when the dialog closes: the control that opened it. */
   readonly returnFocus?: () => HTMLElement | null;
 }) {
+  const m = useMessages();
   const live = useLiveInput();
   const [starting, setStarting] = useState(false);
   const { capture } = live;
 
-  const warning = longTrackWarning(tracks);
-  const count = tracks.length;
+  const warning = longTrackWarning(tracks, m);
   return (
     <GlassDialog
       open
@@ -43,21 +44,21 @@ export function RecordSetupDialog({
         if (!open && !starting) onClose();
       }}
     >
-      <GlassDialogContent closeLabel="Cancel" className="max-w-xl" returnFocus={returnFocus}>
+      <GlassDialogContent
+        closeLabel={m.common.cancel}
+        className="max-w-xl"
+        returnFocus={returnFocus}
+      >
         <GlassDialogTitle className="text-lg font-semibold">
-          Record {count === 1 ? 'track' : `${String(count)} tracks`}
+          {m.recording.title(tracks.length)}
         </GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
-          The deck plays each track while mdconnect records it, so this takes as long as the tracks
-          last.
+          {m.recording.description}
         </GlassDialogDescription>
         <ol className="mt-4 flex list-decimal flex-col gap-1 pl-5 text-sm">
-          <li>Connect the deck’s line-out or headphone output to the computer’s audio input.</li>
-          <li>Choose that input below.</li>
-          <li>
-            Play a track on the deck and set its volume and the input gain so the level stays below
-            full.
-          </li>
+          <li>{m.recording.stepConnect}</li>
+          <li>{m.recording.stepChoose}</li>
+          <li>{m.recording.stepLevel}</li>
         </ol>
         <div className="mt-4 flex flex-col gap-3">
           {/* Changing the input during a start would open a capture nobody closes. */}
@@ -71,7 +72,7 @@ export function RecordSetupDialog({
               disabled={starting}
               onClick={onClose}
             >
-              Cancel
+              {m.common.cancel}
             </GlassButton>
             <GlassButton
               type="button"
@@ -94,12 +95,12 @@ export function RecordSetupDialog({
                   (error: unknown) => {
                     console.error('mdconnect: the recording could not start', error);
                     keepSetup();
-                    live.report(FOLDER_PROBLEM);
+                    live.report('folder');
                   },
                 );
               }}
             >
-              Start recording
+              {m.recording.start}
             </GlassButton>
           </div>
         </div>

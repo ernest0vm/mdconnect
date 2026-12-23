@@ -1,5 +1,7 @@
 import { Channels, Encoding, FRAMES_PER_SECOND, type Disc, type Track } from '@mdconnect/netmd';
 
+import type { Messages } from '../language/messages/en';
+
 export interface TrackView {
   /** 1-based position on the disc, as on the device's display. */
   readonly number: number;
@@ -46,9 +48,9 @@ const MODE_LABELS: Readonly<Record<number, string>> = {
 const MONO: number = Channels.mono;
 
 /** The recording mode as shown: SP, LP2 or LP4, with "mono" for mono tracks. */
-function modeLabel(track: Track): string {
-  const base = MODE_LABELS[track.encoding] ?? 'Unknown mode';
-  return track.channel === MONO ? `${base} mono` : base;
+function modeLabel(track: Track, m: Messages): string {
+  const base = MODE_LABELS[track.encoding] ?? m.tracks.unknownMode;
+  return track.channel === MONO ? m.tracks.mono(base) : base;
 }
 
 /**
@@ -63,15 +65,15 @@ function titles(halfWidth: string, fullWidth: string | null): { main: string; su
 }
 
 /** What a track row shows: number, titles, duration and mode. */
-function trackView(track: Track): TrackView {
+function trackView(track: Track, m: Messages): TrackView {
   const { main, sub } = titles(track.title, track.fullWidthTitle);
   return {
     number: track.index + 1,
-    title: main === '' ? 'Untitled' : main,
+    title: main === '' ? m.tracks.untitled : main,
     subtitle: sub,
     untitled: main === '',
     duration: formatDuration(track.duration),
-    mode: modeLabel(track),
+    mode: modeLabel(track, m),
   };
 }
 
@@ -79,7 +81,7 @@ function trackView(track: Track): TrackView {
  * What the Disc screen shows. Groups are listed in disc order: consecutive tracks that share a
  * group form one section, so tracks outside any group appear where they are on the disc.
  */
-export function toDiscView(disc: Disc): DiscView {
+export function toDiscView(disc: Disc, m: Messages): DiscView {
   // Remember which group each track came from, so two adjacent groups with the same title stay
   // separate sections.
   const owned = disc.groups.flatMap((group, owner) =>
@@ -96,9 +98,9 @@ export function toDiscView(disc: Disc): DiscView {
   for (const { owner, title, track } of owned) {
     const last = groups.at(-1);
     if (last !== undefined && owner === lastOwner) {
-      last.tracks.push(trackView(track));
+      last.tracks.push(trackView(track, m));
     } else {
-      groups.push({ title, tracks: [trackView(track)] });
+      groups.push({ title, tracks: [trackView(track, m)] });
     }
     lastOwner = owner;
   }
@@ -118,7 +120,7 @@ export function toDiscView(disc: Disc): DiscView {
     capacityMeter: {
       value: Math.floor(usedFrames / FRAMES_PER_SECOND),
       max: Math.floor(disc.total / FRAMES_PER_SECOND),
-      text: `${formatDuration(usedFrames)} used of ${formatDuration(disc.total)}`,
+      text: m.disc.capacityText(formatDuration(usedFrames), formatDuration(disc.total)),
     },
     groups,
   };

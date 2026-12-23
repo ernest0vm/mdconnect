@@ -9,6 +9,8 @@ import {
 import { GlassInput } from '@mdconnect/ui/components/glassyui/glass-input';
 import { useId, useMemo, useState } from 'react';
 
+import { useMessages } from '../language/LanguageContext';
+import { rich } from '../language/rich';
 import { useUploadPreferences } from '../upload/UploadPreferencesContext';
 import { currentTitles, titleForm, type TitleForm, type TitleTarget } from './title-form';
 
@@ -37,6 +39,7 @@ function TitleField({
   remaining: string;
   onChange: (value: string) => void;
 }) {
+  const m = useMessages();
   const id = useId();
   const hint = `${id}-hint`;
   return (
@@ -55,7 +58,13 @@ function TitleField({
       <p id={hint} className="text-xs opacity-80">
         {stored !== value && value !== '' ? (
           <>
-            Saved as “<span className="font-mono">{stored}</span>”.{' '}
+            {rich(m.titles.savedAs, {
+              stored: () => (
+                <span key="stored" className="font-mono">
+                  {stored}
+                </span>
+              ),
+            })}{' '}
           </>
         ) : null}
         {remaining}
@@ -74,6 +83,7 @@ export function TitleDialog({
   onClose,
   returnFocus,
 }: TitleDialogProps) {
+  const m = useMessages();
   // With Full-width titles off, the stored full-width title is kept exactly as it is.
   const showFullWidth = useUploadPreferences().preferences.fullWidth;
   const [input, setInput] = useState(() => currentTitles(disc, target));
@@ -91,11 +101,10 @@ export function TitleDialog({
         if (!open) onClose();
       }}
     >
-      <GlassDialogContent closeLabel="Cancel" returnFocus={returnFocus}>
+      <GlassDialogContent closeLabel={m.common.cancel} returnFocus={returnFocus}>
         <GlassDialogTitle className="text-lg font-semibold">{heading}</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
-          The disc stores plain letters, numbers and half-width katakana.
-          {showFullWidth && ' A full-width title can hold Japanese text.'}
+          {m.sentences([m.titles.stores, ...(showFullWidth ? [m.titles.storesFullWidth] : [])])}
         </GlassDialogDescription>
         <form
           className="mt-4 flex flex-col gap-4"
@@ -105,34 +114,34 @@ export function TitleDialog({
           }}
         >
           <TitleField
-            label="Title"
+            label={m.titles.title}
             value={input.halfWidth}
             stored={form.halfWidth}
-            remaining={`${String(form.remaining.halfWidth)} characters left on the disc.`}
+            remaining={m.titles.left(form.remaining.halfWidth)}
             onChange={(halfWidth) => {
               setInput((current) => ({ ...current, halfWidth }));
             }}
           />
           {showFullWidth && (
             <TitleField
-              label="Full-width title (optional)"
+              label={m.titles.fullWidth}
               value={input.fullWidth}
               stored={form.fullWidth}
-              remaining={`${String(Math.floor(form.remaining.fullWidth / 2))} full-width characters left on the disc.`}
+              remaining={m.titles.fullWidthLeft(Math.floor(form.remaining.fullWidth / 2))}
               onChange={(fullWidth) => {
                 setInput((current) => ({ ...current, fullWidth }));
               }}
             />
           )}
-          {form.missingTitle && <p className="text-sm">A group needs a title.</p>}
+          {form.missingTitle && <p className="text-sm">{m.titles.groupNeedsTitle}</p>}
           {!form.fits && (
             <p role="alert" className="text-sm font-semibold text-red-800 dark:text-red-200">
-              This title does not fit in the space left on the disc. Shorten it to save.
+              {m.titles.doesNotFit}
             </p>
           )}
           <div className="flex justify-end gap-2">
             <GlassButton type="button" variant="ghost" size="sm" onClick={onClose}>
-              Cancel
+              {m.common.cancel}
             </GlassButton>
             <GlassButton type="submit" variant="primary" size="sm" disabled={!canSave}>
               {saveLabel}

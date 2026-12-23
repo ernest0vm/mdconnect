@@ -7,6 +7,7 @@ import { holdWakeLock } from '../../wake-lock';
 import { Action } from '../disc/Action';
 import type { DeckBusy } from '../disc/deck-busy';
 import type { DiscReader, UploadResult } from '../disc/disc-reader';
+import { useMessages, type Text } from '../language/LanguageContext';
 import { ConvertDialog, type UploadJob } from './ConvertDialog';
 import { convertTrack } from './convert-track';
 import { UploadDialog, type UploadProgress } from './UploadDialog';
@@ -22,6 +23,8 @@ import {
   startingProgress,
   summaryText,
 } from './upload-view';
+
+type ClosingLines = NonNullable<UploadProgress['finished']>;
 
 /** How often progress reaches the screen: one event arrives per 1 KB packet. */
 const PROGRESS_INTERVAL_MS = 150;
@@ -70,8 +73,9 @@ export function useUploadFlow({
   const { preferences, setPreferences: remember } = useUploadPreferences();
   const [files, setFiles] = useState<readonly File[] | null>(null);
   const [progress, setProgress] = useState<UploadProgress | null>(null);
-  const [refusal, setRefusal] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<{ readonly text: Text } | null>(null);
   const [dragging, setDragging] = useState(false);
+  const m = useMessages();
   const input = useRef<HTMLInputElement>(null);
   const reasonId = useId();
   const cancelled = useRef(false);
@@ -100,25 +104,24 @@ export function useUploadFlow({
   }, []);
 
   const uploading = progress !== null && progress.finished === null;
-  const blocker = addTracksBlocker({
+  const availability = {
     writeProtected: disc?.writeProtected ?? false,
     busy: busy || uploading,
     deckBusy,
-  });
+  };
+  const blocker = addTracksBlocker(availability, m);
   const modes = useMemo(() => recordingModes(device.vendorId, device.productId), [device]);
 
   /** Opens the convert dialog with the audio among `picked`, or says why it cannot. */
   const offer = (picked: readonly File[]) => {
     if (disc === null || picked.length === 0) return;
     if (blocker !== null) {
-      setRefusal(blocker);
+      setRefusal({ text: (messages) => addTracksBlocker(availability, messages) ?? '' });
       return;
     }
     const { accepted, rejected } = audioFiles(picked);
     setRefusal(
-      rejected.length === 0
-        ? null
-        : `Not audio, so not added: ${rejected.map((name) => `“${name}”`).join(', ')}.`,
+      rejected.length === 0 ? null : { text: (messages) => messages.upload.notAudio(rejected) },
     );
     if (accepted.length > 0) setFiles(accepted);
   };
@@ -132,7 +135,7 @@ export function useUploadFlow({
     // no title space and do not count as tracks to upload.
     const items = job.items.filter((item) => item.problem === null);
     const knownSkips = job.items.flatMap((item) =>
-      item.problem === null ? [] : [skippedLine(item.title || item.file.name, item.problem)],
+      item.problem === null ? [] : [{ title: item.title || item.file.name, reason: item.problem }],
     );
     const titles = preparedTitles(items, disc, job.preferences.fullWidth);
     // An empty title is shown as the file it came from.
@@ -150,7 +153,7 @@ export function useUploadFlow({
     }, PROGRESS_INTERVAL_MS);
     const { encoder, replayGain } = job.preferences;
 
-    const run = async (): Promise<string[]> => {
+    const run = async (): Promise<ClosingLines> => {
       const release = await holdWakeLock();
       try {
         const result = await reader.upload((session) =>
@@ -174,16 +177,20 @@ export function useUploadFlow({
         );
         if (mounted.current) onFinished(result);
         if (result.outcome.kind === 'failed') {
-          return ['Nothing was uploaded: the device could not be reached.'];
+          return (messages) => [messages.upload.unreachable];
         }
-        const [first = '', ...rest] = summaryText(result.outcome.summary, shownTitles);
-        return [first, ...knownSkips, ...rest];
+        const { summary } = result.outcome;
+        return (messages) => {
+          const [first = '', ...rest] = summaryText(summary, shownTitles, messages);
+          const skips = knownSkips.map((skip) => skippedLine(skip.title, skip.reason, messages));
+          return [first, ...skips, ...rest];
+        };
       } finally {
         release();
       }
     };
     void run()
-      .catch(() => ['The upload stopped unexpectedly. Refresh to see what reached the disc.'])
+      .catch((): ClosingLines => (messages) => [messages.upload.unexpected])
       .then((finished) => {
         clearInterval(flush);
         if (mounted.current) setProgress({ ...latest, stopping: cancelled.current, finished });
@@ -193,7 +200,7 @@ export function useUploadFlow({
   const addTracks = (
     <>
       <Action
-        label="Add tracks"
+        label={m.upload.addTracks}
         blocked={blocker !== null || disc === null}
         describedBy={reasonId}
         onRun={() => input.current?.click()}
@@ -241,8 +248,8 @@ export function useUploadFlow({
 
   const notice =
     refusal === null ? null : (
-      <GlassAlert tone="warning" title="Files not added">
-        <p>{refusal}</p>
+      <GlassAlert tone="warning" title={m.upload.notAddedTitle}>
+        <p>{refusal.text(m)}</p>
       </GlassAlert>
     );
 

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DiscReader, type DiscSession } from './disc-reader';
 import { renameTrackPlan } from './edit-plan';
+import { formatDuration } from './disc-view';
 
 const blank: Disc = {
   title: '',
@@ -37,7 +38,7 @@ describe('DiscReader', () => {
   it('reads the disc into a view (disc-contents: "Disc read on connect")', async () => {
     const result = await new DiscReader(() => Promise.resolve(session())).read();
     expect(result.kind).toBe('disc');
-    expect(result.kind === 'disc' && result.disc.capacity.free).toBe('80:00');
+    expect(result.kind === 'disc' && formatDuration(result.raw.left)).toBe('80:00');
   });
 
   it('reports no disc without listing (disc-contents: "No disc inserted")', async () => {

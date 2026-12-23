@@ -1,6 +1,7 @@
 import type { DeviceKind, UsbFailureKind } from '@mdconnect/core';
 
 import type { OperatingSystem, PlatformKind } from '../../platform';
+import type { Messages } from '../language/messages/en';
 import type { ConnectState } from './connect-state';
 
 /** Community setup guide that upstream webminidisc also points to. */
@@ -14,30 +15,29 @@ export interface Guidance {
   readonly link?: { readonly label: string; readonly href: string };
 }
 
-const RECONNECT = 'Unplug the device, reconnect it and try again.';
-
-const ACCESS_DENIED: Record<OperatingSystem, Guidance> = {
-  windows: {
-    title: 'Driver needed',
-    message:
-      'Windows needs a USB driver for this device before mdconnect can open it. Install it once, then reconnect the device.',
-    link: { label: 'Windows setup steps', href: WINDOWS_SETUP_URL },
-  },
-  linux: {
-    title: 'Permission needed',
-    message:
-      'Your user does not have permission to open this device. Install the mdconnect udev rule, then reconnect the device.',
-    link: { label: 'Linux setup steps', href: LINUX_SETUP_URL },
-  },
-  macos: {
-    title: 'Device busy',
-    message: `Close other apps that may be using the device, then reconnect it.`,
-  },
-  chromeos: { title: 'Could not open the device', message: RECONNECT },
-  other: { title: 'Could not open the device', message: RECONNECT },
-};
-
-const NO_DEVICE = 'No supported MiniDisc device was found.';
+/** Why the operating system did not let the device be opened, and what to do. */
+function accessDenied(os: OperatingSystem, m: Messages): Guidance {
+  const g = m.guidance;
+  switch (os) {
+    case 'windows':
+      return {
+        title: g.driverTitle,
+        message: g.driver,
+        link: { label: g.windowsSteps, href: WINDOWS_SETUP_URL },
+      };
+    case 'linux':
+      return {
+        title: g.permissionTitle,
+        message: g.permission,
+        link: { label: g.linuxSteps, href: LINUX_SETUP_URL },
+      };
+    case 'macos':
+      return { title: g.busyTitle, message: g.busy };
+    case 'chromeos':
+    case 'other':
+      return { title: g.notOpenedTitle, message: g.reconnect };
+  }
+}
 
 /** What the failed attempt offered: which chooser the user saw and which device kinds it listed. */
 export interface GuidanceContext {
@@ -49,22 +49,18 @@ export interface GuidanceContext {
 const offersHimd = (deviceKinds: readonly DeviceKind[]) => deviceKinds.includes('himd');
 
 /** The connect screen's prompt, naming only the device kinds this platform offers. */
-export function connectPrompt(deviceKinds: readonly DeviceKind[]): string {
-  return offersHimd(deviceKinds)
-    ? 'Plug in a NetMD or Hi-MD device over USB, then connect to it.'
-    : 'Plug in a NetMD device (or a Hi-MD device in NetMD mode) over USB, then connect to it.';
+export function connectPrompt(deviceKinds: readonly DeviceKind[], m: Messages): string {
+  return offersHimd(deviceKinds) ? m.connect.promptAll : m.connect.promptNetMd;
 }
 
 /** The no-device message: the chooser hint for this platform, then the supported modes. */
-function noDeviceMessage({ platformKind, deviceKinds }: GuidanceContext): string {
-  const cable =
-    platformKind === 'web'
-      ? "Check the USB cable, and pick the device in the browser's list."
-      : 'Check the USB cable.';
-  const mode = offersHimd(deviceKinds)
-    ? 'Make sure the device is in NetMD or Hi-MD mode.'
-    : 'mdconnect does not support Hi-MD mode yet; switch the device to NetMD mode if it offers one.';
-  return `${NO_DEVICE} ${cable} ${mode}`;
+function noDeviceMessage({ platformKind, deviceKinds }: GuidanceContext, m: Messages): string {
+  const g = m.guidance;
+  return m.sentences([
+    g.noDevice,
+    platformKind === 'web' ? g.checkCableAndList : g.checkCable,
+    offersHimd(deviceKinds) ? g.checkMode : g.noHiMdYet,
+  ]);
 }
 
 /**
@@ -75,16 +71,18 @@ export function guidanceFor(
   kind: UsbFailureKind,
   os: OperatingSystem,
   context: GuidanceContext,
+  m: Messages,
 ): Guidance {
+  const g = m.guidance;
   switch (kind) {
     case 'no-device':
-      return { title: 'No device found', message: noDeviceMessage(context) };
+      return { title: g.noDeviceTitle, message: noDeviceMessage(context, m) };
     case 'cancelled':
-      return { title: 'Cancelled', message: 'No device was chosen.' };
+      return { title: g.cancelledTitle, message: g.cancelled };
     case 'access-denied':
-      return ACCESS_DENIED[os];
+      return accessDenied(os, m);
     case 'unknown':
-      return { title: 'Something went wrong', message: RECONNECT };
+      return { title: g.unknownTitle, message: g.reconnect };
   }
 }
 
@@ -93,9 +91,13 @@ export function guidanceFor(
  * own: the browser keeps its grant only while it stays connected. The hint shows only while no
  * device is connected. Desktop and serial-numbered devices reconnect by themselves.
  */
-export function replugHint(state: ConnectState, platformKind: PlatformKind): string | null {
+export function replugHint(
+  state: ConnectState,
+  platformKind: PlatformKind,
+  m: Messages,
+): string | null {
   const { device, unplugged } = state;
   if (device !== null || unplugged === null || platformKind !== 'web') return null;
   if (unplugged.serialNumber !== undefined) return null;
-  return `${unplugged.name} was unplugged. After plugging it back in, click Connect device and pick it in the browser's list again: this device has no USB serial number, so the browser only remembers it while it stays connected.`;
+  return m.connect.unplugged(unplugged.name);
 }

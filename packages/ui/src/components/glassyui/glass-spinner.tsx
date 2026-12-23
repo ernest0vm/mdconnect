@@ -6,13 +6,13 @@ export type GlassSpinnerSize = 'sm' | 'md' | 'lg';
 
 export type GlassSpinnerProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
   /** Read out by screen readers. Defaults to "Loading". */
-  label?: string;
+  label: string;
   size?: GlassSpinnerSize;
 };
 
 /** A ring with a fading tail, for waiting on something short. It takes its colour from the text. */
 export const GlassSpinner = forwardRef<HTMLSpanElement, GlassSpinnerProps>(
-  ({ className, label = 'Loading', size = 'md', ...props }, forwardedRef) => (
+  ({ className, label, size = 'md', ...props }, forwardedRef) => (
     <span
       role="status"
       {...props}

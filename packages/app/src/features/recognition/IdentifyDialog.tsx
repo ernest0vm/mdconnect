@@ -12,6 +12,7 @@ import { GlassInput } from '@mdconnect/ui/components/glassyui/glass-input';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import type { EditPlan } from '../disc/edit-plan';
+import { useMessages } from '../language/LanguageContext';
 import { AudioInputField } from '../recording/AudioInputField';
 import type { LiveCapture } from '../recording/capture-source';
 import type { RecordingDeck, RecordingTrack } from '../recording/session';
@@ -25,7 +26,7 @@ import {
   shazamIdentifier,
   type ShazamAsk,
 } from './identifiers';
-import { identifyTracks, type IdentifyProgress } from './identify-session';
+import { identifyTracks, type IdentifyEnding, type IdentifyProgress } from './identify-session';
 import {
   consentNeeded,
   consentNotice,
@@ -52,7 +53,6 @@ import {
   type RecognitionService,
 } from './recognition-preferences';
 import { useRecognitionPreferences } from './RecognitionPreferencesContext';
-import { TITLE_SOURCE_LABELS } from '../upload/upload-view';
 import { TITLE_FORMATS, type TitleFormat } from './title-format';
 
 const sleep = (ms: number) =>
@@ -124,6 +124,7 @@ export function IdentifyDialog({
   readonly onClose: () => void;
   readonly returnFocus?: () => HTMLElement | null;
 }) {
+  const m = useMessages();
   const formatId = useId();
   const { preferences, setPreferences } = useRecognitionPreferences();
   const fullWidthTitles = useUploadPreferences().preferences.fullWidth;
@@ -140,7 +141,8 @@ export function IdentifyDialog({
   const [progress, setProgress] = useState<IdentifyProgress | null>(null);
   const [listening, setListening] = useState(false);
   const [stopping, setStopping] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  /** How the last listen ended, unless it tried every track. */
+  const [ended, setEnded] = useState<IdentifyEnding>('done');
   const [applying, setApplying] = useState(false);
   /** A consent the user must answer before `then` sends anything to the service. */
   const [asking, setAsking] = useState<{
@@ -176,7 +178,7 @@ export function IdentifyDialog({
     if (pending.length === 0) return;
     const abort = new AbortController();
     controller.current = abort;
-    setNotice(null);
+    setEnded('done');
     setStopping(false);
     setListening(true);
     onInterrupted(false);
@@ -212,7 +214,7 @@ export function IdentifyDialog({
           },
         },
       );
-      if (outcome.ending !== 'disconnected') setNotice(endingNotice(outcome.ending));
+      if (outcome.ending !== 'disconnected') setEnded(outcome.ending);
     } finally {
       controller.current = null;
       setProgress(null);
@@ -245,13 +247,17 @@ export function IdentifyDialog({
     setRows((current) => current.map((row, at) => (at === position ? { ...row, ...change } : row)));
   };
 
-  const review = reviewNewTitles(disc, titlesToApply(rows, format), {
-    fullWidth: fullWidthTitles,
-  });
+  const review = reviewNewTitles(
+    disc,
+    titlesToApply(rows, format),
+    { fullWidth: fullWidthTitles },
+    m,
+  );
   const stored = new Map(review.titles.map((title) => [title.index, title]));
   const busy = listening || applying;
   const pendingCount = rowsToListen(rows).length;
   const count = tracks.length;
+  const notice = endingNotice(ended, m);
 
   return (
     <GlassDialog
@@ -260,17 +266,21 @@ export function IdentifyDialog({
         if (!open && !busy) onClose();
       }}
     >
-      <GlassDialogContent closeLabel="Close" className="max-w-3xl" returnFocus={returnFocus}>
+      <GlassDialogContent
+        closeLabel={m.common.close}
+        className="max-w-3xl"
+        returnFocus={returnFocus}
+      >
         <GlassDialogTitle className="text-lg font-semibold">
-          Identify {count === 1 ? 'track' : `${String(count)} tracks`}
+          {m.identify.title(count)}
         </GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
-          Find each track’s song, check the new titles, then apply the ones you keep.
+          {m.identify.description}
         </GlassDialogDescription>
         <div className="mt-4 -mr-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-4 overflow-y-auto pr-2 text-sm">
           <fieldset className="flex flex-col gap-1" disabled={busy || asking !== null}>
-            <legend className="mb-1 font-semibold">How to find the songs</legend>
-            {methodChoices(shazam !== undefined).map((choice) => (
+            <legend className="mb-1 font-semibold">{m.identify.method}</legend>
+            {methodChoices(shazam !== undefined, m).map((choice) => (
               <label key={choice.method} className="flex items-start gap-2">
                 <input
                   type="radio"
@@ -296,9 +306,10 @@ export function IdentifyDialog({
           {needsInput(method) && (
             <div className="flex flex-col gap-3">
               <p>
-                Connect the deck’s line-out or headphone output to the computer’s audio input and
-                choose it below. The deck plays each track from its start while mdconnect listens.{' '}
-                {listeningEstimate(rowsToListen(rows), method)}
+                {m.sentences([
+                  m.identify.connect,
+                  listeningEstimate(rowsToListen(rows), method, m),
+                ])}
               </p>
               {/* The input stays put while the consent prompt waits, so the listen uses it. */}
               <ListeningInput locked={busy || asking !== null} onCapture={setCapture} />
@@ -307,7 +318,7 @@ export function IdentifyDialog({
 
           <div className="flex flex-col gap-1">
             <label htmlFor={formatId} className="font-semibold">
-              New titles as
+              {m.identify.format}
             </label>
             <select
               id={formatId}
@@ -320,15 +331,15 @@ export function IdentifyDialog({
             >
               {TITLE_FORMATS.map((value) => (
                 <option key={value} value={value}>
-                  {TITLE_SOURCE_LABELS[value]}
+                  {m.upload.titleSources[value]}
                 </option>
               ))}
             </select>
           </div>
 
           {asking !== null && (
-            <GlassAlert tone="info" title={consentNotice(asking.service).title}>
-              <p>{consentNotice(asking.service).body}</p>
+            <GlassAlert tone="info" title={consentNotice(asking.service, m).title}>
+              <p>{consentNotice(asking.service, m).body}</p>
               <div className="mt-2 flex gap-2">
                 <GlassButton
                   type="button"
@@ -341,7 +352,7 @@ export function IdentifyDialog({
                     then();
                   }}
                 >
-                  Agree and continue
+                  {m.identify.agree}
                 </GlassButton>
                 <GlassButton
                   type="button"
@@ -351,27 +362,27 @@ export function IdentifyDialog({
                     setAsking(null);
                   }}
                 >
-                  Do not send
+                  {m.identify.decline}
                 </GlassButton>
               </div>
             </GlassAlert>
           )}
 
           <table className="w-full border-collapse text-left">
-            <caption className="sr-only">Tracks and their new titles</caption>
+            <caption className="sr-only">{m.identify.tableCaption}</caption>
             <thead>
               <tr className="border-b border-[var(--lg-border)]">
                 <th scope="col" className="w-8 py-1">
-                  <span className="sr-only">Apply</span>
+                  <span className="sr-only">{m.identify.apply}</span>
                 </th>
                 <th scope="col" className="w-10 py-1">
                   #
                 </th>
                 <th scope="col" className="py-1">
-                  Current title
+                  {m.identify.currentTitle}
                 </th>
                 <th scope="col" className="py-1">
-                  New title
+                  {m.identify.newTitle}
                 </th>
               </tr>
             </thead>
@@ -384,7 +395,7 @@ export function IdentifyDialog({
                   <tr key={row.index} className="border-b border-[var(--lg-border)] align-top">
                     <td className="py-2">
                       <GlassCheckbox
-                        aria-label={`Apply a new title to track ${String(row.number)}`}
+                        aria-label={m.identify.applyTo(row.number)}
                         checked={row.ticked}
                         disabled={busy}
                         onChange={() => {
@@ -393,12 +404,12 @@ export function IdentifyDialog({
                       />
                     </td>
                     <td className="py-2">{row.number}</td>
-                    <td className="py-2">{row.current}</td>
+                    <td className="py-2">{row.current || m.tracks.untitled}</td>
                     <td className="flex flex-col gap-1 py-2">
                       <GlassInput
-                        aria-label={`New title for track ${String(row.number)}`}
+                        aria-label={m.identify.newTitleFor(row.number)}
                         value={title ?? ''}
-                        placeholder={resultLabel(row)}
+                        placeholder={resultLabel(row, m)}
                         disabled={busy}
                         onChange={(event) => {
                           updateRow(position, { edited: event.target.value });
@@ -406,8 +417,9 @@ export function IdentifyDialog({
                       />
                       {saved !== undefined && title !== null && saved.halfWidth !== title && (
                         <span className="text-xs opacity-80">
-                          Saved as “{saved.halfWidth}”
-                          {saved.fullWidth !== '' && ` and “${saved.fullWidth}”`}
+                          {saved.fullWidth === ''
+                            ? m.identify.savedAs(saved.halfWidth)
+                            : m.identify.savedAsBoth(saved.halfWidth, saved.fullWidth)}
                         </span>
                       )}
                       {method === 'search' && (
@@ -439,11 +451,11 @@ export function IdentifyDialog({
 
           {listening && (
             <p role="status" aria-live="polite" className="font-semibold">
-              {progress === null ? 'Starting…' : identifyProgressLabel(progress, method)}
+              {progress === null ? m.identify.starting : identifyProgressLabel(progress, method, m)}
             </p>
           )}
           {notice !== null && (
-            <GlassAlert tone="warning" title="Identification stopped">
+            <GlassAlert tone="warning" title={m.identify.stoppedTitle}>
               <p>{notice}</p>
             </GlassAlert>
           )}
@@ -463,7 +475,7 @@ export function IdentifyDialog({
                   controller.current?.abort('cancelled');
                 }}
               >
-                {stopping ? 'Stopping…' : 'Cancel'}
+                {stopping ? m.identify.stopping : m.common.cancel}
               </GlassButton>
             ) : (
               <>
@@ -474,7 +486,7 @@ export function IdentifyDialog({
                   disabled={applying}
                   onClick={onClose}
                 >
-                  Close
+                  {m.common.close}
                 </GlassButton>
                 {needsInput(method) && (
                   <GlassButton
@@ -489,8 +501,9 @@ export function IdentifyDialog({
                       });
                     }}
                   >
-                    Identify {pendingCount === count ? '' : `${String(pendingCount)} remaining `}
-                    by listening
+                    {pendingCount === count
+                      ? m.identify.listen
+                      : m.identify.listenRemaining(pendingCount)}
                   </GlassButton>
                 )}
                 <GlassButton
@@ -506,7 +519,7 @@ export function IdentifyDialog({
                     });
                   }}
                 >
-                  Apply new titles
+                  {m.identify.applyTitles}
                 </GlassButton>
               </>
             )}
@@ -533,12 +546,14 @@ function SearchRow({
   readonly onSearch: () => void;
   readonly onPick: (result: SearchResult) => void;
 }) {
-  const blocker = searchBlocker(row.searchText);
+  const messages = useMessages();
+  const m = messages.identify;
+  const blocker = searchBlocker(row.searchText, messages);
   return (
     <div className="flex flex-col gap-1">
       <div className="flex gap-2">
         <GlassInput
-          aria-label={`Search text for track ${String(row.number)}`}
+          aria-label={m.searchTextFor(row.number)}
           value={row.searchText}
           disabled={busy}
           onChange={(event) => {
@@ -558,19 +573,17 @@ function SearchRow({
           title={blocker ?? undefined}
           onClick={onSearch}
         >
-          Search
+          {m.search}
         </GlassButton>
       </div>
       {blocker !== null && <span className="text-xs opacity-80">{blocker}</span>}
-      {search?.state === 'searching' && <span className="text-xs">Searching…</span>}
-      {search?.state === 'failed' && (
-        <span className="text-xs">The service could not be reached.</span>
-      )}
+      {search?.state === 'searching' && <span className="text-xs">{m.searching}</span>}
+      {search?.state === 'failed' && <span className="text-xs">{m.searchFailed}</span>}
       {search?.state === 'done' && search.results.length === 0 && (
-        <span className="text-xs">No recording was found.</span>
+        <span className="text-xs">{m.noResults}</span>
       )}
       {search?.state === 'done' && search.results.length > 0 && (
-        <ul className="flex flex-col gap-1" aria-label={`Results for track ${String(row.number)}`}>
+        <ul className="flex flex-col gap-1" aria-label={m.resultsFor(row.number)}>
           {search.results.map((result) => (
             <li key={result.id}>
               <GlassButton

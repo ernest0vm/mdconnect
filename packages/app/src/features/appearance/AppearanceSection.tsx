@@ -1,3 +1,4 @@
+import { useMessages } from '../language/LanguageContext';
 import type { AppearanceChoice } from './appearance-choice';
 import { appearanceGroups, withOption, type AppearanceGroup } from './appearance-options';
 import { useAppearanceChoice } from './AppearanceChoiceContext';
@@ -40,10 +41,11 @@ function ChoiceGroup({
 
 /** The theme and transparency choices, the Appearance section of Settings. */
 export function AppearanceSection() {
+  const m = useMessages();
   const { choice, setChoice } = useAppearanceChoice();
   return (
     <div className="flex flex-col gap-5">
-      {appearanceGroups().map((group) => (
+      {appearanceGroups(m).map((group) => (
         <ChoiceGroup key={group.field} group={group} choice={choice} onPick={setChoice} />
       ))}
     </div>

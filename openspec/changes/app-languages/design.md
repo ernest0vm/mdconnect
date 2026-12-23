@@ -67,7 +67,7 @@ All three pay off with translators working in JSON or PO files. Here the catalog
 
 ### 3. Choosing and loading a language
 
-- **Tags:** `en`, `es-419`, `es-ES`, `fr`, `pt-BR`, `pt-PT`, `zh-Hans`, `zh-Hant`, `ko`, `ja`, `de`, `ru`, `hi`, `ar`.
+- **Tags** (BCP 47, built from ISO 639 languages, ISO 3166 regions and, for Latin America, the UN M49 code 419): `en`, `es-419`, `es-ES`, `fr`, `pt-BR`, `pt-PT`, `zh-Hans`, `zh-Hant`, `ko`, `ja`, `de`, `ru`, `hi`, `ar`.
 - **Matching:** `matchLanguage(preferred)` is a pure function that goes through the preferences in order. `Intl.Locale(tag).maximize()` gives the script for Chinese and the region for Spanish and Portuguese, following the spec's rules.
 - **Preferences:** `Platform` gains `languages`:
   - on the web, `navigator.languages`;
@@ -127,6 +127,7 @@ Fonts come from the system. macOS and Windows have fonts for all the scripts. A 
   - The notice in Settings says the text is automatic and where to correct it.
   - The erase warnings and the consent notices matter most. Each is translated from a comment in `en.ts` that states what must not be lost, and is translated back to English and compared in the pull request.
 - **[Every new sentence needs thirteen more]** The type check blocks a change until they exist. That is the cost of no half-translated screens.
+- **[Large pull requests]** Each stays at or under 100 files. A step that would pass that is split, and nothing the user can choose is offered until its catalog is in.
 - **[A large first pull request]** It moves text in about 50 files. It changes no English text, so the existing assertions prove it, and it is separate from the translations.
 - **[A web deployment replaces the chunks]** A tab open since before cannot load a language it has not used. The app keeps its language and Settings says to try again or reload.
 - **[Conflicting deltas]** `song-recognition` also changes "Settings dialog". This change is archived after it, or the older text would win.

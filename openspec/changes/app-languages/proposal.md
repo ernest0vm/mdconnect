@@ -42,4 +42,4 @@ mdconnect speaks only English. MiniDisc was most popular in Japan and has users 
 - **`packages/repo-policy`:** a test that fails when a component has text outside the catalogs.
 - **`CLAUDE.md`:** the English-only rule gains an exception for the catalogs, and says that new text needs every language.
 - **Dependency:** `@radix-ui/react-direction`, which is already installed as a dependency of the Radix menus, becomes a direct one. There is no translation library; the design explains why.
-- **Delivery:** two pull requests. The first moves the text into the catalog and changes nothing the user sees. The second adds the languages.
+- **Delivery:** at least two pull requests, each of at most 100 files so CodeRabbit can review it whole (its limit is 150). The first moves the text into the catalog and changes nothing the user sees. The rest add the languages.

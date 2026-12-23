@@ -126,7 +126,7 @@ async function identifyTrack(
   const { capture, identifier, signal } = options;
   const plan = identifier.plan(track.seconds);
   if (plan === 'too-short') return { kind: 'too-short' };
-  const title = track.title || track.fullWidthTitle || `Track ${String(track.index + 1)}`;
+  const title = track.title || track.fullWidthTitle;
   const report = (stage: IdentifyProgress['stage']) => {
     options.onProgress?.({ position, total, title, stage });
   };

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { browserStorage } from '../../browser-storage';
 import { InputLostError, openInput } from './capture';
 import { startCapture, type LiveCapture } from './capture-source';
-import { chooseInput, inputProblem, type AudioInput } from './record-view';
+import { chooseInput, inputProblem, type AudioInput, type InputProblem } from './record-view';
 import { useInputLevel } from './useInputLevel';
 
 const INPUT_KEY = 'mdconnect.recordInput';
@@ -37,13 +37,13 @@ export interface LiveInput {
   /** The open capture of the chosen input, or null while it opens or when it cannot be used. */
   readonly capture: LiveCapture | null;
   /** Why the input cannot be used, or null. */
-  readonly problem: string | null;
+  readonly problem: InputProblem | null;
   readonly level: number;
   choose(deviceId: string): void;
   /** Opens the same input once more, or lists the inputs again when none could be chosen. */
   retry(): void;
   /** Shows a problem found elsewhere, such as a folder that could not be chosen. */
-  report(problem: string): void;
+  report(problem: InputProblem): void;
   /** Gives the capture to someone else, who closes it; this hook no longer does. */
   handOver(): void;
   /** Takes back a capture that was handed over but not used. */
@@ -59,7 +59,7 @@ export interface LiveInput {
 export function useLiveInput(): LiveInput {
   const [inputs, setInputs] = useState<AudioInput[] | null>(null);
   const [inputId, setInputId] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<InputProblem | null>(null);
   const [capture, setCapture] = useState<LiveCapture | null>(null);
   /** Bumped by `retry`, to open the same input once more. */
   const [attempt, setAttempt] = useState(0);

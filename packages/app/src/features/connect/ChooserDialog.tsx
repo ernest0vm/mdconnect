@@ -8,6 +8,7 @@ import {
 import { useEffect, useState } from 'react';
 
 import type { ChooseDeviceRequest, DeviceChooserBridge } from '../../platform';
+import { useMessages } from '../language/LanguageContext';
 import { chooserView } from './chooser-view';
 
 interface ChooserDialogProps {
@@ -18,12 +19,13 @@ interface ChooserDialogProps {
 
 /** In-app device chooser for the desktop app, where Electron shows no browser chooser. */
 export function ChooserDialog({ chooser, onCancel }: ChooserDialogProps) {
+  const m = useMessages();
   const [request, setRequest] = useState<ChooseDeviceRequest | null>(null);
 
   useEffect(() => chooser.onChooseDevice(setRequest), [chooser]);
 
   if (request === null) return null;
-  const view = chooserView(request.devices);
+  const view = chooserView(request.devices, m);
 
   const answer = (deviceId: string | null) => {
     if (deviceId === null) onCancel();
@@ -38,10 +40,10 @@ export function ChooserDialog({ chooser, onCancel }: ChooserDialogProps) {
         if (!open) answer(null);
       }}
     >
-      <GlassDialogContent closeLabel="Cancel">
-        <GlassDialogTitle className="text-lg font-semibold">Choose a device</GlassDialogTitle>
+      <GlassDialogContent closeLabel={m.common.cancel}>
+        <GlassDialogTitle className="text-lg font-semibold">{m.chooser.title}</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
-          Several MiniDisc devices are connected.
+          {m.chooser.description}
         </GlassDialogDescription>
         <ul className="mt-4 flex flex-col gap-2">
           {view.entries.map((entry) => (
@@ -60,10 +62,7 @@ export function ChooserDialog({ chooser, onCancel }: ChooserDialogProps) {
           ))}
         </ul>
         {view.showUnplugHint && (
-          <p className="mt-3 text-sm opacity-80">
-            Some devices look identical. To be sure, unplug the other device, then cancel and
-            connect again.
-          </p>
+          <p className="mt-3 text-sm opacity-80">{m.chooser.lookIdentical}</p>
         )}
         <div className="mt-4 flex justify-end">
           <GlassButton
@@ -72,7 +71,7 @@ export function ChooserDialog({ chooser, onCancel }: ChooserDialogProps) {
               answer(null);
             }}
           >
-            Cancel
+            {m.common.cancel}
           </GlassButton>
         </div>
       </GlassDialogContent>

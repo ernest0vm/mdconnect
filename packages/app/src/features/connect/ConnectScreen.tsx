@@ -11,7 +11,7 @@ import { AboutDialog } from '../about/AboutDialog';
 import { ChangelogDialog } from '../changelog/ChangelogDialog';
 import { menuTrigger } from '../disc/DiscMenu';
 import { DiscPanel } from '../disc/DiscPanel';
-import { endingNotice } from '../recognition/identify-view';
+import { useMessages } from '../language/LanguageContext';
 import { summaryLines } from '../recording/record-view';
 import type { RecordingSummary } from '../recording/session';
 import { ChooserDialog } from './ChooserDialog';
@@ -26,6 +26,7 @@ import { connectPrompt, guidanceFor, replugHint } from './guidance';
  * this component renders its state.
  */
 export function ConnectScreen({ platform }: { readonly platform: Platform }) {
+  const m = useMessages();
   const [state, dispatch] = useReducer(connectReducer, initialConnectState);
   const chooserCancelled = useRef(false);
   const [menuSlot, setMenuSlot] = useState<HTMLElement | null>(null);
@@ -82,10 +83,12 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
   const guidance =
     state.failure === null
       ? null
-      : guidanceFor(state.failure, platform.os, {
-          platformKind: platform.kind,
-          deviceKinds: platform.deviceKinds,
-        });
+      : guidanceFor(
+          state.failure,
+          platform.os,
+          { platformKind: platform.kind, deviceKinds: platform.deviceKinds },
+          m,
+        );
 
   // Once the device is shown, focus moves from the card's button (now gone) to the header's.
   const shownDevice = state.device;
@@ -99,26 +102,26 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
     }
   }, [shownDevice]);
 
-  const hint = replugHint(state, platform.kind);
+  const hint = replugHint(state, platform.kind, m);
   // The controller sets the open device before dispatching `connected`, so it is current here.
   const openDevice = state.device === null ? null : controller.openDevice();
 
   const alerts = (
     <>
       {interruptedRecording !== null && (
-        <GlassAlert tone="warning" title="Recording stopped">
-          {summaryLines(interruptedRecording).map((line, index) => (
+        <GlassAlert tone="warning" title={m.recording.stoppedTitle}>
+          {summaryLines(interruptedRecording, m).map((line, index) => (
             <p key={index}>{line}</p>
           ))}
         </GlassAlert>
       )}
       {identifyInterrupted && (
-        <GlassAlert tone="warning" title="Identification stopped">
-          <p>{endingNotice('disconnected')} The new titles were not applied.</p>
+        <GlassAlert tone="warning" title={m.identify.stoppedTitle}>
+          <p>{m.sentences([m.identify.ending.disconnected, m.identify.notApplied])}</p>
         </GlassAlert>
       )}
       {hint && (
-        <GlassAlert tone="info" title="Device unplugged">
+        <GlassAlert tone="info" title={m.connect.unpluggedTitle}>
           <p>{hint}</p>
         </GlassAlert>
       )}
@@ -158,9 +161,9 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
           });
         }}
       >
-        {connected ? 'Connect another device' : 'Connect device'}
+        {connected ? m.connect.connectAnother : m.connect.connect}
       </GlassButton>
-      {state.requesting && <GlassSpinner label="Connecting" size="sm" />}
+      {state.requesting && <GlassSpinner label={m.connect.connecting} size="sm" />}
     </div>
   );
   const chooser = platform.deviceChooser && (
@@ -224,7 +227,7 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
             />
           ) : (
             <ConnectAreas
-              prompt={connectPrompt(platform.deviceKinds)}
+              prompt={connectPrompt(platform.deviceKinds, m)}
               device={
                 state.device === null
                   ? null
@@ -252,7 +255,7 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
       )}
       {changelogOpen && (
         <ChangelogDialog
-          title="Changelog"
+          title={m.changelog.title}
           returnFocus={() => menuTrigger(menuSlot)}
           onClose={() => {
             setChangelogOpen(false);

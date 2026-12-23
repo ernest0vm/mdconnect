@@ -8,6 +8,8 @@ import {
 import { GlassMeter } from '@mdconnect/ui/components/glassyui/glass-meter';
 
 import { percentText } from '../../percent';
+import { useMessages } from '../language/LanguageContext';
+import type { Messages } from '../language/messages/en';
 
 /** What the upload dialog shows. `finished` holds the closing summary once the upload is over. */
 export interface UploadProgress {
@@ -20,7 +22,8 @@ export interface UploadProgress {
   readonly writtenBytes: number;
   readonly totalBytes: number;
   readonly stopping: boolean;
-  readonly finished: readonly string[] | null;
+  /** The closing lines, written in the language on screen; null while the upload runs. */
+  readonly finished: ((m: Messages) => readonly string[]) | null;
 }
 
 /**
@@ -36,8 +39,13 @@ export function UploadDialog({
   readonly onCancel: () => void;
   readonly onClose: () => void;
 }) {
-  const { finished } = progress;
-  const position = `Track ${String(progress.index + 1)} of ${String(progress.total)}`;
+  const m = useMessages();
+  const finished = progress.finished === null ? null : progress.finished(m);
+  const position = m.tracks.progress(
+    progress.index + 1,
+    progress.total,
+    progress.title || m.tracks.untitled,
+  );
   return (
     <GlassDialog
       open
@@ -48,25 +56,27 @@ export function UploadDialog({
       }}
     >
       <GlassDialogContent
-        closeLabel={finished === null ? 'Cancel upload' : 'Close'}
+        closeLabel={finished === null ? m.upload.cancel : m.common.close}
         onInteractOutside={(event) => {
           // A stray click outside must not cancel an upload.
           event.preventDefault();
         }}
       >
         <GlassDialogTitle className="text-lg font-semibold">
-          {finished === null ? 'Uploading' : 'Upload finished'}
+          {finished === null ? m.upload.uploading : m.upload.finishedTitle}
         </GlassDialogTitle>
         {finished === null ? (
           <>
             <GlassDialogDescription className="mt-1 text-sm">
-              {position}: “{progress.title || 'Untitled'}”. Keep the device connected.
+              {m.upload.keepConnected(position)}
             </GlassDialogDescription>
             <div className="mt-4 flex flex-col gap-3" aria-live="polite">
               <div className="flex flex-col gap-1">
-                <p className="text-sm">Converting {percentText(progress.converting, 1)}</p>
+                <p className="text-sm">
+                  {m.upload.converting(percentText(progress.converting, 1))}
+                </p>
                 <GlassMeter
-                  label="Conversion"
+                  label={m.upload.conversion}
                   value={progress.converting}
                   max={1}
                   valueText={percentText(progress.converting, 1)}
@@ -74,10 +84,10 @@ export function UploadDialog({
               </div>
               <div className="flex flex-col gap-1">
                 <p className="text-sm">
-                  Writing to the disc {percentText(progress.writtenBytes, progress.totalBytes)}
+                  {m.upload.writingShare(percentText(progress.writtenBytes, progress.totalBytes))}
                 </p>
                 <GlassMeter
-                  label="Writing to the disc"
+                  label={m.upload.writing}
                   value={progress.writtenBytes}
                   max={Math.max(progress.totalBytes, 1)}
                   valueText={percentText(progress.writtenBytes, progress.totalBytes)}
@@ -94,7 +104,7 @@ export function UploadDialog({
                   if (!progress.stopping) onCancel();
                 }}
               >
-                {progress.stopping ? 'Stopping after the current track…' : 'Cancel'}
+                {progress.stopping ? m.upload.stopping : m.common.cancel}
               </GlassButton>
             </div>
           </>
@@ -109,12 +119,10 @@ export function UploadDialog({
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-xs opacity-80">
-              The device writes the new tracks to the disc when it stops or the disc is ejected.
-            </p>
+            <p className="mt-3 text-xs opacity-80">{m.upload.saved}</p>
             <div className="mt-4 flex justify-end">
               <GlassButton type="button" variant="primary" size="sm" onClick={onClose}>
-                Done
+                {m.common.done}
               </GlassButton>
             </div>
           </>

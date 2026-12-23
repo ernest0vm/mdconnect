@@ -17,6 +17,7 @@ import {
   type Track,
 } from '@mdconnect/netmd';
 
+import type { Messages } from '../language/messages/en';
 import type { EditCommand, LayoutPlan } from './edit-plan';
 import { formatDuration } from './disc-view';
 import { withoutDelimiters } from './title-form';
@@ -66,10 +67,10 @@ function encodingOf(track: Track): { codec: string; bitrate: string } {
 }
 
 /** A readable mode for a codec and bitrate, as in the track list. */
-function modeName(codec: string, bitrate: string): string {
+function modeName(codec: string, bitrate: string, m: Messages): string {
   const upper = codec.toUpperCase();
   if (upper === 'SPS') return 'SP';
-  if (upper === 'SPM') return 'SP mono';
+  if (upper === 'SPM') return m.tracks.mono('SP');
   if (upper === 'AT3') return bitrate === '66' ? 'LP4' : bitrate === '132' ? 'LP2' : 'LP';
   return codec;
 }
@@ -207,7 +208,11 @@ const tracksOf = (disc: Disc) =>
  * What an import would change that needs the user's attention: a different track count, and
  * tracks whose duration differs by 2 s or more or whose mode differs (webminidisc's checks).
  */
-export function reviewImport(parsed: { rows: readonly CsvRow[] }, disc: Disc): ImportReview {
+export function reviewImport(
+  parsed: { rows: readonly CsvRow[] },
+  disc: Disc,
+  m: Messages,
+): ImportReview {
   const discTracks = tracksOf(disc);
   const trackRows = parsed.rows.filter((row) => row.index > 0);
   const mismatches: ImportReview['mismatches'][number][] = [];
@@ -225,11 +230,11 @@ export function reviewImport(parsed: { rows: readonly CsvRow[] }, disc: Disc): I
     const duration = row.duration;
     if (duration === null || Math.abs(seconds(track.duration) - duration) >= 2 || !sameMode) {
       const fileDuration =
-        duration === null ? 'no duration' : formatDuration(duration * FRAMES_PER_SECOND);
+        duration === null ? m.import.noDuration : formatDuration(duration * FRAMES_PER_SECOND);
       mismatches.push({
         track: row.index,
-        file: `${fileDuration} ${modeName(row.codec, row.bitrate)}`,
-        disc: `${formatDuration(track.duration)} ${modeName(actual.codec, actual.bitrate)}`,
+        file: `${fileDuration} ${modeName(row.codec, row.bitrate, m)}`,
+        disc: `${formatDuration(track.duration)} ${modeName(actual.codec, actual.bitrate, m)}`,
       });
     }
   }

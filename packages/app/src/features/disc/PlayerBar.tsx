@@ -8,6 +8,7 @@ import {
 } from '@mdconnect/ui/components/glassyui/playback-icons';
 import { useId, type ReactNode } from 'react';
 
+import { useMessages } from '../language/LanguageContext';
 import type { PlaybackCommand } from './disc-reader';
 import type { PlayerView } from './player-view';
 
@@ -53,13 +54,14 @@ export interface PlayerBarProps {
 
 /** Previous, Play or Pause, Stop and Next, with what the device is playing. */
 export function PlayerBar({ view, blocker, error, onControl }: PlayerBarProps) {
+  const m = useMessages().player;
   const reasonId = useId();
   const blocked = blocker !== null;
   return (
-    <section aria-label="Player" className="flex flex-col gap-2">
+    <section aria-label={m.label} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Control
-          label="Previous track"
+          label={m.previous}
           icon={<PreviousIcon />}
           blocked={blocked}
           reasonId={reasonId}
@@ -68,7 +70,7 @@ export function PlayerBar({ view, blocker, error, onControl }: PlayerBarProps) {
           }}
         />
         <Control
-          label={view.playing ? 'Pause' : 'Play'}
+          label={view.playing ? m.pause : m.play}
           icon={view.playing ? <PauseIcon /> : <PlayIcon />}
           blocked={blocked}
           reasonId={reasonId}
@@ -77,7 +79,7 @@ export function PlayerBar({ view, blocker, error, onControl }: PlayerBarProps) {
           }}
         />
         <Control
-          label="Stop"
+          label={m.stop}
           icon={<StopIcon />}
           blocked={blocked}
           reasonId={reasonId}
@@ -86,7 +88,7 @@ export function PlayerBar({ view, blocker, error, onControl }: PlayerBarProps) {
           }}
         />
         <Control
-          label="Next track"
+          label={m.next}
           icon={<NextIcon />}
           blocked={blocked}
           reasonId={reasonId}

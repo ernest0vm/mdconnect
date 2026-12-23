@@ -1,6 +1,7 @@
 import { Encoding, FRAMES_PER_SECOND, type Disc, type Track } from '@mdconnect/netmd';
 import { describe, expect, it } from 'vitest';
 
+import { en } from '../language/messages/en';
 import { csvFileName, formatCsv, importPlan, parseCsv, reviewImport } from './csv';
 
 const SP: number = Encoding.sp;
@@ -119,7 +120,7 @@ describe('reviewImport', () => {
   };
 
   it('finds no differences for a file from the same disc (disc-csv: "Import onto a matching disc")', () => {
-    expect(reviewImport(parse(formatCsv(grouped)), grouped)).toEqual({
+    expect(reviewImport(parse(formatCsv(grouped)), grouped, en)).toEqual({
       fileTracks: 3,
       discTracks: 3,
       mismatches: [],
@@ -129,7 +130,7 @@ describe('reviewImport', () => {
 
   it('reports a different track count and the rows past the disc (disc-csv: "Different track count")', () => {
     const extra = `${formatCsv(grouped)}\n4,,,,Bonus,,,,30,SPS,292`;
-    expect(reviewImport(parse(extra), grouped)).toMatchObject({
+    expect(reviewImport(parse(extra), grouped, en)).toMatchObject({
       fileTracks: 4,
       discTracks: 3,
       outside: [4],
@@ -141,21 +142,21 @@ describe('reviewImport', () => {
       '3,,,,Outro,,,,90,AT3,132',
       '3,,,,Outro,,,,240,SPS,292',
     );
-    expect(reviewImport(parse(changed), grouped).mismatches).toEqual([
+    expect(reviewImport(parse(changed), grouped, en).mismatches).toEqual([
       { track: 3, file: '4:00 SP', disc: '1:30 LP2' },
     ]);
   });
 
   it('lists a track whose duration is missing, as webminidisc does', () => {
     const missing = formatCsv(grouped).replace('Outro,,,,90,', 'Outro,,,,,');
-    expect(reviewImport(parse(missing), grouped).mismatches).toEqual([
+    expect(reviewImport(parse(missing), grouped, en).mismatches).toEqual([
       { track: 3, file: 'no duration LP2', disc: '1:30 LP2' },
     ]);
   });
 
   it('accepts a duration within 2 seconds', () => {
     const close = formatCsv(grouped).replace('Outro,,,,90,', 'Outro,,,,91,');
-    expect(reviewImport(parse(close), grouped).mismatches).toEqual([]);
+    expect(reviewImport(parse(close), grouped, en).mismatches).toEqual([]);
   });
 });
 

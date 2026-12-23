@@ -2,21 +2,21 @@
 
 ## 1. Language base (first pull request)
 
-- [ ] 1.1 Add `features/language` with the `Messages` type, `plural` and `list` bound to a locale, and `useMessages()` over a provider that has only English. Verify the helpers with tests for English, Russian and Arabic (app-language: "Russian counts", "Arabic counts").
-- [ ] 1.2 Add the pseudo-language, built from the English catalog and available only in development through `?lang=pseudo`. Verify with a test that every message is changed and keeps its parameters.
-- [ ] 1.3 Add the `repo-policy` test that fails on text outside the catalogs in `packages/app` components. It starts with the files not moved yet as exceptions, and each task of group 2 removes its own. Verify with a passing and a failing sample.
-- [ ] 1.4 Change the English-only rule in `CLAUDE.md` as the design says. Verify that it names the catalogs folder.
+- [x] 1.1 Add `features/language` with the `Messages` type, `plural` and `list` bound to a locale, and `useMessages()` over a provider that has only English. Verify the helpers with tests for English, Russian and Arabic (app-language: "Russian counts", "Arabic counts").
+- [x] 1.2 Add the pseudo-language, built from the English catalog and available only in development through `?lang=pseudo`. Verify with a test that every message is changed and keeps its parameters.
+- [x] 1.3 Add the `repo-policy` test that fails on text outside the catalogs in `packages/app` components. It starts with the files not moved yet as exceptions, and each task of group 2 removes its own. Verify with a passing and a failing sample.
+- [x] 1.4 Change the English-only rule in `CLAUDE.md` as the design says. Verify that it names the catalogs folder.
 
 ## 2. Move the text into the English catalog (first pull request)
 
 Each task moves the text of its folders, gives the view functions `Messages` as a parameter, replaces text kept in state with a cause or a `Text`, and turns sentences built from pieces into whole messages. Verify each one with its existing tests, whose English assertions must not change, and with `?demo&lang=pseudo`, where no plain English may remain on its screens.
 
-- [ ] 2.1 `connect`, `about`, `changelog`, the page shell, the footer and the unsupported-browser page.
-- [ ] 2.2 `disc`: the panel, the table, the player, the menus and the dialogs.
-- [ ] 2.3 `upload`.
-- [ ] 2.4 `recording` and `recognition`.
-- [ ] 2.5 `settings`, `appearance` and the labels in `packages/ui`.
-- [ ] 2.6 Remove the last exceptions from the `repo-policy` test. Verify that it passes with only product names exempt, and that `yarn check` passes.
+- [x] 2.1 `connect`, `about`, `changelog`, the page shell, the footer and the unsupported-browser page.
+- [x] 2.2 `disc`: the panel, the table, the player, the menus and the dialogs.
+- [x] 2.3 `upload`.
+- [x] 2.4 `recording` and `recognition`.
+- [x] 2.5 `settings`, `appearance` and the labels in `packages/ui`.
+- [x] 2.6 Remove the last exceptions from the `repo-policy` test. Verify that it passes with only product names exempt, and that `yarn check` passes.
 
 ## 3. Choosing a language (second pull request)
 

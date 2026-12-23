@@ -5,7 +5,8 @@ import { Action } from '../disc/Action';
 import { DiscAreas } from '../disc/DiscAreas';
 import { PlayerBar } from '../disc/PlayerBar';
 import { TRACK_ACTIONS } from '../disc/track-actions';
-import { CONNECT_TO_EDIT, CONNECT_TO_PLAY, DISCONNECTED_PLAYER } from './connect-view';
+import { useMessages } from '../language/LanguageContext';
+import { disconnectedPlayer } from './connect-view';
 
 /** Nothing to do: the controls that would call it are unavailable. */
 const ignore = () => undefined;
@@ -29,13 +30,14 @@ export function ConnectAreas({
   /** The Connect device button and its progress. */
   readonly connect: ReactNode;
 }) {
+  const m = useMessages();
   const reasonId = useId();
   return (
     <DiscAreas
       busy={false}
       summary={
         <>
-          <h2 className="text-lg font-semibold">Connect your MiniDisc</h2>
+          <h2 className="text-lg font-semibold">{m.connect.title}</h2>
           {device === null ? (
             <p className="text-sm opacity-80">{prompt}</p>
           ) : (
@@ -49,8 +51,8 @@ export function ConnectAreas({
           {alerts}
           {connect}
           <PlayerBar
-            view={DISCONNECTED_PLAYER}
-            blocker={CONNECT_TO_PLAY}
+            view={disconnectedPlayer(m)}
+            blocker={m.connect.toPlay}
             error={null}
             onControl={ignore}
           />
@@ -60,15 +62,21 @@ export function ConnectAreas({
         <>
           <div
             role="toolbar"
-            aria-label="Track actions"
+            aria-label={m.tracks.actionsLabel}
             className="flex flex-wrap items-center gap-2"
           >
-            {Object.values(TRACK_ACTIONS).map((label) => (
-              <Action key={label} label={label} blocked describedBy={reasonId} onRun={ignore} />
+            {TRACK_ACTIONS.map((action) => (
+              <Action
+                key={action}
+                label={m.tracks.actions[action]}
+                blocked
+                describedBy={reasonId}
+                onRun={ignore}
+              />
             ))}
           </div>
           <p id={reasonId} className="text-sm opacity-80">
-            {CONNECT_TO_EDIT}
+            {m.connect.toEdit}
           </p>
         </>
       }

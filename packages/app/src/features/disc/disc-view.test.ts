@@ -1,6 +1,7 @@
 import { Channels, Encoding, FRAMES_PER_SECOND, type Disc, type Track } from '@mdconnect/netmd';
 import { describe, expect, it } from 'vitest';
 
+import { en } from '../language/messages/en';
 import { formatDuration, toDiscView } from './disc-view';
 
 const seconds = (s: number) => s * FRAMES_PER_SECOND;
@@ -44,7 +45,7 @@ describe('formatDuration', () => {
 
 describe('toDiscView', () => {
   it('gives the capacity bar its values in seconds (app-layout: "Capacity bar")', () => {
-    expect(toDiscView(disc()).capacityMeter).toEqual({
+    expect(toDiscView(disc(), en).capacityMeter).toEqual({
       value: 30 * 60,
       max: 80 * 60,
       text: '30:00 used of 80:00',
@@ -52,7 +53,11 @@ describe('toDiscView', () => {
   });
 
   it('shows capacity in minutes and seconds (disc-contents: "Capacity")', () => {
-    expect(toDiscView(disc()).capacity).toEqual({ used: '30:00', free: '50:00', total: '80:00' });
+    expect(toDiscView(disc(), en).capacity).toEqual({
+      used: '30:00',
+      free: '50:00',
+      total: '80:00',
+    });
   });
 
   it('derives used time as total minus free, because devices report used time as playback time on long-play discs (disc-contents: "Capacity")', () => {
@@ -63,6 +68,7 @@ describe('toDiscView', () => {
         left: seconds(2 * 60 + 14),
         total: seconds(80 * 60 + 59),
       }),
+      en,
     );
     expect(view.capacity).toEqual({ used: '78:45', free: '2:14', total: '80:59' });
   });
@@ -80,6 +86,7 @@ describe('toDiscView', () => {
           },
         ],
       }),
+      en,
     );
     expect(view.groups.map((g) => [g.title, g.tracks.map((t) => t.number)])).toEqual([
       ['Side A', [1, 2]],
@@ -95,6 +102,7 @@ describe('toDiscView', () => {
           { title: 'Live', fullWidthTitle: null, tracks: [track(1, 'b', 60)] },
         ],
       }),
+      en,
     );
     expect(view.groups.map((g) => [g.title, g.tracks.map((t) => t.number)])).toEqual([
       ['Live', [1]],
@@ -118,6 +126,7 @@ describe('toDiscView', () => {
           },
         ],
       }),
+      en,
     );
     expect([view.title, view.subtitle]).toEqual(['ディスク', 'Disc']);
     expect(view.groups[0]?.title).toBe('Ａ面');
@@ -143,6 +152,7 @@ describe('toDiscView', () => {
           },
         ],
       }),
+      en,
     );
     expect(view.groups[0]?.tracks.map((t) => t.mode)).toEqual(['SP', 'SP mono', 'LP2', 'LP4']);
   });
@@ -160,6 +170,7 @@ describe('toDiscView', () => {
           },
         ],
       }),
+      en,
     );
     expect(view.title).toBe('ディスク');
     expect(view.groups[0]?.tracks.map((t) => [t.title, t.untitled])).toEqual([
@@ -169,13 +180,13 @@ describe('toDiscView', () => {
   });
 
   it('keeps an untitled disc untitled and reports write protection (disc-contents: "Write-protected disc")', () => {
-    const view = toDiscView(disc({ title: '', writeProtected: true }));
+    const view = toDiscView(disc({ title: '', writeProtected: true }), en);
     expect(view.title).toBeNull();
     expect(view.writeProtected).toBe(true);
   });
 
   it('shows a blank disc with no groups and all of its capacity free (disc-contents: "Blank disc")', () => {
-    const view = toDiscView(disc({ used: 0, left: seconds(80 * 60) }));
+    const view = toDiscView(disc({ used: 0, left: seconds(80 * 60) }), en);
     expect(view.groups).toEqual([]);
     expect(view.capacity.free).toBe('80:00');
   });

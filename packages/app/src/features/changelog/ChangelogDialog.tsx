@@ -5,6 +5,7 @@ import {
   GlassDialogTitle,
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 
+import { useMessages } from '../language/LanguageContext';
 import { BUNDLED_CHANGELOG } from './bundled';
 import type { ChangelogVersion } from './changelog';
 
@@ -24,6 +25,7 @@ export function ChangelogDialog({
   /** Where focus goes when the dialog closes. */
   readonly returnFocus?: () => HTMLElement | null;
 }) {
+  const m = useMessages();
   return (
     <GlassDialog
       open
@@ -31,10 +33,10 @@ export function ChangelogDialog({
         if (!open) onClose();
       }}
     >
-      <GlassDialogContent closeLabel="Close" returnFocus={returnFocus}>
+      <GlassDialogContent closeLabel={m.common.close} returnFocus={returnFocus}>
         <GlassDialogTitle className="text-lg font-semibold">{title}</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
-          What changed in each version of mdconnect, newest first.
+          {m.changelog.description}
         </GlassDialogDescription>
         {/* Only the list scrolls, so the title and the close button stay in view. */}
         <div className="mt-4 -mr-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-5 overflow-y-auto pr-2">

@@ -1,5 +1,7 @@
 import { sourceRepositoryUrl } from '@mdconnect/core';
 
+import type { Messages } from '../language/messages/en';
+
 /** For each More menu item, why it is unavailable, or null when it can be used. */
 export interface MenuAvailability {
   readonly export: string | null;
@@ -10,19 +12,17 @@ export interface MenuAvailability {
 }
 
 /** Which menu items are available. About and Exit always are; Exit waits for work in progress. */
-export function menuAvailability(state: {
-  discRead: boolean;
-  writeProtected: boolean;
-  busy: boolean;
-}): MenuAvailability {
-  const noDisc = state.discRead ? null : 'No disc has been read.';
+export function menuAvailability(
+  state: {
+    discRead: boolean;
+    writeProtected: boolean;
+    busy: boolean;
+  },
+  m: Messages,
+): MenuAvailability {
+  const noDisc = state.discRead ? null : m.menu.noDiscRead;
   const writing =
-    noDisc ??
-    (state.busy
-      ? 'Wait for the current change to finish.'
-      : state.writeProtected
-        ? 'The disc is write-protected.'
-        : null);
+    noDisc ?? (state.busy ? m.blocked.saving : state.writeProtected ? m.menu.writeProtected : null);
   return { export: noDisc, import: writing, wipe: writing, about: null, exit: null };
 }
 
@@ -32,17 +32,8 @@ export interface MenuLink {
 }
 
 /** The More menu's links, which open in the default browser. */
-export const MENU_LINKS: readonly MenuLink[] = [
-  { label: 'Support and FAQ', href: 'https://www.minidisc.wiki/guides/start' },
-  { label: 'Source code on GitHub', href: sourceRepositoryUrl },
-  { label: 'Donate', href: 'https://paypal.me/ernest0vm' },
+export const menuLinks = (m: Messages): readonly MenuLink[] => [
+  { label: m.menu.support, href: 'https://www.minidisc.wiki/guides/start' },
+  { label: m.menu.source, href: sourceRepositoryUrl },
+  { label: m.menu.donate, href: 'https://paypal.me/ernest0vm' },
 ];
-
-/** The import review's note on rows of the file past the end of the disc, or '' for none. */
-export function ignoredTracksNote(outside: readonly number[]): string {
-  if (outside.length === 0) return '';
-  const names = outside.map(String);
-  const last = names.pop();
-  const list = names.length === 0 ? last : `${names.join(', ')} and ${String(last)}`;
-  return `${outside.length === 1 ? 'Track' : 'Tracks'} ${String(list)} of the file will be ignored.`;
-}
