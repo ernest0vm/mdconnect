@@ -18,6 +18,8 @@ test('adds a track without sending it anywhere', async ({ page }) => {
   await expectAccessible(page);
 
   await dialog.getByRole('button', { name: 'Upload track' }).click();
-  await expect(page.getByText('Upload finished')).toBeVisible({ timeout: 20_000 });
+  const finished = page.getByRole('dialog', { name: 'Upload finished' });
+  await expect(finished).toBeVisible({ timeout: 20_000 });
+  await expect(finished).toContainText('1 track uploaded.');
   await expectAccessible(page);
 });

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { type Color, lowestContrast, requiredContrast } from './contrast';
+import { type Background, type Color, lowestContrast, requiredContrast } from './contrast';
 
 /** Text as the page declares it, with the places where it is in view. */
 interface DrawnText {
@@ -34,6 +34,10 @@ const HIDE_TEXT = `*, *::before, *::after {
   color: transparent !important;
 }`;
 
+const SEE_THROUGH = 'data-e2e-see-through';
+/** Just under 1, so each element keeps its place in the stack. */
+const MAKE_SOLID = `[${SEE_THROUGH}] { opacity: 0.999 !important; }`;
+
 /**
  * The texts at these selectors whose contrast with the background drawn behind them is too low, one
  * line for each. For what axe can't decide: text over gradients and translucent surfaces.
@@ -41,13 +45,8 @@ const HIDE_TEXT = `*, *::before, *::after {
 export async function faintTexts(page: Page, selectors: readonly string[]): Promise<string[]> {
   const texts = await page.evaluate(readDrawnTexts, selectors);
   if (texts.length === 0) return [];
-  const hidden = await page.addStyleTag({ content: HIDE_TEXT });
-  const screenshot = await page.screenshot({ scale: 'css' });
-  await hidden.evaluate((style) => {
-    (style as HTMLStyleElement).remove();
-  });
   const backgrounds = await page.evaluate(readBackgrounds, {
-    png: screenshot.toString('base64'),
+    ...(await screenshotsWithoutText(page, selectors)),
     boxes: texts.map(({ boxes }) => boxes),
   });
   return texts.flatMap(({ text, color, opacity, fontSizePx, fontWeight, boxes: [box] }, index) => {
@@ -58,6 +57,46 @@ export async function faintTexts(page: Page, selectors: readonly string[]): Prom
       `contrast ${contrast.toFixed(2)}:1, needs ${required}:1: "${text}" at ${Math.round(box?.x ?? 0)},${Math.round(box?.y ?? 0)}`,
     ];
   });
+}
+
+/** The page without its text: as it is, and with nothing see-through around these selectors. */
+async function screenshotsWithoutText(page: Page, selectors: readonly string[]) {
+  const take = async (css: string) => {
+    const style = await page.addStyleTag({ content: css });
+    try {
+      return (await page.screenshot({ scale: 'css' })).toString('base64');
+    } finally {
+      await style.evaluate((element) => {
+        (element as HTMLStyleElement).remove();
+      });
+    }
+  };
+  const drawn = await take(HIDE_TEXT);
+  await page.evaluate(markSeeThrough, { selectors, mark: SEE_THROUGH });
+  try {
+    return { drawn, solid: await take(HIDE_TEXT + MAKE_SOLID) };
+  } finally {
+    await page.evaluate((mark) => {
+      for (const element of document.querySelectorAll(`[${mark}]`)) element.removeAttribute(mark);
+    }, SEE_THROUGH);
+  }
+}
+
+/** Runs in the page: marks what is see-through among these elements and all that is around them. */
+function markSeeThrough({
+  selectors,
+  mark,
+}: {
+  readonly selectors: readonly string[];
+  readonly mark: string;
+}): void {
+  for (const selector of selectors) {
+    let element = document.querySelector(selector);
+    while (element !== null) {
+      if (Number(getComputedStyle(element).opacity) < 1) element.setAttribute(mark, '');
+      element = element.parentElement;
+    }
+  }
 }
 
 /** Runs in the page. */
@@ -146,45 +185,57 @@ function readDrawnTexts(selectors: readonly string[]): DrawnText[] {
   });
 }
 
-/** Runs in the page: the different colors of the screenshot inside each text's boxes. */
+/** Runs in the page: the different colors of the screenshots inside each text's boxes. */
 async function readBackgrounds({
-  png,
+  drawn,
+  solid,
   boxes,
 }: {
-  readonly png: string;
+  readonly drawn: string;
+  readonly solid: string;
   readonly boxes: readonly (readonly Box[])[];
-}): Promise<Color[][]> {
-  const image = new Image();
-  image.src = `data:image/png;base64,${png}`;
-  await image.decode();
-  const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d', {
-    willReadFrequently: true,
-  });
-  if (canvas === null) throw new Error('This browser has no canvas');
-  canvas.drawImage(image, 0, 0);
-
-  const colorsIn = ({ x, y, width, height }: Box): number[] => {
-    const [left, top] = [Math.ceil(x), Math.ceil(y)];
-    const [right, bottom] = [Math.floor(x + width), Math.floor(y + height)];
-    const { data } = canvas.getImageData(
-      left,
-      top,
-      Math.max(1, right - left),
-      Math.max(1, bottom - top),
-    );
-    return Array.from(
-      { length: data.length / 4 },
-      (_, pixel) =>
-        ((data[pixel * 4] ?? 0) << 16) |
-        ((data[pixel * 4 + 1] ?? 0) << 8) |
-        (data[pixel * 4 + 2] ?? 0),
-    );
+}): Promise<Background[][]> {
+  const pixelReader = async (png: string) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${png}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d', {
+      willReadFrequently: true,
+    });
+    if (canvas === null) throw new Error('This browser has no canvas');
+    canvas.drawImage(image, 0, 0);
+    return ({ x, y, width, height }: Box): Color[] => {
+      const [left, top] = [Math.ceil(x), Math.ceil(y)];
+      const [right, bottom] = [Math.floor(x + width), Math.floor(y + height)];
+      const { data } = canvas.getImageData(
+        left,
+        top,
+        Math.max(1, right - left),
+        Math.max(1, bottom - top),
+      );
+      return Array.from({ length: data.length / 4 }, (_, pixel) => ({
+        red: data[pixel * 4] ?? 0,
+        green: data[pixel * 4 + 1] ?? 0,
+        blue: data[pixel * 4 + 2] ?? 0,
+      }));
+    };
   };
-  return boxes.map((textBoxes) =>
-    [...new Set(textBoxes.flatMap(colorsIn))].map((rgb) => ({
-      red: rgb >> 16,
-      green: (rgb >> 8) & 0xff,
-      blue: rgb & 0xff,
-    })),
-  );
+  const [drawnIn, solidIn] = await Promise.all([pixelReader(drawn), pixelReader(solid)]);
+
+  const backgroundsIn = (box: Box): Background[] => {
+    const solidColors = solidIn(box);
+    return drawnIn(box).map((color, pixel) => ({
+      drawn: color,
+      solid: solidColors[pixel] ?? color,
+    }));
+  };
+  const different = (backgrounds: readonly Background[]) => [
+    ...new Map(
+      backgrounds.map((background) => [
+        Object.values(background.drawn).concat(Object.values(background.solid)).join(),
+        background,
+      ]),
+    ).values(),
+  ];
+  return boxes.map((textBoxes) => different(textBoxes.flatMap(backgroundsIn)));
 }

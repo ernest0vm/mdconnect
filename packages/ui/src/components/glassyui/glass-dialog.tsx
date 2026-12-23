@@ -45,7 +45,7 @@ export function GlassDialogContent({
   onCloseAutoFocus,
   ...props
 }: GlassDialogContentProps) {
-  // Radix only gives the focus back to a GlassDialogTrigger, and most dialogs open without one.
+  // For the dialogs without a GlassDialogTrigger, the only element that Radix gives the focus to.
   const opener = useRef<HTMLElement | null>(null);
   return (
     <GlassDialogPortal>
@@ -63,10 +63,15 @@ export function GlassDialogContent({
         }}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
-          const target = returnFocus?.() ?? opener.current;
-          if (target && !event.defaultPrevented) {
+          if (event.defaultPrevented) return;
+          const target = returnFocus?.();
+          if (target) {
             event.preventDefault();
             target.focus();
+          } else {
+            // Not prevented: a dialog with a trigger then gives the focus to it, even if the click
+            // that opened it left the focus elsewhere, as in Safari.
+            opener.current?.focus();
           }
         }}
       >

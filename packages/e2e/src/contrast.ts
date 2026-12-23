@@ -7,6 +7,14 @@ export interface Color {
   readonly blue: number;
 }
 
+/** One point behind a text. */
+export interface Background {
+  /** Its color on the screen. */
+  readonly drawn: Color;
+  /** Its color if nothing around the text were see-through: `drawn` unless it fades with the text. */
+  readonly solid: Color;
+}
+
 const NORMAL_TEXT_RATIO = 4.5;
 const LARGE_TEXT_RATIO = 3;
 /** 18 pt, and 14 pt for bold text, in CSS pixels. */
@@ -29,24 +37,21 @@ export function contrastRatio(one: Color, other: Color): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-function mix(front: Color, opacity: number, back: Color): Color {
-  const channel = (a: number, b: number) => a * opacity + b * (1 - opacity);
-  return {
-    red: channel(front.red, back.red),
-    green: channel(front.green, back.green),
-    blue: channel(front.blue, back.blue),
-  };
+/** The text's color on the screen: it covers the solid background, and then both fade together. */
+function drawnText(text: Color, opacity: number, { drawn, solid }: Background): Color {
+  const channel = (name: keyof Color) => drawn[name] + opacity * (text[name] - solid[name]);
+  return { red: channel('red'), green: channel('green'), blue: channel('blue') };
 }
 
 /** The contrast of the text where its background makes it hardest to read. */
 export function lowestContrast(
   text: Color,
   opacity: number,
-  backgrounds: readonly Color[],
+  backgrounds: readonly Background[],
 ): number {
   if (backgrounds.length === 0) throw new Error('The text has no background to compare with');
   return backgrounds.reduce(
-    (lowest, back) => Math.min(lowest, contrastRatio(mix(text, opacity, back), back)),
+    (lowest, back) => Math.min(lowest, contrastRatio(drawnText(text, opacity, back), back.drawn)),
     Infinity,
   );
 }

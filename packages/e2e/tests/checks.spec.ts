@@ -20,6 +20,16 @@ test('finds faint text over glass', async ({ page }) => {
   );
 });
 
+test('measures text that fades together with its background', async ({ page }) => {
+  await page.setContent(`
+    <body style="background: white">
+      <div style="opacity: 0.8; background: linear-gradient(#787878, #787878)">
+        <p style="color: black">Faded group</p>
+      </div>
+    </body>`);
+  await expect(expectAccessible(page)).rejects.toThrow(/contrast 4\.1\d:1, .*Faded group/);
+});
+
 test('fails when the app calls a service the test does not answer', async ({ page }) => {
   test.fail();
   await openApp(page);

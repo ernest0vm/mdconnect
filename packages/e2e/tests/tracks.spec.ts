@@ -39,6 +39,7 @@ test('opens the menu of a track with the keyboard', async ({ page }) => {
   await expectAccessible(page);
   await menu.getByRole('menuitem', { name: 'Rename' }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'Rename track 1' })).toBeVisible();
+  await expectAccessible(page);
 });
 
 test('says that the deck rejected a new title', async ({ page }) => {
