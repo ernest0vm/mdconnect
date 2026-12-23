@@ -44,4 +44,4 @@ Reproduce the bug as a failing test first, then fix it. The test stays as a regr
 
 - The new tests failed before the change and pass after it.
 - `yarn check:affected` passes (format, lint, types, tests, OpenSpec validation for what changed).
-- No skipped (`it.skip`), focused (`it.only`) or commented-out tests are left behind.
+- No test was deleted, skipped (`it.skip`), focused (`it.only`), commented out or loosened to get there.

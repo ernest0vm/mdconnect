@@ -29,12 +29,14 @@ context: |
 rules:
   proposal:
     - State what is out of scope.
+    - For a new or changed screen, say how it meets the Accessibility section of AGENTS.md.
   design:
     - List new dependencies with their purpose, license and maintenance status.
     - Cover macOS, Windows and Linux behaviour where USB, filesystem or packaging is involved.
     - State how the change behaves in the desktop app and in the web app, or why it applies to one only.
   tasks:
     - Each group lands its own tests; name the spec scenarios each test task covers.
+    - Split each behaviour into a pair of tasks, "write the failing test for <scenario>" (naming its test file) and "make it pass".
     - Mark hardware or OS checks that cannot be automated as manual verification with exact steps.
 
 operations:
@@ -43,6 +45,7 @@ operations:
       - Use the `tdd` skill for every task that changes behaviour; write the failing test first.
       - Apply the `typescript-clean-code` skill when writing and refactoring; repo rules in AGENTS.md win on conflicts.
       - Run `yarn check:affected` before ticking a task.
+      - Commit with the `git-commit` skill; the scope is the workspace, or `openspec` for planning files.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.

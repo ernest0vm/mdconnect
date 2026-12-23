@@ -41,9 +41,23 @@ The skills and `/opsx` commands named below are Markdown files in `.claude/skill
 - **Code review on every PR.** Before opening a PR, and again after any push that changes its code, run `/code-review` on the branch. Fix each finding or state why it was not applied, and fill the "Code review" section of the PR template.
 - Package manager is **Yarn 4** (never npm/pnpm). `npmMinimalAgeGate: 7d` rejects versions younger than 7 days; do not bypass it. When `latest` is still quarantined, pin the newest eligible major. Dependency install scripts are disabled; opt a package in with `dependenciesMeta.<pkg>.built: true` in the **root** `package.json` (Yarn ignores it in workspaces) only when required and add it to the allowlist in `packages/repo-policy/src/policy.test.ts`.
 - TypeScript is pinned to `~6.0` because typescript-eslint does not support TS 7 yet.
-- Test-first: use the `tdd` skill for any behaviour change.
-- Clean code: follow the `typescript-clean-code` skill (vendored, see its `SOURCE.md`) when writing, reviewing or refactoring TypeScript. Where it conflicts with this file, this file wins: use the Yarn commands above instead of its `npm` examples (E1/E2), and its "< 100ms per test" rule (T9) applies to unit tests, not to manual hardware verification.
+- Test-first: use the `tdd` skill for any behaviour change, and start a bug fix with a test that reproduces the bug. Never delete, skip (`.skip`, `.only`) or loosen a test to make a change pass; when a test is wrong, say so and fix it in its own step. A refactor leaves the tests green and unchanged; where nothing covers the code, first add tests of what it does today.
+- Clean code: follow the `typescript-clean-code` skill (vendored, see its `SOURCE.md`) when writing, reviewing or refactoring TypeScript, and cite its rule number (for example `G25`) in reviews and fixes. Where it conflicts with this file, this file wins: use the Yarn commands above instead of its `npm` examples (E1/E2), and its "< 100ms per test" rule (T9) applies to unit tests, not to manual hardware verification.
 - UI: shadcn/ui + Tailwind + GlassyUI. No Material UI, Emotion, styled-components, tss-react or react95 (enforced by repo-policy tests).
+- **Commits** follow Conventional Commits, as in the `git-commit` skill (vendored, see its `SOURCE.md`): `<type>(<scope>): <summary>`, imperative, 72 characters at most, no final period; the body says what changed and why. The scope is the workspace (`feat(desktop): …`), or `openspec` for planning files, and is left out when the change isn't about one. Never use `--no-verify`.
 - **Changelog.** A user-visible change adds a line to `CHANGELOG.md` (Keep a Changelog), under `## [Unreleased]` at the top once the newest version has its tag, or in that version's section while it has none. A version bump sets the same `version` in `apps/desktop` and `apps/web` and adds a `## [x.y.z] - date` entry; repo-policy fails when they differ. The app bundles the file, so it shows under More → Changelog.
 - **Releases.** Pushing a `v<version>` tag builds the desktop installers and leaves them in a draft release ([docs/releasing.md](docs/releasing.md)). Only the maintainer decides to push a version tag or publish a draft.
 - Work goes through OpenSpec: `/opsx:propose` → `/opsx:apply` → `/opsx:archive`. Project constraints live in `openspec/config.yaml`.
+
+## Accessibility
+
+New or changed screens MUST meet **WCAG 2.2 level AA**, in the desktop app and on the web. An accessibility defect is a bug: it starts with a failing test.
+
+- **Structure:** landmarks, one `h1` per page, headings in order, `button` for actions and `a` for navigation. Prefer the components in `packages/ui`: Radix gives most of them keyboard support and ARIA; check what each one covers.
+- **Keyboard:** everything works with the keyboard, in a logical order and with a visible focus. What can be dragged, such as tracks, has another way to do it. Dialogs hold the focus, close with Escape unless that would interrupt a write to the disc, and return the focus when they close. When the content that has the focus is replaced, the focus moves to what replaced it.
+- **Names and images:** every control has an accessible name in the app's language; decorative images are hidden from assistive technology.
+- **Forms:** every field has a label; its errors are tied to it, announced, and say how to fix them.
+- **Contrast and color:** text at 4.5:1 or more (3:1 for large text and controls), also over the translucent glass surfaces and in both themes; color is never the only signal.
+- **Changes on screen:** results, notices, progress and a device that connects or disconnects are announced; motion honors `prefers-reduced-motion`.
+- **Size and zoom:** targets of at least 24×24 CSS px; screens work at 200% zoom and 320 px wide.
+- **Tests** find elements by role, label or accessible name. If that is not possible, it is an accessibility bug.

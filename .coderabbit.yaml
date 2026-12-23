@@ -21,3 +21,4 @@ reviews:
     - '!.claude/skills/openspec-*/**'
     # Vendored verbatim from upstream (see SOURCE.md).
     - '!.claude/skills/typescript-clean-code/**'
+    - '!.claude/skills/git-commit/**'
