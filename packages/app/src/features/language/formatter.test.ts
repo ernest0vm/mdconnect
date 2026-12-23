@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { formatter } from './formatter';
 
@@ -31,6 +31,17 @@ describe('plural', () => {
 
   it('falls back to the general form when a language form is not given', () => {
     expect(formatter('es-419').plural(1_000_000, { one: 'pista', other: 'pistas' })).toBe('pistas');
+  });
+});
+
+describe('formatter', () => {
+  it('needs nothing from the browser until it is used, so the unsupported page always opens', () => {
+    vi.stubGlobal('Intl', {});
+    try {
+      expect(() => formatter('en')).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

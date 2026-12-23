@@ -71,7 +71,11 @@ function transform(value: unknown): unknown {
 function around(message: (...args: unknown[]) => unknown, args: unknown[]): unknown {
   const result = message(...args);
   if (typeof result !== 'string') return result;
-  const given = args.flat().filter((arg): arg is string => typeof arg === 'string' && arg !== '');
+  // Longest first, so that "cover.txt" is not taken for "cover" and some text after it.
+  const given = args
+    .flat()
+    .filter((arg): arg is string => typeof arg === 'string' && arg !== '')
+    .sort((a, b) => b.length - a.length);
   if (given.length === 0) return pseudo(result);
   const pattern = new RegExp(
     `(${given.map((arg) => arg.replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')).join('|')})`,

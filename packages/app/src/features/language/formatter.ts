@@ -8,12 +8,22 @@ export interface Formatter {
   readonly list: (items: readonly string[]) => string;
 }
 
-/** The plural and list rules of a language, which its catalog builds sentences with. */
+/**
+ * The plural and list rules of a language, which its catalog builds sentences with. They are
+ * created on first use: a browser without them can still load the catalog and show the
+ * unsupported-browser page, whose text needs neither.
+ */
 export function formatter(locale: string): Formatter {
-  const rules = new Intl.PluralRules(locale);
-  const lists = new Intl.ListFormat(locale, { type: 'conjunction' });
+  let rules: Intl.PluralRules | undefined;
+  let lists: Intl.ListFormat | undefined;
   return {
-    plural: (count, forms) => forms[rules.select(count)] ?? forms.other,
-    list: (items) => lists.format(items),
+    plural: (count, forms) => {
+      rules ??= new Intl.PluralRules(locale);
+      return forms[rules.select(count)] ?? forms.other;
+    },
+    list: (items) => {
+      lists ??= new Intl.ListFormat(locale, { type: 'conjunction' });
+      return lists.format(items);
+    },
   };
 }

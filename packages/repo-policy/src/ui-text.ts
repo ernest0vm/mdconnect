@@ -44,12 +44,14 @@ export function literalUiText(source: string): string[] {
         node,
         [node.head.text, ...node.templateSpans.map((span) => span.literal.text)].join(' '),
       );
+      for (const span of node.templateSpans) reportStrings(span.expression);
     } else if (ts.isParenthesizedExpression(node)) reportStrings(node.expression);
     else if (ts.isConditionalExpression(node)) {
       reportStrings(node.whenTrue);
       reportStrings(node.whenFalse);
     } else if (ts.isBinaryExpression(node)) {
-      // `value ?? 'text'` and `shown && 'text'`; the sides of a comparison are not shown.
+      // Both sides of `a ?? b`, `a || b` and `a + b` can be shown, but only the right one of
+      // `shown && 'text'`, and neither of a comparison.
       const { kind } = node.operatorToken;
       const shown = [
         ts.SyntaxKind.QuestionQuestionToken,
@@ -58,7 +60,7 @@ export function literalUiText(source: string): string[] {
         ts.SyntaxKind.PlusToken,
       ];
       if (!shown.includes(kind)) return;
-      if (kind === ts.SyntaxKind.PlusToken) reportStrings(node.left);
+      if (kind !== ts.SyntaxKind.AmpersandAmpersandToken) reportStrings(node.left);
       reportStrings(node.right);
     }
   };
