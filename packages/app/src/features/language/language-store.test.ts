@@ -42,19 +42,36 @@ describe('createLanguageStore (app-language: "Pick a language")', () => {
     warn.mockRestore();
   });
 
-  it('reports a choice saved by another tab, and ignores other keys', () => {
+  it('reports the choice another tab saved, and ignores other keys', () => {
     const tab = new EventTarget();
-    const fire = (key: string | null, newValue: string | null) =>
-      tab.dispatchEvent(Object.assign(new Event('storage'), { key, newValue }));
+    const storage = memoryStorage();
+    const fire = (key: string | null) =>
+      tab.dispatchEvent(Object.assign(new Event('storage'), { key }));
     const seen: string[] = [];
-    const stop = createLanguageStore(memoryStorage(), tab).subscribe((choice) => {
+    const stop = createLanguageStore(storage, tab).subscribe((choice) => {
       seen.push(choice);
     });
-    fire('something-else', 'fr');
-    fire(LANGUAGE_STORAGE_KEY, 'ja');
-    fire(null, null);
+    storage.setItem(LANGUAGE_STORAGE_KEY, 'ja');
+    fire('something-else');
+    expect(seen).toEqual([]);
+    fire(LANGUAGE_STORAGE_KEY);
+    fire(null);
     stop();
-    fire(LANGUAGE_STORAGE_KEY, 'de');
-    expect(seen).toEqual(['ja', 'system']);
+    fire(LANGUAGE_STORAGE_KEY);
+    expect(seen).toEqual(['ja', 'ja']);
+  });
+
+  it('reports what is stored now, not an older choice whose event arrives late', () => {
+    const tab = new EventTarget();
+    const store = createLanguageStore(memoryStorage(), tab);
+    const seen: string[] = [];
+    store.subscribe((choice) => {
+      seen.push(choice);
+    });
+    store.save('de');
+    tab.dispatchEvent(
+      Object.assign(new Event('storage'), { key: LANGUAGE_STORAGE_KEY, newValue: 'fr' }),
+    );
+    expect(seen).toEqual(['de']);
   });
 });

@@ -13,7 +13,7 @@ export interface LanguageStore {
   load(): LanguageChoice;
   /** Stores the choice; a browser that refuses only gets a console warning. */
   save(choice: LanguageChoice): void;
-  /** Reports choices saved by another tab of the same app. */
+  /** Reports the stored choice each time another tab of the same app changes it. */
   subscribe(listener: (choice: LanguageChoice) => void): () => void;
 }
 
@@ -24,14 +24,15 @@ export function createLanguageStore(
   storage: StorageLike | null,
   events: EventTarget | null = null,
 ): LanguageStore {
+  const load = (): LanguageChoice => {
+    try {
+      return parse(storage?.getItem(LANGUAGE_STORAGE_KEY) ?? null);
+    } catch {
+      return 'system';
+    }
+  };
   return {
-    load() {
-      try {
-        return parse(storage?.getItem(LANGUAGE_STORAGE_KEY) ?? null);
-      } catch {
-        return 'system';
-      }
-    },
+    load,
     save(choice) {
       try {
         storage?.setItem(LANGUAGE_STORAGE_KEY, choice);
@@ -42,9 +43,10 @@ export function createLanguageStore(
     subscribe(listener) {
       if (events === null) return () => undefined;
       const onStorage = (event: Event) => {
-        const { key, newValue } = event as Partial<StorageEvent>;
-        // A null key means another tab cleared the whole storage.
-        if (key === LANGUAGE_STORAGE_KEY || key === null) listener(parse(newValue ?? null));
+        const { key } = event as Partial<StorageEvent>;
+        // A null key means another tab cleared the whole storage. The event's own value can be older
+        // than a choice saved here since, so every tab goes by what is stored now.
+        if (key === LANGUAGE_STORAGE_KEY || key === null) listener(load());
       };
       events.addEventListener('storage', onStorage);
       return () => {

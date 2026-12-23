@@ -14,7 +14,7 @@ Each language is one file in `packages/app/src/features/language/messages/`. `en
 - A comment above a message in `en.ts` says what its translations must not lose. The warnings before erasing and the notices that ask for consent matter most.
 - Keep the names of products, services and formats: MiniDisc, NetMD, Shazam, SP, LP2.
 - Keep the tags, such as `<link>…</link>`.
-- Write every plural form that the language uses. The type check asks for them.
+- Write any text that depends on a count with `plural`, and give it every form the language uses. The type check asks for the forms passed to `plural`; it cannot see a count handled without it. For Arabic and Russian, `plurals.test.ts` also holds the exact text of each form.
 - In Arabic, put `isolate()` around inserted text, so that a Latin title does not reorder the sentence.
 - The Language section's title keeps the word "Language", as the way back for someone who cannot read the rest.
 
