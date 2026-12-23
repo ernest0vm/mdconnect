@@ -25,20 +25,19 @@ const LISTS: Readonly<Record<string, unknown[][]>> = {
 
 /**
  * The arguments to try a message with. The types of its parameters are gone when the test runs, so
- * it gets texts, then the number one and then a larger number: each parameter is tried with its own
- * type, and each count with its singular and its plural.
+ * each parameter is tried as a text, as one and as a larger number, in every combination: among
+ * them is the right one, such as a host with a count, with the count's singular and plural.
  */
 function argumentsFor(path: string, message: Message): unknown[][] {
   if (typeof message === 'string') return [[]];
-  const each = (sample: (position: number) => unknown) =>
-    Array.from({ length: message.length }, (_, position) => sample(position));
-  return (
-    LISTS[path] ?? [
-      each((position) => `Sample ${'ABCDE'.charAt(position)}`),
-      each(() => 1),
-      each((position) => 21 + position),
-    ]
+  const combinations = Array.from({ length: message.length }).reduce<unknown[][]>(
+    (before, _, position) =>
+      [`Sample ${'ABCDE'.charAt(position)}`, 1, 21 + position].flatMap((sample) =>
+        before.map((args) => [...args, sample]),
+      ),
+    [[]],
   );
+  return LISTS[path] ?? combinations;
 }
 
 const write = (message: Message | undefined, args: unknown[]) =>
@@ -91,6 +90,12 @@ describe('pseudoMessages', () => {
       const [texts = []] = argumentsFor(path, message);
       for (const text of texts.flat()) expect(write(message, texts), path).toContain(String(text));
     }
+  });
+
+  it('tries a text together with a singular and a plural count', () => {
+    const tried = argumentsFor('upload.consent', en.upload.consent as Message);
+    expect(tried).toContainEqual(['Sample A', 1]);
+    expect(tried).toContainEqual(['Sample A', 22]);
   });
 
   it('keeps the parameters of a message', () => {
