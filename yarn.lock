@@ -5,6 +5,17 @@ __metadata:
   version: 9
   cacheKey: 10c0
 
+"@axe-core/playwright@npm:~4.14.1":
+  version: 4.14.1
+  resolution: "@axe-core/playwright@npm:4.14.1"
+  dependencies:
+    axe-core: "npm:~4.14.1"
+  peerDependencies:
+    playwright-core: ">= 1.0.0"
+  checksum: 10c0/9a9b8ed241f9e96bb5b3bef6d2946b77feb8e7b2efb2ec9cf91ae76e27bae4184de15c7771ee3e86baa1ae9a8789c27d16e6b736b1429083fb662e749cabaf3c
+  languageName: node
+  linkType: hard
+
 "@babel/code-frame@npm:^7.29.7":
   version: 7.29.7
   resolution: "@babel/code-frame@npm:7.29.7"
@@ -956,6 +967,22 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@mdconnect/e2e@workspace:packages/e2e":
+  version: 0.0.0-use.local
+  resolution: "@mdconnect/e2e@workspace:packages/e2e"
+  dependencies:
+    "@axe-core/playwright": "npm:~4.14.1"
+    "@mdconnect/tsconfig": "workspace:^"
+    "@mdconnect/web": "workspace:^"
+    "@playwright/test": "npm:1.66.0"
+    "@types/node": "npm:^22.20.5"
+    "@types/w3c-web-usb": "npm:^1.0.14"
+    playwright-core: "npm:1.66.0"
+    vite: "npm:^8.3.5"
+    vitest: "npm:^5.0.5"
+  languageName: unknown
+  linkType: soft
+
 "@mdconnect/netmd@workspace:^, @mdconnect/netmd@workspace:packages/netmd":
   version: 0.0.0-use.local
   resolution: "@mdconnect/netmd@workspace:packages/netmd"
@@ -1012,7 +1039,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@mdconnect/web@workspace:apps/web":
+"@mdconnect/web@workspace:^, @mdconnect/web@workspace:apps/web":
   version: 0.0.0-use.local
   resolution: "@mdconnect/web@workspace:apps/web"
   dependencies:
@@ -1100,6 +1127,17 @@ __metadata:
     tslib: "npm:^2.8.1"
     webcrypto-core: "npm:^1.9.2"
   checksum: 10c0/dd83bda4664a4764166b4dab8e609aa9a3dd495bc00c99b1143ab4c81b9b03698df9e3d101e8b90ccc15fec452a0ab2369eb5eec37740b9fcac0cecae469b7eb
+  languageName: node
+  linkType: hard
+
+"@playwright/test@npm:1.66.0":
+  version: 1.66.0
+  resolution: "@playwright/test@npm:1.66.0"
+  dependencies:
+    playwright: "npm:1.66.0"
+  bin:
+    playwright: cli.js
+  checksum: 10c0/506a1a4d4edced164783399aa92238cd71bca78ad8d420f29c2cdb4708ca670709e87f3ba31902fb9fc018060170d3fb0afc3e809531295cbdb92812ad853433
   languageName: node
   linkType: hard
 
@@ -2555,6 +2593,13 @@ __metadata:
   version: 1.13.2
   resolution: "aws4@npm:1.13.2"
   checksum: 10c0/c993d0d186d699f685d73113733695d648ec7d4b301aba2e2a559d0cd9c1c902308cc52f4095e1396b23fddbc35113644e7f0a6a32753636306e41e3ed6f1e79
+  languageName: node
+  linkType: hard
+
+"axe-core@npm:~4.14.1":
+  version: 4.14.1
+  resolution: "axe-core@npm:4.14.1"
+  checksum: 10c0/6b36ab43136ee603ff56f2f3d8a983b67a6d1e973d59ff61c62be4a3d855641f918595ce8b6d2a52c97dee9a80a3925a35d7a812f3ab3bd48d474fb6ad9080ca
   languageName: node
   linkType: hard
 
@@ -5037,6 +5082,26 @@ __metadata:
     pvutils: "npm:^1.1.3"
     tslib: "npm:^2.8.1"
   checksum: 10c0/918c84e6b2cd3e963a8d98aaa688b155973b10ca686995b55e829810004a0c31a158dd41074f57568b2a5e86f61e5f35cab19d86a2ff9aa9b83ed21d36803fbf
+  languageName: node
+  linkType: hard
+
+"playwright-core@npm:1.66.0":
+  version: 1.66.0
+  resolution: "playwright-core@npm:1.66.0"
+  bin:
+    playwright-core: cli.js
+  checksum: 10c0/10db7b6261ce140aed0be988c7d461e7c07b3d280f3a1c8b2c08c9fc8adb95ac3b4a211c6a43be1b84f2f373c9fff6a7d43c7df90dd08ae60dc2bdef99a1af5d
+  languageName: node
+  linkType: hard
+
+"playwright@npm:1.66.0":
+  version: 1.66.0
+  resolution: "playwright@npm:1.66.0"
+  dependencies:
+    playwright-core: "npm:1.66.0"
+  bin:
+    playwright: cli.js
+  checksum: 10c0/5d1747bb6f1a51cd0b684ee2f9cdd78c4146e166a9e2619066c66b14fbfc76d15faa4bd744c02ca16a3a9d4e4c39c1541e1d6cc84c37116dbaf25d6c68678932
   languageName: node
   linkType: hard
 

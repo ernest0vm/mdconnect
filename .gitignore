@@ -21,6 +21,8 @@ dist/
 out/
 release/
 coverage/
+playwright-report/
+test-results/
 .turbo/
 *.tsbuildinfo
 .DS_Store

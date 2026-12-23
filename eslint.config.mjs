@@ -14,6 +14,8 @@ export default defineConfig(
     '**/build/',
     '**/release/',
     '**/coverage/',
+    '**/playwright-report/',
+    '**/test-results/',
     '**/.turbo/',
     '.yarn/',
     'openspec/',
