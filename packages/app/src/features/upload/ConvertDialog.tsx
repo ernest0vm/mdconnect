@@ -279,9 +279,7 @@ export function ConvertDialog({
                 className="flex flex-col gap-1.5 rounded-xl border border-[var(--lg-border)] p-2"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="w-6 text-right text-sm tabular-nums opacity-80">
-                    {index + 1}
-                  </span>
+                  <span className="w-6 text-end text-sm tabular-nums opacity-80">{index + 1}</span>
                   <GlassInput
                     aria-label={m.upload.titleOf(index + 1)}
                     className="min-w-0 flex-1"
@@ -334,7 +332,7 @@ export function ConvertDialog({
                   </GlassButton>
                 </div>
                 {fullWidth && (
-                  <div className="pl-8">
+                  <div className="ps-8">
                     <GlassInput
                       aria-label={m.upload.fullWidthTitleOf(index + 1)}
                       value={item.fullWidthTitle}
@@ -349,8 +347,8 @@ export function ConvertDialog({
                     />
                   </div>
                 )}
-                <p className="ml-8 flex flex-wrap items-center gap-2 text-xs opacity-80">
-                  <span className="[overflow-wrap:anywhere]">{item.file.name}</span>
+                <p className="ms-8 flex flex-wrap items-center gap-2 text-xs opacity-80">
+                  <bdi className="[overflow-wrap:anywhere]">{item.file.name}</bdi>
                   {item.durationSeconds !== null && item.problem === null && (
                     <span>{formatSeconds(item.durationSeconds)}</span>
                   )}

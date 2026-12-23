@@ -59,7 +59,8 @@ export function PlayerBar({ view, blocker, error, onControl }: PlayerBarProps) {
   const blocked = blocker !== null;
   return (
     <section aria-label={m.label} className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+      {/* The tape's direction, not the text's: Previous stays on the left in every language. */}
+      <div dir="ltr" className="flex flex-wrap items-center gap-2 self-start">
         <Control
           label={m.previous}
           icon={<PreviousIcon />}
@@ -100,9 +101,13 @@ export function PlayerBar({ view, blocker, error, onControl }: PlayerBarProps) {
       <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
         {view.track !== null && <span className="font-mono tabular-nums">{view.track}</span>}
         {view.title !== null && (
-          <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{view.title}</span>
+          <bdi className="min-w-0 font-medium [overflow-wrap:anywhere]">{view.title}</bdi>
         )}
-        {view.time !== null && <span className="font-mono tabular-nums">{view.time}</span>}
+        {view.time !== null && (
+          <span dir="ltr" className="font-mono tabular-nums">
+            {view.time}
+          </span>
+        )}
         <span className="text-xs opacity-80">{view.state}</span>
       </p>
       {/* Announces a new track or state, not every second of the running time. */}

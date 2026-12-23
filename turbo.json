@@ -66,6 +66,11 @@
       "outputs": [],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/CHANGELOG.md"]
     },
+    "@mdconnect/desktop#test": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/app/src/features/language/messages/**"]
+    },
     "@mdconnect/repo-policy#test": {
       "dependsOn": ["^build"],
       "outputs": [],
@@ -76,6 +81,7 @@
         "$TURBO_ROOT$/apps/*/tsconfig.json",
         "$TURBO_ROOT$/packages/*/tsconfig.json",
         "$TURBO_ROOT$/lint-staged.config.mjs",
+        "$TURBO_ROOT$/yarn.lock",
         "$TURBO_ROOT$/packages/app/src/**/*.tsx",
         "$TURBO_ROOT$/CHANGELOG.md",
         "$TURBO_ROOT$/.yarn/releases/**"

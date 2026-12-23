@@ -14,6 +14,8 @@ export const GlassInput = forwardRef<HTMLInputElement, GlassInputProps>(function
     <input
       ref={ref}
       type={type}
+      // What is typed keeps its own direction in a right-to-left page.
+      dir="auto"
       className={clsx(
         'w-full rounded-lg border px-3 py-1.5 text-sm',
         'border-black/30 bg-white/60 text-inherit placeholder:text-black/55',

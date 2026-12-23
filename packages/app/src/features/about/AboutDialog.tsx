@@ -46,7 +46,7 @@ export function AboutDialog({
         <div className="mt-4 flex flex-col gap-3 text-sm">
           <p>
             {m.about.version(version)}
-            <span className="ml-2 font-mono opacity-80">{buildLabel(commit, m)}</span>
+            <span className="ms-2 font-mono opacity-80">{buildLabel(commit, m)}</span>
           </p>
           <p>
             {m.shell.freeSoftware(licenseName)}{' '}

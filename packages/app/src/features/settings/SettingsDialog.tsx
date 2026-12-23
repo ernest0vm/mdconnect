@@ -10,7 +10,15 @@ import {
 import { useId, useRef, type ReactNode } from 'react';
 
 import { AppearanceSection } from '../appearance/AppearanceSection';
-import { useMessages } from '../language/LanguageContext';
+import {
+  CORRECTIONS_URL,
+  languageOptions,
+  languageProblem,
+  offersCorrections,
+} from '../language/language-view';
+import type { LanguageChoice } from '../language/language-store';
+import { useLanguageSettings, useMessages } from '../language/LanguageContext';
+import { rich } from '../language/rich';
 import type { Encoder, RecordingMode } from '../upload/convert-track';
 import type { TitleSource } from '../upload/title-source';
 import { withdrawConsent } from '../upload/upload-preferences';
@@ -50,7 +58,12 @@ function Select<T extends string>({
   readonly label: string;
   readonly hint?: string;
   readonly value: T;
-  readonly options: readonly { readonly value: T; readonly label: string }[];
+  readonly options: readonly {
+    readonly value: T;
+    readonly label: string;
+    /** The language of the label, when it is not the one of the app. */
+    readonly lang?: string;
+  }[];
   readonly onChange: (value: T) => void;
 }) {
   const id = useId();
@@ -69,7 +82,7 @@ function Select<T extends string>({
         }}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value} value={option.value} lang={option.lang}>
             {option.label}
           </option>
         ))}
@@ -80,6 +93,48 @@ function Select<T extends string>({
         </p>
       )}
     </div>
+  );
+}
+
+/** The app's language: follow the system or pick one, with what to know about the translation. */
+function LanguageSection() {
+  const m = useMessages();
+  const { state, choose, retry } = useLanguageSettings();
+  const problem = languageProblem(state.failed, m);
+  return (
+    <Section title={m.settings.sections.language}>
+      <Select<LanguageChoice>
+        label={m.settings.language.label}
+        value={state.choice}
+        options={languageOptions(state.systemLanguage, m)}
+        onChange={choose}
+      />
+      {problem !== null && (
+        <div role="alert" className="flex flex-col items-start gap-2 text-sm">
+          <p className="font-semibold text-red-800 dark:text-red-200">{problem}</p>
+          <GlassButton type="button" variant="soft" size="sm" onClick={retry}>
+            {m.common.tryAgain}
+          </GlassButton>
+        </div>
+      )}
+      {offersCorrections(state.language) && (
+        <p className="text-xs opacity-80">
+          {rich(m.settings.language.unreviewed, {
+            link: (text) => (
+              <a
+                key="link"
+                className="underline"
+                href={CORRECTIONS_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {text}
+              </a>
+            ),
+          })}
+        </p>
+      )}
+    </Section>
   );
 }
 
@@ -235,19 +290,7 @@ export function SettingsDialog({
           {m.common.settings}
         </GlassButton>
       </GlassDialogTrigger>
-      <GlassDialogContent
-        closeLabel={m.common.close}
-        onOpenAutoFocus={(event) => {
-          // Start on the checked Appearance option, as a radio group does, not on the first one.
-          const checked = (
-            event.currentTarget as HTMLElement | null
-          )?.querySelector<HTMLInputElement>('input[type="radio"]:checked');
-          if (checked) {
-            event.preventDefault();
-            checked.focus();
-          }
-        }}
-      >
+      <GlassDialogContent closeLabel={m.common.close}>
         <GlassDialogTitle className="text-lg font-semibold">{m.common.settings}</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
           {m.settings.description}
@@ -258,7 +301,8 @@ export function SettingsDialog({
           </p>
         )}
         {/* Only the sections scroll, so the title and the close button stay in view. */}
-        <div className="mt-4 -mr-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-6 overflow-y-auto pr-2">
+        <div className="mt-4 -me-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-6 overflow-y-auto pe-2">
+          <LanguageSection />
           <Section title={m.settings.sections.appearance}>
             <AppearanceSection />
           </Section>

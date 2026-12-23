@@ -4,6 +4,7 @@ import type { PlatformRecordingFolders } from '../../platform';
 import { holdWakeLock } from '../../wake-lock';
 import type { DiscReader } from '../disc/disc-reader';
 import { downloadBlob } from '../disc/download';
+import { useMessages } from '../language/LanguageContext';
 import type { LiveCapture } from './capture-source';
 import { RecordProgressDialog } from './RecordProgressDialog';
 import { RecordSetupDialog } from './RecordSetupDialog';
@@ -74,6 +75,7 @@ export function useRecordFlow({
   onRecordingChange,
   onInterrupted,
 }: RecordFlowOptions): RecordFlow {
+  const m = useMessages().recording;
   const [phase, setPhase] = useState<Phase | null>(null);
   const [stopping, setStopping] = useState(false);
   const controller = useRef<AbortController | null>(null);
@@ -96,7 +98,7 @@ export function useRecordFlow({
     controller.current = abort;
     let save: RecordingSave = { kind: 'download', download: downloadBlob };
     if (folders !== undefined) {
-      const folder = await folders.choose().catch(async (error: unknown) => {
+      const folder = await folders.choose(m.chooseFolder).catch(async (error: unknown) => {
         controller.current = null;
         // With the setup gone (the device was unplugged), nobody else will close the capture.
         if (abort.signal.aborted) await capture.close().catch(() => undefined);

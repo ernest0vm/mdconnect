@@ -30,7 +30,7 @@ async function platformForThisPage() {
 const app = supported ? (
   <App platform={await platformForThisPage()} />
 ) : (
-  <UnsupportedBrowser commit={__MDCONNECT_COMMIT__} />
+  <UnsupportedBrowser commit={__MDCONNECT_COMMIT__} languages={navigator.languages} />
 );
 
 createRoot(root).render(<StrictMode>{app}</StrictMode>);

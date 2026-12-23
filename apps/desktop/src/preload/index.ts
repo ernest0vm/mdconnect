@@ -21,6 +21,7 @@ ipcRenderer.on(IPC.appearanceChanged, (_event, payload: AppearancePayload) => {
 
 const bridge: MdconnectBridge = {
   os: desktopOsFrom(process.platform),
+  languages: ipcRenderer.sendSync(IPC.languagesGet) as string[],
   usb: {
     onChooseDevice(callback) {
       const listener = (_event: IpcRendererEvent, request: ChooseDeviceRequestPayload) => {
@@ -36,8 +37,11 @@ const bridge: MdconnectBridge = {
     },
   },
   recordings: {
-    chooseFolder: () =>
-      ipcRenderer.invoke(IPC.recordingsChooseFolder) as Promise<RecordingFolderPayload | null>,
+    chooseFolder: (title) =>
+      ipcRenderer.invoke(
+        IPC.recordingsChooseFolder,
+        title,
+      ) as Promise<RecordingFolderPayload | null>,
     create: (folderId, fileName) =>
       ipcRenderer.invoke(IPC.recordingsCreate, folderId, fileName) as Promise<RecordingFilePayload>,
     append: (fileId, bytes) =>

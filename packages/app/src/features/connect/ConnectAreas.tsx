@@ -42,9 +42,9 @@ export function ConnectAreas({
             <p className="text-sm opacity-80">{prompt}</p>
           ) : (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-base font-medium">{device.name}</span>
+              <bdi className="text-base font-medium">{device.name}</bdi>
               <GlassBadge tone="green" className="font-mono">
-                {device.usbId}
+                <span dir="ltr">{device.usbId}</span>
               </GlassBadge>
             </div>
           )}

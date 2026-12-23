@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
+import type { LanguageController, LanguageState } from './language-controller';
 import { en, type Messages } from './messages/en';
 
 const MessagesContext = createContext<Messages>(en);
@@ -25,3 +26,16 @@ export function useMessages(): Messages {
  * changes with the language.
  */
 export type Text = (messages: Messages) => string;
+
+export interface LanguageSettings extends Pick<LanguageController, 'choose' | 'retry'> {
+  readonly state: LanguageState;
+}
+
+export const LanguageSettingsContext = createContext<LanguageSettings | null>(null);
+
+/** The language on screen and the ways to change it; render inside `LanguageProvider`. */
+export function useLanguageSettings(): LanguageSettings {
+  const value = useContext(LanguageSettingsContext);
+  if (value === null) throw new Error('useLanguageSettings needs a LanguageProvider above it');
+  return value;
+}

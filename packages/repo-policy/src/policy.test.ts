@@ -146,6 +146,13 @@ describe('package manifests', () => {
   });
 });
 
+describe('Radix packages', () => {
+  it('share one react-direction, or the menus would not see the direction the app sets', () => {
+    const versions = readRootFile('yarn.lock').match(/^"@radix-ui\/react-direction@/gmu);
+    expect(versions).toHaveLength(1);
+  });
+});
+
 describe('workspace conventions', () => {
   const codeWorkspaces = workspaceManifests().filter((m) => m.hasTsconfig);
 

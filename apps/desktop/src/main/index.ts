@@ -52,6 +52,9 @@ function start(): void {
   installRecordingHandlers(() => mainWindow, origins);
   installRecognitionHandlers(defaultSession, origins, app.getVersion());
   forwardAppearance();
+  ipcMain.on(IPC.languagesGet, (event) => {
+    event.returnValue = app.getPreferredSystemLanguages();
+  });
   showMainWindow();
 }
 

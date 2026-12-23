@@ -7,12 +7,12 @@ import { UploadPreferencesProvider } from './features/upload/UploadPreferencesCo
 import type { Platform } from './platform';
 
 /**
- * The app's root: language, theme provider, appearance sync, stored preferences, the connect screen (which
- * picks its page layout) and "What's new".
+ * The app's root: language, theme provider, appearance sync, stored preferences, the connect screen
+ * (which picks its page layout) and "What's new".
  */
 export function App({ platform }: { readonly platform: Platform }) {
   return (
-    <LanguageProvider>
+    <LanguageProvider preferred={platform.languages}>
       <AppearanceRoot appearance={platform.appearance}>
         <UploadPreferencesProvider>
           <RecognitionPreferencesProvider>

@@ -238,9 +238,13 @@ function DiscEditor({
           disc.title === null ? 'text-lg italic' : 'text-lg font-semibold',
         ].join(' ')}
       >
-        {disc.title ?? m.disc.untitled}
+        <bdi>{disc.title ?? m.disc.untitled}</bdi>
       </h2>
-      {disc.subtitle !== null && <p className="-mt-2 text-sm opacity-80">{disc.subtitle}</p>}
+      {disc.subtitle !== null && (
+        <p className="-mt-2 text-sm opacity-80">
+          <bdi>{disc.subtitle}</bdi>
+        </p>
+      )}
       {disc.writeProtected && (
         <div>
           <GlassBadge tone="orange">{m.disc.writeProtected}</GlassBadge>
