@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expectAccessible } from '../src/accessible';
 import { announcements, collectAnnouncements } from '../src/announcements';
 import { connectDemo, expect, openApp, selectTrack, test } from '../src/test';
+import { pauseWork } from '../src/paused-work';
 import { silentWav } from '../src/wav';
 
 const songs = (...names: string[]) =>
@@ -22,6 +23,7 @@ test('announces the device that connects', async ({ page }) => {
   await expect
     .poll(() => announcements(page))
     .toContainEqual(expect.stringMatching(/MZ-NE410.* connected\.$/));
+  await expectAccessible(page);
 });
 
 test('a cancelled chooser leaves the focus on Connect device', async ({ page }) => {
@@ -39,6 +41,7 @@ test('a cancelled chooser leaves the focus on Connect device', async ({ page }) 
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(connect).toBeFocused();
   await expect(connect).toBeEnabled();
+  await expectAccessible(page);
 });
 
 test('clearing the selection leaves the focus on the checkbox for every track', async ({
@@ -48,6 +51,7 @@ test('clearing the selection leaves the focus on the checkbox for every track', 
   await selectTrack(page, 1);
   await page.getByRole('button', { name: 'Clear', exact: true }).press('Enter');
   await expect(page.getByRole('checkbox', { name: 'No tracks selected' })).toBeFocused();
+  await expectAccessible(page);
 });
 
 test('removing a file moves the focus to the next one, then to Add more files', async ({
@@ -64,6 +68,7 @@ test('removing a file moves the focus to the next one, then to Add more files', 
   await expect(dialog.getByRole('button', { name: 'Remove track 1' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(dialog.getByRole('button', { name: 'Add more files' })).toBeFocused();
+  await expectAccessible(page);
 });
 
 test('the question about the online encoder takes the focus and gives it back', async ({
@@ -85,6 +90,7 @@ test('the question about the online encoder takes the focus and gives it back', 
 
 test('an upload keeps the focus and tells each track and the outcome', async ({ page }) => {
   await collectAnnouncements(page);
+  const continueWork = await pauseWork(page);
   await connectDemo(page);
   const dialog = await addTracks(page, 'a.wav', 'b.wav');
   const upload = dialog.getByRole('button', { name: 'Upload 2 tracks' });
@@ -92,6 +98,8 @@ test('an upload keeps the focus and tells each track and the outcome', async ({ 
   await expectAccessible(page);
   await upload.press('Enter');
   await expect(page.getByText('Keep the device connected.')).toBeFocused();
+  await expectAccessible(page);
+  await continueWork();
 
   const finished = page.getByRole('dialog', { name: 'Upload finished' });
   await expect(finished.getByRole('button', { name: 'Done' })).toBeFocused({ timeout: 20_000 });
@@ -114,6 +122,24 @@ test('a title that does not fit is tied to its field', async ({ page }) => {
   await title.fill('x'.repeat(2000));
   await expect(title).toHaveAttribute('aria-invalid', 'true');
   await expect(title).toHaveAccessibleDescription(/Shorten it to save\./);
+  await expectAccessible(page);
+});
+
+test('a full-width title that does not fit is tied to its own field', async ({ page }) => {
+  await connectDemo(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('checkbox', { name: 'Full-width titles' }).check();
+  await page.keyboard.press('Escape');
+  await selectTrack(page, 1);
+  await page.getByRole('button', { name: 'Rename', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const title = dialog.getByRole('textbox', { name: 'Title', exact: true });
+  const fullWidth = dialog.getByRole('textbox', { name: 'Full-width title (optional)' });
+  await title.fill('New');
+  await fullWidth.fill('夜'.repeat(1000));
+  await expect(fullWidth).toHaveAttribute('aria-invalid', 'true');
+  await expect(fullWidth).toHaveAccessibleDescription(/Shorten it to save\./);
+  await expect(title).toHaveAttribute('aria-invalid', 'false');
   await expectAccessible(page);
 });
 
@@ -141,4 +167,5 @@ test('the page opens with nothing announced', async ({ page }) => {
   await collectAnnouncements(page);
   await openApp(page);
   expect(await announcements(page)).toEqual([]);
+  await expectAccessible(page);
 });

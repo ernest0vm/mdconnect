@@ -27,16 +27,32 @@ describe('connectionNews (accessibility: "Device connected")', () => {
   const device = { name: 'Sony MZ-NE410', vendorId: 0x054c, productId: 0x00ca };
 
   it('is empty before anything connects and after Exit', () => {
-    expect(connectionNews(initialConnectState, en)).toBe('');
+    expect(connectionNews(initialConnectState, null, en)).toBe('');
   });
 
   it('names the device that connected', () => {
-    expect(connectionNews({ ...initialConnectState, device }, en)).toBe('Sony MZ-NE410 connected.');
+    expect(connectionNews({ ...initialConnectState, device }, null, en)).toBe(
+      'Sony MZ-NE410 connected.',
+    );
   });
 
   it('names the device that was unplugged', () => {
-    expect(connectionNews({ ...initialConnectState, unplugged: device }, en)).toBe(
+    expect(connectionNews({ ...initialConnectState, unplugged: device }, null, en)).toBe(
       'Sony MZ-NE410 disconnected.',
     );
+  });
+
+  it('gives the hint about the unplugged device when there is one', () => {
+    const state = { ...initialConnectState, unplugged: device };
+    expect(connectionNews(state, 'Pick it again.', en)).toBe('Pick it again.');
+  });
+
+  it('is empty while another device is requested, so one of the same model is news again', () => {
+    expect(connectionNews({ ...initialConnectState, device, requesting: true }, null, en)).toBe('');
+  });
+
+  it('does not repeat the device that stays when the other one fails', () => {
+    const state = { ...initialConnectState, device, failure: 'no-device' } as const;
+    expect(connectionNews(state, null, en)).toBe('');
   });
 });

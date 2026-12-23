@@ -66,10 +66,13 @@ test('tells that a search found nothing, and keeps the focus on it', async ({ pa
   await dialog.getByRole('textbox', { name: 'Search text for track 1' }).fill('nothing like it');
   const search = dialog.getByRole('button', { name: 'Search', exact: true });
   await search.press('Enter');
+  await expect(dialog.getByRole('group', { name: 'Send data to MusicBrainz?' })).toBeFocused();
+  await expectAccessible(page);
   await dialog.getByRole('button', { name: 'Agree and continue' }).press('Enter');
   await expect(dialog.getByText('No recording was found.')).toBeVisible();
   await expect(search).toBeFocused();
   expect(await announcements(page)).toContain('No recording was found.');
+  await expectAccessible(page);
 });
 
 test('says in the dialog that the device refused the new titles', async ({ page }) => {

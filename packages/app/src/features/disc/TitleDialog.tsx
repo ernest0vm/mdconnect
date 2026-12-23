@@ -106,9 +106,8 @@ export function TitleDialog({
     [disc, target, input, showFullWidth],
   );
   const changed = form.halfWidthChanged || form.fullWidthChanged || target.kind === 'new-group';
-  const problem = form.fits ? null : m.titles.doesNotFit;
-  // Told on the title being changed.
-  const fullWidthProblem = form.fullWidthChanged && !form.halfWidthChanged;
+  // With the full-width field hidden, the only field tells either problem.
+  const halfWidthFits = showFullWidth ? form.halfWidthFits : form.fits;
   const left = m.titles.left(form.remaining.halfWidth);
   const canSave = form.fits && changed && !form.missingTitle;
 
@@ -136,7 +135,7 @@ export function TitleDialog({
             value={input.halfWidth}
             stored={form.halfWidth}
             remaining={form.missingTitle ? m.sentences([m.titles.groupNeedsTitle, left]) : left}
-            error={fullWidthProblem ? null : problem}
+            error={halfWidthFits ? null : m.titles.doesNotFit}
             onChange={(halfWidth) => {
               setInput((current) => ({ ...current, halfWidth }));
             }}
@@ -147,7 +146,7 @@ export function TitleDialog({
               value={input.fullWidth}
               stored={form.fullWidth}
               remaining={m.titles.fullWidthLeft(Math.floor(form.remaining.fullWidth / 2))}
-              error={fullWidthProblem ? problem : null}
+              error={form.fullWidthFits ? null : m.titles.doesNotFit}
               onChange={(fullWidth) => {
                 setInput((current) => ({ ...current, fullWidth }));
               }}

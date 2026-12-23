@@ -5,7 +5,7 @@ import {
   GlassDialogDescription,
   GlassDialogTitle,
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useMessages } from '../language/LanguageContext';
 import { AudioInputField } from './AudioInputField';
@@ -34,6 +34,8 @@ export function RecordSetupDialog({
   const m = useMessages();
   const live = useLiveInput();
   const [starting, setStarting] = useState(false);
+  /** The same for the closing dialog, which can go before it renders with the new state. */
+  const handingOver = useRef(false);
   const { capture } = live;
 
   const warning = longTrackWarning(tracks, m);
@@ -50,7 +52,7 @@ export function RecordSetupDialog({
         returnFocus={returnFocus}
         onCloseAutoFocus={(event) => {
           // The recording's own dialog takes the focus.
-          if (starting) event.preventDefault();
+          if (handingOver.current) event.preventDefault();
         }}
       >
         <GlassDialogTitle className="text-lg font-semibold">
@@ -85,10 +87,12 @@ export function RecordSetupDialog({
               aria-disabled={capture === null || starting}
               onClick={() => {
                 if (capture === null || starting) return;
+                handingOver.current = true;
                 setStarting(true);
                 live.handOver();
                 const keepSetup = () => {
                   live.takeBack();
+                  handingOver.current = false;
                   setStarting(false);
                 };
                 onStart(capture).then(

@@ -129,7 +129,8 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
         </GlassAlert>
       )}
       {hint && (
-        <GlassAlert tone="info" title={m.connect.unpluggedTitle}>
+        // A note, not a status: the page's live region announces it.
+        <GlassAlert tone="info" role="note" title={m.connect.unpluggedTitle}>
           <p>{hint}</p>
         </GlassAlert>
       )}
@@ -215,8 +216,7 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
       }
     >
       <p className="sr-only" aria-live="polite">
-        {/* The hint about an unplugged device says it too. */}
-        {hint === null ? connectionNews(state, m) : ''}
+        {connectionNews(state, hint, m)}
       </p>
       <div className="flex h-full min-h-0 flex-col gap-3 pb-2">
         {connected && alerts}
