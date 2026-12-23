@@ -20,7 +20,7 @@
 
 ## 4. Verify
 
-- [ ] 4.1 The pull request builds every installer on the three systems ("Packaging change")
+- [x] 4.1 The pull request builds every installer on the three systems ("Packaging change")
 - [ ] 4.2 macOS: open the app from both images built by CI
 - [ ] 4.3 Windows: install the `.exe` built by CI, open the app and uninstall it
 - [ ] 4.4 Linux: open the AppImage and install the `.deb` built by CI

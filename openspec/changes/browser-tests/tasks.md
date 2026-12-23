@@ -24,5 +24,5 @@
 
 ## 4. Workflow and rules
 
-- [ ] 4.1 Add `.github/workflows/e2e.yml` ("Documentation only", "Failed run"). Verify that it passes on the pull request.
+- [x] 4.1 Add `.github/workflows/e2e.yml` ("Documentation only", "Failed run"). Verify that it passes on the pull request.
 - [x] 4.2 Write the rule in `AGENTS.md`, `openspec/config.yaml` and the pull request template, and the commands in `README.md`.
