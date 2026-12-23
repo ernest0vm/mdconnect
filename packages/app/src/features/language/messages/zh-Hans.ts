@@ -55,6 +55,8 @@ export const zhHans: Messages = {
     connect: '连接设备',
     connectAnother: '连接其他设备',
     connecting: '正在连接',
+    connected: (device) => `${device} 已连接。`,
+    disconnected: (device) => `${device} 已断开连接。`,
     promptAll: '用 USB 接上 NetMD 或 Hi-MD 设备，然后连接它。',
     promptNetMd: '用 USB 接上 NetMD 设备（或处于 NetMD 模式的 Hi-MD 设备），然后连接它。',
     toPlay: '连接设备后即可播放。',
@@ -429,6 +431,7 @@ export const zhHans: Messages = {
     listening: (progress) => `${progress} — 正在聆听`,
     asking: (progress, service) => `${progress} — 正在查询 ${service}`,
     stopping: '正在停止…',
+    finished: (found, total) => `聆听完成。找到的歌曲：${String(found)}/${String(total)}。`,
     stoppedTitle: '识别已停止',
     notApplied: '新标题未应用。',
     ending: {

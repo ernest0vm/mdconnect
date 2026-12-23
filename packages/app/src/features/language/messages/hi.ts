@@ -56,6 +56,8 @@ export const hi: Messages = {
     connect: 'डिवाइस कनेक्ट करें',
     connectAnother: 'दूसरा डिवाइस कनेक्ट करें',
     connecting: 'कनेक्ट हो रहा है',
+    connected: (device) => `${device} कनेक्ट हो गया।`,
+    disconnected: (device) => `${device} डिस्कनेक्ट हो गया।`,
     promptAll: 'USB से कोई NetMD या Hi-MD डिवाइस लगाएँ, फिर उससे कनेक्ट करें।',
     promptNetMd:
       'USB से कोई NetMD डिवाइस (या NetMD मोड में Hi-MD डिवाइस) लगाएँ, फिर उससे कनेक्ट करें।',
@@ -480,6 +482,8 @@ export const hi: Messages = {
     listening: (progress) => `${progress} — सुना जा रहा है`,
     asking: (progress, service) => `${progress} — ${service} से पूछा जा रहा है`,
     stopping: 'रुक रहा है…',
+    finished: (found, total) =>
+      `सुनना पूरा हुआ। मिले गाने: ${String(total)} में से ${String(found)}।`,
     stoppedTitle: 'पहचान रुक गई',
     notApplied: 'नए शीर्षक लागू नहीं हुए।',
     ending: {

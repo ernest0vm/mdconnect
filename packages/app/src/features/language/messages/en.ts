@@ -66,6 +66,8 @@ export const en = {
     connect: 'Connect device',
     connectAnother: 'Connect another device',
     connecting: 'Connecting',
+    connected: (device: string) => `${device} connected.`,
+    disconnected: (device: string) => `${device} disconnected.`,
     promptAll: 'Plug in a NetMD or Hi-MD device over USB, then connect to it.',
     promptNetMd:
       'Plug in a NetMD device (or a Hi-MD device in NetMD mode) over USB, then connect to it.',
@@ -489,6 +491,8 @@ export const en = {
     listening: (progress: string) => `${progress} — listening`,
     asking: (progress: string, service: string) => `${progress} — asking ${service}`,
     stopping: 'Stopping…',
+    finished: (found: number, total: number) =>
+      `Finished listening. Songs found: ${String(found)} of ${String(total)}.`,
     stoppedTitle: 'Identification stopped',
     notApplied: 'The new titles were not applied.',
     ending: {

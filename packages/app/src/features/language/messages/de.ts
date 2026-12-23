@@ -57,6 +57,8 @@ export const de: Messages = {
     connect: 'Gerät verbinden',
     connectAnother: 'Anderes Gerät verbinden',
     connecting: 'Verbindung wird hergestellt',
+    connected: (device) => `${device} verbunden.`,
+    disconnected: (device) => `${device} getrennt.`,
     promptAll: 'Schließe ein NetMD- oder Hi-MD-Gerät über USB an und verbinde dich dann damit.',
     promptNetMd:
       'Schließe ein NetMD-Gerät (oder ein Hi-MD-Gerät im NetMD-Modus) über USB an und verbinde dich dann damit.',
@@ -503,6 +505,8 @@ export const de: Messages = {
     listening: (progress) => `${progress} — hört zu`,
     asking: (progress, service) => `${progress} — Anfrage an ${service}`,
     stopping: 'Wird gestoppt…',
+    finished: (found, total) =>
+      `Anhören beendet. Gefundene Titel: ${String(found)} von ${String(total)}.`,
     stoppedTitle: 'Erkennung gestoppt',
     notApplied: 'Die neuen Titel wurden nicht übernommen.',
     ending: {

@@ -11,8 +11,10 @@ import {
 import { GlassInput } from '@mdconnect/ui/components/glassyui/glass-input';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { ConsentPrompt } from '../../ConsentPrompt';
 import type { EditPlan } from '../disc/edit-plan';
 import { useMessages } from '../language/LanguageContext';
+import type { Messages } from '../language/messages/en';
 import { AudioInputField } from '../recording/AudioInputField';
 import type { LiveCapture } from '../recording/capture-source';
 import type { RecordingDeck, RecordingTrack } from '../recording/session';
@@ -31,6 +33,7 @@ import {
   consentNeeded,
   consentNotice,
   endingNotice,
+  foundCount,
   identifyProgressLabel,
   initialRows,
   listeningEstimate,
@@ -104,6 +107,7 @@ export function IdentifyDialog({
   deck,
   shazam,
   onApply,
+  applyProblem,
   onListeningChange,
   onInterrupted,
   onClose,
@@ -116,6 +120,8 @@ export function IdentifyDialog({
   readonly shazam: ShazamAsk | undefined;
   /** Runs the title plan; resolves true once the device saved it. */
   readonly onApply: (plan: EditPlan) => Promise<boolean>;
+  /** Why the last change to the disc was not saved, or null. */
+  readonly applyProblem: string | null;
   /** Called when listening starts and ends, so the panel blocks the deck meanwhile. */
   readonly onListeningChange: (listening: boolean) => void;
   /** Called with true when the dialog goes away (the device was unplugged) while listening, and
@@ -126,6 +132,7 @@ export function IdentifyDialog({
 }) {
   const m = useMessages();
   const formatId = useId();
+  const blockerId = useId();
   const { preferences, setPreferences } = useRecognitionPreferences();
   const fullWidthTitles = useUploadPreferences().preferences.fullWidth;
   const method = availableMethod(preferences.method, shazam !== undefined);
@@ -144,12 +151,28 @@ export function IdentifyDialog({
   /** How the last listen ended, unless it tried every track. */
   const [ended, setEnded] = useState<IdentifyEnding>('done');
   const [applying, setApplying] = useState(false);
+  /** Whether the titles were not saved, which the panel can't tell from behind the dialog. */
+  const [refused, setRefused] = useState(false);
+  /** Whether every track was tried since the dialog opened, for the closing line. */
+  const [heard, setHeard] = useState(false);
+  const status = useRef<HTMLParagraphElement>(null);
+  const listenButton = useRef<HTMLButtonElement>(null);
   /** A consent the user must answer before `then` sends anything to the service. */
   const [asking, setAsking] = useState<{
     readonly service: RecognitionService;
     readonly then: () => void;
+    /** The control that had the focus, which gets it back. */
+    readonly asker: HTMLElement | null;
   } | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const wasListening = useRef(false);
+  // Listening swaps the buttons. The focus goes to the message, not to Cancel, where a stray Space
+  // or Enter would stop it, and back to the button that listens once it ends.
+  useEffect(() => {
+    if (listening) status.current?.focus();
+    else if (wasListening.current) listenButton.current?.focus();
+    wasListening.current = listening;
+  }, [listening]);
   const musicBrainz = useMemo(
     () => new MusicBrainzClient({ fetch: browserFetch, sleep, now: Date.now }),
     [],
@@ -170,7 +193,14 @@ export function IdentifyDialog({
   const withServiceConsent = (chosen: IdentifyMethod, action: () => void) => {
     const service = consentNeeded(preferences, chosen);
     if (service === null) action();
-    else setAsking({ service, then: action });
+    else {
+      const { activeElement } = document;
+      setAsking({
+        service,
+        then: action,
+        asker: activeElement instanceof HTMLElement ? activeElement : null,
+      });
+    }
   };
 
   const listen = async (chosen: IdentifyMethod, live: LiveCapture) => {
@@ -179,6 +209,8 @@ export function IdentifyDialog({
     const abort = new AbortController();
     controller.current = abort;
     setEnded('done');
+    setHeard(false);
+    setRefused(false);
     setStopping(false);
     setListening(true);
     onInterrupted(false);
@@ -215,6 +247,7 @@ export function IdentifyDialog({
         },
       );
       if (outcome.ending !== 'disconnected') setEnded(outcome.ending);
+      setHeard(outcome.ending === 'done');
     } finally {
       controller.current = null;
       setProgress(null);
@@ -256,8 +289,19 @@ export function IdentifyDialog({
   const stored = new Map(review.titles.map((title) => [title.index, title]));
   const busy = listening || applying;
   const pendingCount = rowsToListen(rows).length;
+  const cannotListen = capture === null || pendingCount === 0 || applying || asking !== null;
+  const cannotApply = review.blocker !== null || applying;
   const count = tracks.length;
   const notice = endingNotice(ended, m);
+  const news = listening
+    ? progress === null
+      ? m.identify.starting
+      : identifyProgressLabel(progress, method, m)
+    : applying
+      ? m.editing.saving
+      : heard
+        ? m.identify.finished(foundCount(rows), count)
+        : '';
 
   return (
     <GlassDialog
@@ -338,34 +382,22 @@ export function IdentifyDialog({
           </div>
 
           {asking !== null && (
-            <GlassAlert tone="info" title={consentNotice(asking.service, m).title}>
-              <p>{consentNotice(asking.service, m).body}</p>
-              <div className="mt-2 flex gap-2">
-                <GlassButton
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    setPreferences(withConsent(preferences, asking.service));
-                    const then = asking.then;
-                    setAsking(null);
-                    then();
-                  }}
-                >
-                  {m.identify.agree}
-                </GlassButton>
-                <GlassButton
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setAsking(null);
-                  }}
-                >
-                  {m.identify.decline}
-                </GlassButton>
-              </div>
-            </GlassAlert>
+            <ConsentPrompt
+              title={consentNotice(asking.service, m).title}
+              body={consentNotice(asking.service, m).body}
+              agreeLabel={m.identify.agree}
+              declineLabel={m.identify.decline}
+              onAgree={() => {
+                setPreferences(withConsent(preferences, asking.service));
+                asking.asker?.focus();
+                setAsking(null);
+                asking.then();
+              }}
+              onDecline={() => {
+                asking.asker?.focus();
+                setAsking(null);
+              }}
+            />
           )}
 
           <table className="w-full border-collapse">
@@ -451,18 +483,29 @@ export function IdentifyDialog({
             </tbody>
           </table>
 
-          {listening && (
-            <p role="status" aria-live="polite" className="font-semibold">
-              {progress === null ? m.identify.starting : identifyProgressLabel(progress, method, m)}
-            </p>
-          )}
+          {/* Always there, so its changes are announced; out of the layout while it is empty. */}
+          <p
+            ref={status}
+            tabIndex={-1}
+            aria-live="polite"
+            className={news === '' ? 'sr-only' : 'font-semibold outline-none'}
+          >
+            {news}
+          </p>
           {notice !== null && (
             <GlassAlert tone="warning" title={m.identify.stoppedTitle}>
               <p>{notice}</p>
             </GlassAlert>
           )}
+          {refused && !applying && applyProblem !== null && (
+            <GlassAlert tone="warning" title={m.editing.notSavedTitle}>
+              <p>{applyProblem}</p>
+            </GlassAlert>
+          )}
           {review.blocker !== null && !listening && (
-            <p className="text-xs opacity-80">{review.blocker}</p>
+            <p id={blockerId} className="text-xs opacity-80">
+              {review.blocker}
+            </p>
           )}
 
           <div className="flex flex-wrap justify-end gap-2">
@@ -471,8 +514,9 @@ export function IdentifyDialog({
                 type="button"
                 variant="soft"
                 size="sm"
-                disabled={stopping}
+                aria-disabled={stopping}
                 onClick={() => {
+                  if (stopping) return;
                   setStopping(true);
                   controller.current?.abort('cancelled');
                 }}
@@ -492,11 +536,13 @@ export function IdentifyDialog({
                 </GlassButton>
                 {needsInput(method) && (
                   <GlassButton
+                    ref={listenButton}
                     type="button"
                     variant="soft"
                     size="sm"
-                    disabled={capture === null || pendingCount === 0 || applying}
+                    aria-disabled={cannotListen}
                     onClick={() => {
+                      if (cannotListen) return;
                       withServiceConsent(method, () => {
                         const live = currentCapture.current;
                         if (live !== null) void listen(method, live);
@@ -512,11 +558,15 @@ export function IdentifyDialog({
                   type="button"
                   variant="primary"
                   size="sm"
-                  disabled={review.blocker !== null || applying}
+                  aria-disabled={cannotApply}
+                  aria-describedby={review.blocker === null ? undefined : blockerId}
                   onClick={() => {
+                    if (cannotApply) return;
+                    setHeard(false);
                     setApplying(true);
                     void onApply(review.plan).then((saved) => {
                       setApplying(false);
+                      setRefused(!saved);
                       if (saved) onClose();
                     });
                   }}
@@ -530,6 +580,20 @@ export function IdentifyDialog({
       </GlassDialogContent>
     </GlassDialog>
   );
+}
+
+/** What the last search came to, when it has no results to show; empty before the first one. */
+function searchNews(state: Search['state'] | undefined, { identify: m }: Messages): string {
+  switch (state) {
+    case undefined:
+      return '';
+    case 'searching':
+      return m.searching;
+    case 'failed':
+      return m.searchFailed;
+    case 'done':
+      return m.noResults;
+  }
 }
 
 /** Search by name for one track: the text, Search, and the results to pick from. */
@@ -550,7 +614,10 @@ function SearchRow({
 }) {
   const messages = useMessages();
   const m = messages.identify;
+  const hasResults = search?.state === 'done' && search.results.length > 0;
   const blocker = searchBlocker(row.searchText, messages);
+  const unavailable = blocker !== null || busy || search?.state === 'searching';
+  const blockerId = useId();
   return (
     <div className="flex flex-col gap-1">
       <div className="flex gap-2">
@@ -562,29 +629,32 @@ function SearchRow({
             onText(event.target.value);
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && blocker === null && search?.state !== 'searching') {
-              onSearch();
-            }
+            if (event.key === 'Enter' && !unavailable) onSearch();
           }}
         />
         <GlassButton
           type="button"
           variant="soft"
           size="sm"
-          disabled={blocker !== null || busy || search?.state === 'searching'}
-          title={blocker ?? undefined}
-          onClick={onSearch}
+          aria-disabled={unavailable}
+          aria-describedby={blocker === null ? undefined : blockerId}
+          onClick={() => {
+            if (!unavailable) onSearch();
+          }}
         >
           {m.search}
         </GlassButton>
       </div>
-      {blocker !== null && <span className="text-xs opacity-80">{blocker}</span>}
-      {search?.state === 'searching' && <span className="text-xs">{m.searching}</span>}
-      {search?.state === 'failed' && <span className="text-xs">{m.searchFailed}</span>}
-      {search?.state === 'done' && search.results.length === 0 && (
-        <span className="text-xs">{m.noResults}</span>
+      {blocker !== null && (
+        <span id={blockerId} className="text-xs opacity-80">
+          {blocker}
+        </span>
       )}
-      {search?.state === 'done' && search.results.length > 0 && (
+      {/* Always there, so its changes are announced; results have their own list on screen. */}
+      <span className={hasResults ? 'sr-only' : 'text-xs'} aria-live="polite">
+        {hasResults ? m.resultsFor(row.number) : searchNews(search?.state, messages)}
+      </span>
+      {hasResults && (
         <ul className="flex flex-col gap-1" aria-label={m.resultsFor(row.number)}>
           {search.results.map((result) => (
             <li key={result.id}>

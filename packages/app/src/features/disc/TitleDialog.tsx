@@ -31,17 +31,21 @@ function TitleField({
   value,
   stored,
   remaining,
+  error,
   onChange,
 }: {
   label: string;
   value: string;
   stored: string;
   remaining: string;
+  /** What is wrong with the title and how to fix it, or null. */
+  error: string | null;
   onChange: (value: string) => void;
 }) {
   const m = useMessages();
   const id = useId();
   const hint = `${id}-hint`;
+  const problem = `${id}-problem`;
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-semibold">
@@ -50,7 +54,8 @@ function TitleField({
       <GlassInput
         id={id}
         value={value}
-        aria-describedby={hint}
+        aria-invalid={error !== null}
+        aria-describedby={error === null ? hint : `${problem} ${hint}`}
         onChange={(event) => {
           onChange(event.target.value);
         }}
@@ -69,6 +74,15 @@ function TitleField({
         ) : null}
         {remaining}
       </p>
+      {error !== null && (
+        <p
+          id={problem}
+          role="alert"
+          className="text-sm font-semibold text-red-800 dark:text-red-200"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -92,6 +106,10 @@ export function TitleDialog({
     [disc, target, input, showFullWidth],
   );
   const changed = form.halfWidthChanged || form.fullWidthChanged || target.kind === 'new-group';
+  const problem = form.fits ? null : m.titles.doesNotFit;
+  // Told on the title being changed.
+  const fullWidthProblem = form.fullWidthChanged && !form.halfWidthChanged;
+  const left = m.titles.left(form.remaining.halfWidth);
   const canSave = form.fits && changed && !form.missingTitle;
 
   return (
@@ -117,7 +135,8 @@ export function TitleDialog({
             label={m.titles.title}
             value={input.halfWidth}
             stored={form.halfWidth}
-            remaining={m.titles.left(form.remaining.halfWidth)}
+            remaining={form.missingTitle ? m.sentences([m.titles.groupNeedsTitle, left]) : left}
+            error={fullWidthProblem ? null : problem}
             onChange={(halfWidth) => {
               setInput((current) => ({ ...current, halfWidth }));
             }}
@@ -128,16 +147,11 @@ export function TitleDialog({
               value={input.fullWidth}
               stored={form.fullWidth}
               remaining={m.titles.fullWidthLeft(Math.floor(form.remaining.fullWidth / 2))}
+              error={fullWidthProblem ? problem : null}
               onChange={(fullWidth) => {
                 setInput((current) => ({ ...current, fullWidth }));
               }}
             />
-          )}
-          {form.missingTitle && <p className="text-sm">{m.titles.groupNeedsTitle}</p>}
-          {!form.fits && (
-            <p role="alert" className="text-sm font-semibold text-red-800 dark:text-red-200">
-              {m.titles.doesNotFit}
-            </p>
           )}
           <div className="flex justify-end gap-2">
             <GlassButton type="button" variant="ghost" size="sm" onClick={onClose}>

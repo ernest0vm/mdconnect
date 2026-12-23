@@ -19,7 +19,12 @@ export function GlassMenuContent({
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content align="end" sideOffset={6} asChild {...rest}>
-        <GlassPanel className={clsx('z-50 flex min-w-60 flex-col p-1.5', className)}>
+        <GlassPanel
+          className={clsx(
+            'z-50 flex max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-60 flex-col overflow-y-auto p-1.5',
+            className,
+          )}
+        >
           {children}
         </GlassPanel>
       </MenuPrimitive.Content>
@@ -99,7 +104,7 @@ export function GlassMenuSeparator({
 }: React.ComponentPropsWithoutRef<typeof MenuPrimitive.Separator>) {
   return (
     <MenuPrimitive.Separator
-      className={clsx('my-1 h-px bg-black/15 dark:bg-white/20', className)}
+      className={clsx('my-1 h-px shrink-0 bg-black/15 dark:bg-white/20', className)}
       {...rest}
     />
   );

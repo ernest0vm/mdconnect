@@ -56,6 +56,8 @@ export const ptBR: Messages = {
     connect: 'Conectar dispositivo',
     connectAnother: 'Conectar outro dispositivo',
     connecting: 'Conectando',
+    connected: (device) => `${device} conectado.`,
+    disconnected: (device) => `${device} desconectado.`,
     promptAll: 'Ligue um dispositivo NetMD ou Hi-MD por USB e depois conecte-se a ele.',
     promptNetMd:
       'Ligue um dispositivo NetMD (ou um Hi-MD no modo NetMD) por USB e depois conecte-se a ele.',
@@ -502,6 +504,8 @@ export const ptBR: Messages = {
     listening: (progress) => `${progress} — escutando`,
     asking: (progress, service) => `${progress} — consultando ${service}`,
     stopping: 'Parando…',
+    finished: (found, total) =>
+      `A escuta terminou. Músicas encontradas: ${String(found)} de ${String(total)}.`,
     stoppedTitle: 'Identificação interrompida',
     notApplied: 'Os títulos novos não foram aplicados.',
     ending: {

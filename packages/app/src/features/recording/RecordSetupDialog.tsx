@@ -48,6 +48,10 @@ export function RecordSetupDialog({
         closeLabel={m.common.cancel}
         className="max-w-xl"
         returnFocus={returnFocus}
+        onCloseAutoFocus={(event) => {
+          // The recording's own dialog takes the focus.
+          if (starting) event.preventDefault();
+        }}
       >
         <GlassDialogTitle className="text-lg font-semibold">
           {m.recording.title(tracks.length)}
@@ -78,9 +82,9 @@ export function RecordSetupDialog({
               type="button"
               variant="primary"
               size="sm"
-              disabled={capture === null || starting}
+              aria-disabled={capture === null || starting}
               onClick={() => {
-                if (capture === null) return;
+                if (capture === null || starting) return;
                 setStarting(true);
                 live.handOver();
                 const keepSetup = () => {

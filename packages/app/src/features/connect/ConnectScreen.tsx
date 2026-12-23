@@ -16,6 +16,7 @@ import { summaryLines } from '../recording/record-view';
 import type { RecordingSummary } from '../recording/session';
 import { ChooserDialog } from './ChooserDialog';
 import { ConnectAreas } from './ConnectAreas';
+import { connectionNews } from './connect-view';
 import { connectReducer, formatUsbId, initialConnectState } from './connect-state';
 import { ConnectionController } from './connection-controller';
 import { connectPrompt, guidanceFor, replugHint } from './guidance';
@@ -36,8 +37,9 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
   /** Identification the device's disconnection stopped, reported until the next one starts. */
   const [identifyInterrupted, setIdentifyInterrupted] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
-  /** Connect another device, where focus goes after connecting from the card's button. */
-  const headerConnect = useRef<HTMLButtonElement>(null);
+  /** The connect button shown now: the card's, or the header's once a device is connected. */
+  const connectControl = useRef<HTMLButtonElement>(null);
+  const hadDevice = useRef(false);
   /** Whether the card's Connect device had focus when the last request started. */
   const focusAfterConnect = useRef(false);
   const controller = useMemo(
@@ -97,9 +99,15 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
     focusAfterConnect.current = false;
     // Only when focus went away with the card's button: a request that was cancelled leaves the
     // flag set, and a later automatic connect must not pull focus from where the user is.
-    if (document.activeElement === null || document.activeElement === document.body) {
-      headerConnect.current?.focus();
+    if (focusIsNowhere()) connectControl.current?.focus();
+  }, [shownDevice]);
+
+  // The disc's screen took the focus with it: Exit, or the device was unplugged.
+  useEffect(() => {
+    if (shownDevice === null && hadDevice.current && focusIsNowhere()) {
+      connectControl.current?.focus();
     }
+    hadDevice.current = shownDevice !== null;
   }, [shownDevice]);
 
   const hint = replugHint(state, platform.kind, m);
@@ -141,11 +149,14 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
   const connectButton = (
     <div className="flex items-center gap-3">
       <GlassButton
-        ref={connected ? headerConnect : undefined}
+        // One key per place, so the ref follows the button that is on the page.
+        key={connected ? 'header' : 'card'}
+        ref={connectControl}
         variant={connected ? 'soft' : 'primary'}
         size={connected ? 'sm' : 'md'}
-        disabled={state.requesting}
+        aria-disabled={state.requesting}
         onClick={(event) => {
+          if (state.requesting) return;
           // The card's button goes away once the device is shown; focus then follows to the
           // header's Connect another device.
           focusAfterConnect.current = !connected && document.activeElement === event.currentTarget;
@@ -203,6 +214,10 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
         )
       }
     >
+      <p className="sr-only" aria-live="polite">
+        {/* The hint about an unplugged device says it too. */}
+        {hint === null ? connectionNews(state, m) : ''}
+      </p>
       <div className="flex h-full min-h-0 flex-col gap-3 pb-2">
         {connected && alerts}
         <div className="flex min-h-0 flex-1 flex-col gap-4 lg:grid lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
@@ -264,6 +279,11 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
       )}
     </PageShell>
   );
+}
+
+/** Whether what had the focus is gone, which leaves it on the page. */
+function focusIsNowhere(): boolean {
+  return document.activeElement === null || document.activeElement === document.body;
 }
 
 const deviceKeys = new WeakMap<object, string>();

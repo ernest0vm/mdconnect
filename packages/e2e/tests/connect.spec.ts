@@ -25,4 +25,5 @@ test('connects and exits with the keyboard, without losing the focus', async ({ 
   await page.getByRole('menuitem', { name: 'Exit' }).press('Enter');
   await expect(connect).toBeVisible();
   await expect(page.getByRole('button', { name: 'More' })).toHaveCount(0);
+  await expect(connect).toBeFocused();
 });

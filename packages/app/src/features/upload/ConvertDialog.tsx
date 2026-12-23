@@ -1,5 +1,4 @@
 import type { Disc } from '@mdconnect/netmd';
-import { GlassAlert } from '@mdconnect/ui/components/glassyui/glass-alert';
 import { GlassBadge } from '@mdconnect/ui/components/glassyui/glass-badge';
 import { GlassButton } from '@mdconnect/ui/components/glassyui/glass-button';
 import { GlassCheckbox } from '@mdconnect/ui/components/glassyui/glass-checkbox';
@@ -14,6 +13,7 @@ import { MoveDownIcon, MoveUpIcon, RemoveIcon } from '@mdconnect/ui/components/g
 import { GlassMeter } from '@mdconnect/ui/components/glassyui/glass-meter';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { ConsentPrompt } from '../../ConsentPrompt';
 import { useMessages } from '../language/LanguageContext';
 import type { Encoder, RecordingMode } from './convert-track';
 import { loadItem, loadItemSafely, type LoadedItem } from './item-loader';
@@ -49,6 +49,8 @@ export interface ConvertDialogProps {
   /** Saves a shared choice made in the dialog: consent to the online encoder, Full-width titles. */
   readonly onPreferences: (preferences: UploadPreferences) => void;
   readonly onClose: () => void;
+  /** Where focus goes when the dialog closes without uploading. */
+  readonly returnFocus: () => HTMLElement | null;
   readonly load?: (file: File) => Promise<LoadedItem>;
 }
 
@@ -119,6 +121,7 @@ export function ConvertDialog({
   onUpload,
   onPreferences,
   onClose,
+  returnFocus,
   load = loadItem,
 }: ConvertDialogProps) {
   const m = useMessages();
@@ -135,7 +138,25 @@ export function ConvertDialog({
   // A load that finishes after the source changed must title with the current source.
   const sourceRef = useRef(titleSource);
   const moreInput = useRef<HTMLInputElement>(null);
+  const addMoreButton = useRef<HTMLButtonElement>(null);
+  const uploadButton = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  /** A file being removed, whose button had the focus. */
+  const removing = useRef<{ readonly id: number; readonly at: number } | null>(null);
+  /** Whether the upload started, which opens a dialog that takes the focus itself. */
+  const started = useRef(false);
   const id = useId();
+
+  // The focus goes to the file that took the removed one's place, or to the one before it.
+  useEffect(() => {
+    const removed = removing.current;
+    // A file that finishes loading changes the list too, maybe before the removal shows.
+    if (removed === null || items.some((item) => item.id === removed.id)) return;
+    removing.current = null;
+    const at = Math.min(removed.at, items.length - 1);
+    const next = list.current?.children[at]?.querySelector<HTMLElement>('[data-remove]');
+    (next ?? addMoreButton.current)?.focus();
+  }, [items]);
 
   // Read each new file once: its tags, length and whether it is pre-encoded ATRAC3.
   useEffect(() => {
@@ -179,6 +200,7 @@ export function ConvertDialog({
   };
 
   const upload = (consented: UploadPreferences = chosen) => {
+    started.current = true;
     onUpload({ items, mode, preferences: consented });
   };
   const addFiles = (picked: readonly File[]) => {
@@ -194,7 +216,14 @@ export function ConvertDialog({
         if (!open) onClose();
       }}
     >
-      <GlassDialogContent closeLabel={m.common.cancel} className="max-w-2xl">
+      <GlassDialogContent
+        closeLabel={m.common.cancel}
+        className="max-w-2xl"
+        returnFocus={returnFocus}
+        onCloseAutoFocus={(event) => {
+          if (started.current) event.preventDefault();
+        }}
+      >
         <GlassDialogTitle className="text-lg font-semibold">{m.upload.addTracks}</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
           {m.upload.description}
@@ -273,7 +302,7 @@ export function ConvertDialog({
             </label>
           </div>
 
-          <ol aria-label={m.upload.listLabel} className="flex flex-col gap-2">
+          <ol ref={list} aria-label={m.upload.listLabel} className="flex flex-col gap-2">
             {items.map((item, index) => (
               <li
                 key={item.id}
@@ -324,8 +353,10 @@ export function ConvertDialog({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    data-remove
                     aria-label={m.upload.remove(index + 1)}
                     onClick={() => {
+                      removing.current = { id: item.id, at: index };
                       setItems((current) => removeItem(current, index));
                     }}
                   >
@@ -370,6 +401,7 @@ export function ConvertDialog({
           </ol>
           <div>
             <GlassButton
+              ref={addMoreButton}
               type="button"
               variant="soft"
               size="sm"
@@ -389,7 +421,11 @@ export function ConvertDialog({
               }}
             />
           </div>
-          {rejected.length > 0 && <p className="text-sm">{m.upload.notAudio(rejected)}</p>}
+          {rejected.length > 0 && (
+            <p role="status" className="text-sm">
+              {m.upload.notAudio(rejected)}
+            </p>
+          )}
 
           <div className="flex flex-col gap-1.5">
             <GlassMeter
@@ -401,43 +437,31 @@ export function ConvertDialog({
             <p className="text-sm">{m.upload.inSpTime(fit.text)}</p>
             {fit.titlesShortened && <p className="text-sm">{m.upload.titlesShortened}</p>}
             {fit.reason !== null && (
-              <p role="status" className="text-sm font-semibold">
+              <p id={`${id}-reason`} role="status" className="text-sm font-semibold">
                 {fit.reason}
               </p>
             )}
           </div>
 
           {consentPending && (
-            <GlassAlert tone="info" title={m.upload.consentTitle(ONLINE_ENCODER_HOST)}>
-              <p>{m.upload.consent(ONLINE_ENCODER_HOST, sentCount)}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <GlassButton
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  // The list can change while the prompt is open; it starts only what could upload.
-                  disabled={!fit.canUpload}
-                  onClick={() => {
-                    const consented = { ...chosen, onlineConsent: true };
-                    onPreferences(consented);
-                    upload(consented);
-                  }}
-                >
-                  {m.upload.sendAndUpload}
-                </GlassButton>
-                <GlassButton
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setAskConsent(false);
-                    setEncoder('built-in');
-                  }}
-                >
-                  {m.upload.useBuiltIn}
-                </GlassButton>
-              </div>
-            </GlassAlert>
+            <ConsentPrompt
+              title={m.upload.consentTitle(ONLINE_ENCODER_HOST)}
+              body={m.upload.consent(ONLINE_ENCODER_HOST, sentCount)}
+              agreeLabel={m.upload.sendAndUpload}
+              declineLabel={m.upload.useBuiltIn}
+              // The list can change while the prompt is open; it starts only what could upload.
+              agreeBlocked={!fit.canUpload}
+              onAgree={() => {
+                const consented = { ...chosen, onlineConsent: true };
+                onPreferences(consented);
+                upload(consented);
+              }}
+              onDecline={() => {
+                uploadButton.current?.focus();
+                setAskConsent(false);
+                setEncoder('built-in');
+              }}
+            />
           )}
 
           <div className="flex justify-end gap-2">
@@ -445,11 +469,14 @@ export function ConvertDialog({
               {m.common.cancel}
             </GlassButton>
             <GlassButton
+              ref={uploadButton}
               type="button"
               variant="primary"
               size="sm"
-              disabled={!fit.canUpload || consentPending}
+              aria-disabled={!fit.canUpload || consentPending}
+              aria-describedby={fit.reason === null ? undefined : `${id}-reason`}
               onClick={() => {
+                if (!fit.canUpload || consentPending) return;
                 if (sendsOnline && !preferences.onlineConsent) setAskConsent(true);
                 else upload();
               }}

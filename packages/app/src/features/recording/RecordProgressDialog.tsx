@@ -6,6 +6,7 @@ import {
   GlassDialogTitle,
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 import { GlassMeter } from '@mdconnect/ui/components/glassyui/glass-meter';
+import { useEffect, useRef } from 'react';
 
 import { percentText } from '../../percent';
 import { useMessages } from '../language/LanguageContext';
@@ -35,6 +36,14 @@ export function RecordProgressDialog({
   readonly returnFocus?: () => HTMLElement | null;
 }) {
   const m = useMessages();
+  const position = progress === null ? m.recording.starting : progressLabel(progress, m);
+  const lines = summary === null ? null : summaryLines(summary, m);
+  const running = lines === null;
+  const message = useRef<HTMLParagraphElement>(null);
+  const done = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!running) done.current?.focus();
+  }, [running]);
   return (
     <GlassDialog
       open
@@ -52,28 +61,24 @@ export function RecordProgressDialog({
           event.preventDefault();
         }}
         onOpenAutoFocus={(event) => {
-          // Focus the status, not Cancel: a stray Space or Enter must not end a long recording.
+          // Focus the message, not Cancel: a stray Space or Enter must not end a long recording.
           event.preventDefault();
-          (event.currentTarget as HTMLElement | null)
-            ?.querySelector<HTMLElement>('[data-autofocus]')
-            ?.focus();
+          message.current?.focus();
         }}
       >
         <GlassDialogTitle className="text-lg font-semibold">
           {summary === null ? m.recording.recording : m.recording.finishedTitle}
         </GlassDialogTitle>
-        {summary === null ? (
+        <GlassDialogDescription ref={message} tabIndex={-1} className="mt-1 text-sm outline-none">
+          {lines === null ? m.recording.keepPlaying(position) : lines[0]}
+        </GlassDialogDescription>
+        {/* Announces each track and the outcome, not every percentage. */}
+        <p className="sr-only" aria-live="polite">
+          {lines?.join(' ') ?? (stopping ? m.recording.stopping : position)}
+        </p>
+        {lines === null ? (
           <>
-            <GlassDialogDescription
-              className="mt-1 text-sm outline-none"
-              tabIndex={-1}
-              data-autofocus
-            >
-              {m.recording.keepPlaying(
-                progress === null ? m.recording.starting : progressLabel(progress, m),
-              )}
-            </GlassDialogDescription>
-            <div className="mt-4 flex flex-col gap-3" aria-live="polite">
+            <div className="mt-4 flex flex-col gap-3">
               <div className="flex flex-col gap-1">
                 <p className="text-sm">{m.recording.recorded(percentText(progress?.share ?? 0))}</p>
                 <GlassMeter
@@ -109,13 +114,13 @@ export function RecordProgressDialog({
           </>
         ) : (
           <>
-            {summaryLines(summary, m).map((line, index) => (
+            {lines.slice(1).map((line, index) => (
               <p key={index} className="mt-2 text-sm">
                 {line}
               </p>
             ))}
             <div className="mt-4 flex justify-end">
-              <GlassButton type="button" variant="primary" size="sm" onClick={onClose}>
+              <GlassButton ref={done} type="button" variant="primary" size="sm" onClick={onClose}>
                 {m.common.done}
               </GlassButton>
             </div>

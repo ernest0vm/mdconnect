@@ -57,6 +57,8 @@ export const fr: Messages = {
     connect: 'Connecter un appareil',
     connectAnother: 'Connecter un autre appareil',
     connecting: 'Connexion',
+    connected: (device) => `${device} : connecté.`,
+    disconnected: (device) => `${device} : déconnecté.`,
     promptAll: 'Branchez un appareil NetMD ou Hi-MD en USB, puis connectez-vous-y.',
     promptNetMd:
       'Branchez un appareil NetMD (ou un appareil Hi-MD en mode NetMD) en USB, puis connectez-vous-y.',
@@ -510,6 +512,8 @@ export const fr: Messages = {
     listening: (progress) => `${progress} — écoute`,
     asking: (progress, service) => `${progress} — interrogation de ${service}`,
     stopping: 'Arrêt…',
+    finished: (found, total) =>
+      `Écoute terminée. Morceaux trouvés : ${String(found)} sur ${String(total)}.`,
     stoppedTitle: 'Identification arrêtée',
     notApplied: 'Les nouveaux titres n’ont pas été appliqués.',
     ending: {

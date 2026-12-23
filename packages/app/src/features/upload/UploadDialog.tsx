@@ -6,6 +6,7 @@ import {
   GlassDialogTitle,
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 import { GlassMeter } from '@mdconnect/ui/components/glassyui/glass-meter';
+import { useEffect, useRef } from 'react';
 
 import { percentText } from '../../percent';
 import { useMessages } from '../language/LanguageContext';
@@ -34,10 +35,13 @@ export function UploadDialog({
   progress,
   onCancel,
   onClose,
+  returnFocus,
 }: {
   readonly progress: UploadProgress;
   readonly onCancel: () => void;
   readonly onClose: () => void;
+  /** Where focus goes when the dialog closes: the control that starts an upload. */
+  readonly returnFocus: () => HTMLElement | null;
 }) {
   const m = useMessages();
   const finished = progress.finished === null ? null : progress.finished(m);
@@ -46,6 +50,12 @@ export function UploadDialog({
     progress.total,
     progress.title || m.tracks.untitled,
   );
+  const running = finished === null;
+  const message = useRef<HTMLParagraphElement>(null);
+  const done = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!running) done.current?.focus();
+  }, [running]);
   return (
     <GlassDialog
       open
@@ -57,6 +67,12 @@ export function UploadDialog({
     >
       <GlassDialogContent
         closeLabel={finished === null ? m.upload.cancel : m.common.close}
+        returnFocus={returnFocus}
+        onOpenAutoFocus={(event) => {
+          // Focus the message, not Cancel: a stray Space or Enter must not stop the upload.
+          event.preventDefault();
+          message.current?.focus();
+        }}
         onInteractOutside={(event) => {
           // A stray click outside must not cancel an upload.
           event.preventDefault();
@@ -65,12 +81,16 @@ export function UploadDialog({
         <GlassDialogTitle className="text-lg font-semibold">
           {finished === null ? m.upload.uploading : m.upload.finishedTitle}
         </GlassDialogTitle>
+        <GlassDialogDescription ref={message} tabIndex={-1} className="mt-1 text-sm outline-none">
+          {finished === null ? m.upload.keepConnected(position) : finished[0]}
+        </GlassDialogDescription>
+        {/* Announces each track and the outcome, not every percentage. */}
+        <p className="sr-only" aria-live="polite">
+          {finished?.join(' ') ?? (progress.stopping ? m.upload.stopping : position)}
+        </p>
         {finished === null ? (
           <>
-            <GlassDialogDescription className="mt-1 text-sm">
-              {m.upload.keepConnected(position)}
-            </GlassDialogDescription>
-            <div className="mt-4 flex flex-col gap-3" aria-live="polite">
+            <div className="mt-4 flex flex-col gap-3">
               <div className="flex flex-col gap-1">
                 <p className="text-sm">
                   {m.upload.converting(percentText(progress.converting, 1))}
@@ -110,7 +130,6 @@ export function UploadDialog({
           </>
         ) : (
           <>
-            <GlassDialogDescription className="mt-1 text-sm">{finished[0]}</GlassDialogDescription>
             {finished.length > 1 && (
               <ul className="mt-3 flex list-disc flex-col gap-1 ps-5 text-sm">
                 {finished.slice(1).map((line, index) => (
@@ -121,7 +140,7 @@ export function UploadDialog({
             )}
             <p className="mt-3 text-xs opacity-80">{m.upload.saved}</p>
             <div className="mt-4 flex justify-end">
-              <GlassButton type="button" variant="primary" size="sm" onClick={onClose}>
+              <GlassButton ref={done} type="button" variant="primary" size="sm" onClick={onClose}>
                 {m.common.done}
               </GlassButton>
             </div>

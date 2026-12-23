@@ -72,6 +72,8 @@ export const ar: Messages = {
     connect: 'توصيل جهاز',
     connectAnother: 'توصيل جهاز آخر',
     connecting: 'جارٍ التوصيل',
+    connected: (device) => `تم توصيل ${isolate(device)}.`,
+    disconnected: (device) => `انقطع اتصال ${isolate(device)}.`,
     promptAll: 'وصّل جهاز NetMD أو Hi-MD عبر USB، ثم اتصل به.',
     promptNetMd: 'وصّل جهاز NetMD (أو جهاز Hi-MD في وضع NetMD) عبر USB، ثم اتصل به.',
     toPlay: 'وصّل جهازًا للتشغيل.',
@@ -544,6 +546,8 @@ export const ar: Messages = {
     listening: (progress) => `${isolate(progress)} — جارٍ الاستماع`,
     asking: (progress, service) => `${isolate(progress)} — جارٍ سؤال ${isolate(service)}`,
     stopping: 'جارٍ الإيقاف…',
+    finished: (found, total) =>
+      `انتهى الاستماع. الأغاني التي عُثر عليها: ${String(found)} من ${String(total)}.`,
     stoppedTitle: 'توقف التعرّف',
     notApplied: 'لم تُطبّق العناوين الجديدة.',
     ending: {
