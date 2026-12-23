@@ -22,7 +22,7 @@ Each task moves the text of its folders, gives the view functions `Messages` as 
 
 - [ ] 3.1 Add the fourteen tags with their `reviewed` flag, and `matchLanguage`. Verify with tests (app-language: "Supported language", "Second preference", "No supported language", "Spanish in Mexico", "Chinese in Hong Kong", "Portuguese in Angola").
 - [ ] 3.2 Add `languages` to `Platform`: from `navigator.languages` on the web, and from the main process through the preload on the desktop. Verify the payload and both platforms with tests.
-- [ ] 3.3 Add the stored choice and the full `LanguageProvider`: loading, the English fallback, other tabs, and `lang` and `dir` on the page. Verify the loading and fallback rules with tests on a fake loader (app-language: "Pick a language", "Back to the system", "Offline web app").
+- [ ] 3.3 Add the stored choice and the full `LanguageProvider`: loading, the English fallback, other tabs, and `lang` and `dir` on the page. Wrap both the app and the unsupported-browser page, which has no `Platform` and reads `navigator.languages` itself; it runs in Firefox and Safari, so this path uses no Chromium-only API. Verify the loading and fallback rules with tests on a fake loader (app-language: "Pick a language", "Back to the system", "Offline web app").
 - [ ] 3.4 Add the Language section to Settings, first, with the choice, the load error and the unreviewed notice. Verify its view logic with tests (app-language: "Every language offered", "Find the way back", "Unreviewed language", "English"; app-settings: "Open from the Connect screen").
 - [ ] 3.5 Open the GitHub issue for corrections and link it from the notice. Verify that the link opens it.
 

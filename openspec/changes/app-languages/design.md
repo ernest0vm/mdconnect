@@ -77,6 +77,8 @@ All three pay off with translators working in JSON or PO files. Here the catalog
 - **At start:** `LanguageProvider` renders the app once the chosen catalog has loaded, or in English when it fails. The page is blank for that moment rather than flashing English.
 - **On a change:** the current language stays until the new catalog has loaded, then the context value changes. The provider keeps its place in the tree, so nothing below it remounts.
 
+The unsupported-browser page has no `Platform`, so it gives the provider `navigator.languages` directly. It runs in Firefox and Safari, so matching and loading use only APIs those browsers have.
+
 The provider also sets `lang` and `dir` on `<html>`. `lang` makes the browser choose the right Chinese or Japanese forms for the characters both use.
 
 ### 4. Right to left

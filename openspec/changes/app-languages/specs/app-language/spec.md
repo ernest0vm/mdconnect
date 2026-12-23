@@ -153,7 +153,7 @@ In Arabic the layout SHALL run from right to left, including the columns, the ta
 
 ### Requirement: Room for longer text
 
-In every language, down to 320 pixels wide, the page SHALL NOT scroll horizontally, no text SHALL be cut off or overlap, and every action SHALL stay reachable.
+In every language, down to 320 pixels wide, the page SHALL NOT scroll horizontally, none of the app's own text SHALL be cut off or overlap, and every action SHALL stay reachable. Titles and names from a disc, a device or a file may be shortened with an ellipsis.
 
 #### Scenario: German on a phone
 
