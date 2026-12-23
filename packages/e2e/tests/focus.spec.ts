@@ -89,6 +89,7 @@ test('an upload keeps the focus and tells each track and the outcome', async ({ 
   const dialog = await addTracks(page, 'a.wav', 'b.wav');
   const upload = dialog.getByRole('button', { name: 'Upload 2 tracks' });
   await expect(upload).toBeEnabled();
+  await expectAccessible(page);
   await upload.press('Enter');
   await expect(page.getByText('Keep the device connected.')).toBeFocused();
 
@@ -98,6 +99,7 @@ test('an upload keeps the focus and tells each track and the outcome', async ({ 
   expect(told).toContain('Track 2 of 2: “b”');
   expect(told).toContainEqual(expect.stringContaining('2 tracks uploaded.'));
   expect(told.filter((text) => text.includes('%'))).toEqual([]);
+  await expectAccessible(page);
 
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Add tracks' })).toBeFocused();
@@ -125,12 +127,14 @@ test('the menus scroll in a low window', async ({ page }) => {
     await expect(exit).toBeFocused({ timeout: 100 });
   }).toPass();
   await expect(exit).toBeInViewport({ ratio: 1 });
+  await expectAccessible(page);
   await page.keyboard.press('Escape');
 
   await page.setViewportSize({ width: 640, height: 200 });
   await page.getByRole('row', { name: /^Track 1:/ }).press('Shift+F10');
   await page.keyboard.press('End');
   await expect(page.getByRole('menuitem').last()).toBeInViewport({ ratio: 1 });
+  await expectAccessible(page);
 });
 
 test('the page opens with nothing announced', async ({ page }) => {

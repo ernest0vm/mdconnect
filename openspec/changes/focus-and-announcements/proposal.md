@@ -15,7 +15,7 @@ These break the Accessibility section of `AGENTS.md` (WCAG 2.2: 1.4.4, 2.4.3, 3.
 - **Announcements:** the device connecting and disconnecting, the track being worked on, and how an upload, a recording, a search or a listen ended. Percentages stay on screen without being read as they change.
 - **Identify** says inside the dialog why the new titles could not be saved.
 - **Rename and group:** a title that doesn't fit is tied to its field.
-- **Menus** scroll when the window is too low to show them whole.
+- **Menus** scroll when the window is too low to show them whole, on the kit's own menu glass, which stays still and keeps the text readable.
 
 ## Checked by hand with a real deck
 
@@ -38,6 +38,6 @@ None. What each screen does stays the same.
 ## Impact
 
 - `packages/app`: the connect screen and the disc, upload, record and identify dialogs; three new messages in the fourteen catalogs.
-- `packages/ui`: the height of the two menus.
+- `packages/ui`: the height and the glass of the two menus.
 - `packages/e2e`: new tests for each defect, and a file that uses Chromium's fake audio input.
 - No new dependency.

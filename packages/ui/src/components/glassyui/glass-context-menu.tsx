@@ -25,7 +25,7 @@ export function GlassContextMenuContent({
       <ContextMenuPrimitive.Content asChild {...rest}>
         <GlassPanel
           className={clsx(
-            'z-50 flex max-h-[var(--radix-context-menu-content-available-height)] min-w-52 flex-col overflow-y-auto p-1.5',
+            'lg-menu-content z-50 flex max-h-[var(--radix-context-menu-content-available-height)] min-w-52 flex-col overflow-y-auto p-1.5',
             className,
           )}
         >
