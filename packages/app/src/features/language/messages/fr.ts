@@ -258,7 +258,7 @@ export const fr: Messages = {
     wipe: 'Effacer tout le disque',
     wipeTitle: (disc) => `Effacer tout « ${disc} » ?`,
     wipeWarning:
-      'Toutes les pistes de ce disque et tous leurs titres seront effacés. Cette action est irréversible.',
+      'Toutes les pistes et tous les noms (disque, groupes et pistes) seront effacés de ce disque. Cette action est irréversible.',
   },
 
   menu: {

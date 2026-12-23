@@ -254,7 +254,7 @@ export const de: Messages = {
     wipe: 'Gesamte Disc löschen',
     wipeTitle: (disc) => `Alles auf „${disc}“ löschen?`,
     wipeWarning:
-      'Alle Tracks auf dieser Disc und alle Titelnamen werden gelöscht. Das kann nicht rückgängig gemacht werden.',
+      'Alle Tracks und alle Namen (von Disc, Gruppen und Tracks) werden von dieser Disc gelöscht. Das kann nicht rückgängig gemacht werden.',
   },
 
   menu: {
