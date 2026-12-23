@@ -41,9 +41,13 @@ export function ChangelogDialog({
         {/* Only the list scrolls, so the title and the close button stay in view. */}
         {/* The changelog itself is written in English. */}
         <div
+          // It holds nothing to focus, so it needs a focus of its own to scroll with the keyboard.
+          tabIndex={0}
+          role="group"
+          aria-label={title}
           lang="en"
           dir="ltr"
-          className="mt-4 -me-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-5 overflow-y-auto pe-2"
+          className="-mx-2 mt-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-5 overflow-y-auto p-2"
         >
           {versions.map((entry) => (
             <section key={entry.version} className="flex flex-col gap-2">

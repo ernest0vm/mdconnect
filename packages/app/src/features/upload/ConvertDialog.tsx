@@ -10,6 +10,7 @@ import {
   GlassDialogTitle,
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 import { GlassInput } from '@mdconnect/ui/components/glassyui/glass-input';
+import { MoveDownIcon, MoveUpIcon, RemoveIcon } from '@mdconnect/ui/components/glassyui/list-icons';
 import { GlassMeter } from '@mdconnect/ui/components/glassyui/glass-meter';
 import { useEffect, useId, useRef, useState } from 'react';
 
@@ -303,7 +304,7 @@ export function ConvertDialog({
                       if (index > 0) setItems((current) => moveItem(current, index, -1));
                     }}
                   >
-                    ↑
+                    <MoveUpIcon />
                   </GlassButton>
                   <GlassButton
                     type="button"
@@ -317,7 +318,7 @@ export function ConvertDialog({
                       }
                     }}
                   >
-                    ↓
+                    <MoveDownIcon />
                   </GlassButton>
                   <GlassButton
                     type="button"
@@ -328,7 +329,7 @@ export function ConvertDialog({
                       setItems((current) => removeItem(current, index));
                     }}
                   >
-                    ✕
+                    <RemoveIcon />
                   </GlassButton>
                 </div>
                 {fullWidth && (

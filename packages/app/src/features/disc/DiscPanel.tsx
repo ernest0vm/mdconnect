@@ -394,6 +394,7 @@ function DiscEditor({
           className="min-h-0 flex-1 overflow-y-auto"
           // Scrollable regions must be reachable by keyboard.
           tabIndex={0}
+          role="group"
           aria-label={m.tracks.listLabel}
         >
           <TrackTable
