@@ -69,7 +69,7 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
   },
 
-  // Dependency direction: apps -> app -> ui, core, netmd. See CLAUDE.md "Layout".
+  // Dependency direction: apps -> app -> ui, core, netmd. See AGENTS.md "Layout".
   {
     files: ['packages/core/**', 'packages/netmd/**'],
     rules: {
