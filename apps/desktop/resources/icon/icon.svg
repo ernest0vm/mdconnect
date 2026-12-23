@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- A MiniDisc: the disc in its cartridge, with the shutter on the right. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f8df7"/>
+      <stop offset=".5" stop-color="#5b4be0"/>
+      <stop offset="1" stop-color="#2a1a6e"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f7f9ff"/>
+      <stop offset=".45" stop-color="#c3cae0"/>
+      <stop offset=".55" stop-color="#e9edf9"/>
+      <stop offset="1" stop-color="#a9b2cd"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="488" cy="512" r="258"/></clipPath>
+    <filter id="blend" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".09"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0a0730" flood-opacity=".45"/></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+  <rect x="103" y="103" width="818" height="818" rx="183" fill="none" stroke="url(#rim)" stroke-width="6"/>
+  <rect x="190" y="206" width="644" height="612" rx="52" fill="#1b1550" fill-opacity=".6" filter="url(#shadow)"/>
+    <g clip-path="url(#disc)">
+      <rect x="230" y="254" width="516" height="516" fill="#cfd6f5"/>
+      <g filter="url(#blend)">
+      <path fill="#ff9ac2" d="M488 512L823 494L769 695Z"/>
+      <path fill="#ffd08a" d="M488 512L787 664L640 811Z"/>
+      <path fill="#c9f59a" d="M488 512L671 793L470 847Z"/>
+      <path fill="#7ff0d8" d="M488 512L506 847L305 793Z"/>
+      <path fill="#7fc4ff" d="M488 512L336 811L189 664Z"/>
+      <path fill="#a99bff" d="M488 512L207 695L153 494Z"/>
+      <path fill="#ff9ac2" d="M488 512L153 530L207 329Z"/>
+      <path fill="#ffd08a" d="M488 512L189 360L336 213Z"/>
+      <path fill="#c9f59a" d="M488 512L305 231L506 177Z"/>
+      <path fill="#7ff0d8" d="M488 512L470 177L671 231Z"/>
+      <path fill="#7fc4ff" d="M488 512L640 213L787 360Z"/>
+      <path fill="#a99bff" d="M488 512L769 329L823 530Z"/>
+      </g>
+    </g>
+  <circle cx="488" cy="512" r="255" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="6"/>
+  <circle cx="488" cy="512" r="91" fill="#eef1ff" fill-opacity=".9"/>
+  <circle cx="488" cy="512" r="52" fill="url(#metal)" stroke="#7680a8" stroke-width="5"/>
+  <circle cx="488" cy="512" r="18" fill="#3a3f6b"/>
+  <rect x="190" y="206" width="644" height="612" rx="52" fill="url(#glass)" stroke="#fff" stroke-opacity=".9" stroke-width="16"/>
+  <path d="M842 372v280H640a26 26 0 0 1-26-26V398a26 26 0 0 1 26-26z" fill="url(#metal)" filter="url(#shadow)"/>
+  <path d="M668 440h120M668 512h120M668 584h120" fill="none" stroke="#8b95b8" stroke-width="14" stroke-linecap="round"/>
+</svg>

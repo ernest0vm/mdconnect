@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The same icon for 32 pixels and less: the tile is the cartridge, and no fine lines. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f8df7"/>
+      <stop offset=".5" stop-color="#5b4be0"/>
+      <stop offset="1" stop-color="#2a1a6e"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f7f9ff"/>
+      <stop offset=".45" stop-color="#c3cae0"/>
+      <stop offset=".55" stop-color="#e9edf9"/>
+      <stop offset="1" stop-color="#a9b2cd"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="478" cy="512" r="300"/></clipPath>
+    <filter id="blend" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+    <g clip-path="url(#disc)">
+      <rect x="178" y="212" width="600" height="600" fill="#cfd6f5"/>
+      <g filter="url(#blend)">
+      <path fill="#ff9ac2" d="M478 512L867 492L805 724Z"/>
+      <path fill="#ffd08a" d="M478 512L825 689L655 859Z"/>
+      <path fill="#c9f59a" d="M478 512L690 839L458 901Z"/>
+      <path fill="#7ff0d8" d="M478 512L498 901L266 839Z"/>
+      <path fill="#7fc4ff" d="M478 512L301 859L131 689Z"/>
+      <path fill="#a99bff" d="M478 512L151 724L89 492Z"/>
+      <path fill="#ff9ac2" d="M478 512L89 532L151 300Z"/>
+      <path fill="#ffd08a" d="M478 512L131 335L301 165Z"/>
+      <path fill="#c9f59a" d="M478 512L266 185L498 123Z"/>
+      <path fill="#7ff0d8" d="M478 512L458 123L690 185Z"/>
+      <path fill="#7fc4ff" d="M478 512L655 165L825 335Z"/>
+      <path fill="#a99bff" d="M478 512L805 300L867 532Z"/>
+      </g>
+    </g>
+  <circle cx="478" cy="512" r="84" fill="#33208a"/>
+  <path d="M924 322v380H672a54 54 0 0 1-54-54V376a54 54 0 0 1 54-54z" fill="#33208a"/>
+  <path d="M924 358v308H672a18 18 0 0 1-18-18V376a18 18 0 0 1 18-18z" fill="#eef1fb"/>
+</svg>

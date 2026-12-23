@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- A disc with "MD" under it. Not used: see README.md. -->
+<defs>
+<linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2f63"/><stop offset="1" stop-color="#0d0f24"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7f9ff"/><stop offset=".45" stop-color="#c3cae0"/><stop offset=".55" stop-color="#e9edf9"/><stop offset="1" stop-color="#a9b2cd"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0a0730" flood-opacity=".45"/></filter>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="186" fill="url(#night)"/>
+<rect x="103" y="103" width="818" height="818" rx="183" fill="none" stroke="url(#rim)" stroke-width="6"/>
+<g filter="url(#sh)">
+<clipPath id="db">
+<circle cx="512" cy="430" r="250"/>
+</clipPath>
+<g clip-path="url(#db)">
+<rect x="262" y="180" width="500" height="500" fill="#cfd6f5"/>
+<g filter="url(#soft)">
+<path fill="#ff9ac2" d="M512 430L836.6 413.0L784.6 607.0Z"/>
+<path fill="#ffd08a" d="M512 430L801.6 577.5L659.5 719.6Z"/>
+<path fill="#c9f59a" d="M512 430L689.0 702.6L495.0 754.6Z"/>
+<path fill="#7ff0d8" d="M512 430L529.0 754.6L335.0 702.6Z"/>
+<path fill="#7fc4ff" d="M512 430L364.5 719.6L222.4 577.5Z"/>
+<path fill="#a99bff" d="M512 430L239.4 607.0L187.4 413.0Z"/>
+<path fill="#ff9ac2" d="M512 430L187.4 447.0L239.4 253.0Z"/>
+<path fill="#ffd08a" d="M512 430L222.4 282.5L364.5 140.4Z"/>
+<path fill="#c9f59a" d="M512 430L335.0 157.4L529.0 105.4Z"/>
+<path fill="#7ff0d8" d="M512 430L495.0 105.4L689.0 157.4Z"/>
+<path fill="#7fc4ff" d="M512 430L659.5 140.4L801.6 282.5Z"/>
+<path fill="#a99bff" d="M512 430L784.6 253.0L836.6 447.0Z"/>
+</g>
+<circle cx="512" cy="430" r="250" fill="#fff" opacity=".18"/>
+</g>
+<circle cx="512" cy="430" r="247" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="6"/>
+<circle cx="512" cy="430" r="84.0" fill="#eef1ff" opacity=".9"/>
+<circle cx="512" cy="430" r="48" fill="url(#metal)" stroke="#7680a8" stroke-width="5"/>
+<circle cx="512" cy="430" r="16.32" fill="#3a3f6b"/>
+</g>
+<path d="M100 610h824v128a186 186 0 0 1-186 186H286a186 186 0 0 1-186-186z" fill="#0d0f24" opacity=".9"/>
+<g transform="translate(512 756) scale(6.606606606606607) translate(-142.1 -96.1)" fill="#fff" fill-rule="evenodd">
+<path d="M141.809 89.456c0-2.979-2.312-5.392-5.17-5.392-1.879 0-3.518 1.042-4.424 2.609l-.006.011c-.186.317-.33.651-.453 1.003l-6.781 15.051h-.062l.027-.014-6.576-14.506c-1.178-3.238-2.584-4.155-5.025-4.155-2.859 0-5.17 2.413-5.178 5.392v18.867h5.178V89.739l6.816 15.042c.787 1.961 2.66 3.342 4.82 3.342 2.064 0 3.84-1.262 4.668-3.082l.008.004 6.98-15.491v18.719h5.17V89.456h.008z"/>
+<path d="M145.977 108.256l.008.031h22.984c4.758 0 6.561-3.875 6.602-6.477V90.628c0-6.579-5.184-6.624-5.184-6.624l-24.424-.048.014 24.3zm5.115-5.344V89.265h17.951s1.33.014 1.33 1.378c0 1.363.014 10.904.014 10.904s.035 1.389-1.336 1.389c-1.365 0-17.959-.024-17.959-.024z"/>
+</g>
+</svg>

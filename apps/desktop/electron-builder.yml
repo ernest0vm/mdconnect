@@ -8,6 +8,8 @@ directories:
 files:
   - out/**/*
   - package.json
+  # The Linux window's icon, which the main process loads from here.
+  - resources/icon/linux/256x256.png
 asar: true
 # No auto-update feeds or publishing yet (release CI is a later change).
 publish: null
@@ -22,8 +24,10 @@ electronFuses:
   # Flipping fuses invalidates Electron's ad-hoc signature; macOS on Apple Silicon kills unsigned
   # binaries (exit 137), so re-sign ad-hoc. Real signing is a later change.
   resetAdHocDarwinSignature: true
+# The icon files are drawn from resources/icon/*.svg by `yarn workspace @mdconnect/desktop icons`.
 mac:
   target: dmg
+  icon: resources/icon/icon.icns
   category: public.app-category.music
   identity: null
   extendInfo:
@@ -36,9 +40,11 @@ mac:
       to: .
 win:
   target: nsis
+  icon: resources/icon/icon.ico
 linux:
   # The default comes from package.json's name (@mdconnect/desktop), which is not a valid file name.
   executableName: mdconnect
+  icon: resources/icon/linux
   target:
     - AppImage
     - deb

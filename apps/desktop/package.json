@@ -12,6 +12,7 @@
     "dev": "node scripts/ensure-electron.mjs && electron-vite dev",
     "build": "electron-vite build",
     "package": "electron-vite build && electron-builder",
+    "icons": "node scripts/ensure-electron.mjs && electron scripts/build-icons.mjs",
     "lint": "eslint . --max-warnings 0",
     "format:check": "prettier --check . --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
