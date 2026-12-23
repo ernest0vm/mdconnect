@@ -189,6 +189,11 @@ describe('newestChangelogVersion', () => {
     expect(newestChangelogVersion(text)).toBe('0.2.0');
   });
 
+  it('skips the changes that have no version yet', () => {
+    const text = '# Changelog\n\n## [Unreleased]\n\n- c\n\n## [0.1.0] - 2026-12-23\n\n- a\n';
+    expect(newestChangelogVersion(text)).toBe('0.1.0');
+  });
+
   it('is undefined without a version heading', () => {
     expect(newestChangelogVersion('# Changelog\n')).toBeUndefined();
   });

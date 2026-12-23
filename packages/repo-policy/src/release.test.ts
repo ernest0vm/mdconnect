@@ -7,6 +7,12 @@ const CHANGELOG = `# Changelog
 
 Intro.
 
+## [Unreleased]
+
+### Added
+
+- Thing without a version yet.
+
 ## [0.2.0] - 2027-01-02
 
 ### Added
@@ -59,6 +65,7 @@ describe('releaseNotes', () => {
     const newer = releaseNotes({ tag: 'v0.2.0', version: '0.2.0', changelog: CHANGELOG });
     expect(newer).toContain('Newer thing');
     expect(newer).not.toContain('First thing');
+    expect(newer).not.toContain('without a version yet');
   });
 
   it('names every installer and says that they are unsigned', () => {

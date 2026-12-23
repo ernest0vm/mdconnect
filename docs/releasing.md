@@ -2,9 +2,21 @@
 
 Pushing a version tag builds the installers on GitHub and leaves them in a draft release (`.github/workflows/release.yml`). Nobody else sees the draft until you publish it. The web app does not take part: Vercel deploys `main`.
 
+## Choosing the version
+
+The maintainer decides when to release and with which number; nothing raises it automatically. The desktop and web apps share one version, which follows [Semantic Versioning](https://semver.org/):
+
+| What changed since the last version | Example       |
+| ----------------------------------- | ------------- |
+| Only fixes                          | 0.1.0 → 0.1.1 |
+| New features                        | 0.1.0 → 0.2.0 |
+| The first version considered stable | 1.0.0         |
+
+Between versions, pull requests add their changes to an `## [Unreleased]` section at the top of `CHANGELOG.md`. The app doesn't show that section.
+
 ## Steps
 
-1. **Set the version** in a pull request: the same `version` in `apps/desktop/package.json` and `apps/web/package.json`, and a `## [x.y.z] - date` section in `CHANGELOG.md` with what changed. Its text becomes the release notes.
+1. **Set the version** in a pull request: the same `version` in `apps/desktop/package.json` and `apps/web/package.json`, and in `CHANGELOG.md` rename `## [Unreleased]` to `## [x.y.z] - date`. That section becomes the release notes.
 2. **Tag the merged commit**, using that version:
 
    ```bash

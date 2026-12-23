@@ -2,7 +2,7 @@
 
 All notable changes to mdconnect are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The desktop and web apps share one version.
 
-## [0.1.0] - 2026-11-10
+## [0.1.0] - 2026-12-23
 
 ### Added
 
