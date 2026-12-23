@@ -18,6 +18,7 @@ Branch: feat/…, fix/…, chore/… or docs/…, targeting main.
 ## Test plan
 
 - [ ] `yarn check:affected` passes locally (format, lint, types, tests, OpenSpec validation)
+- [ ] `yarn e2e` passes locally, with browser tests for the screens this PR adds or changes (delete if no app or package changed)
 - [ ] New or changed behaviour has tests written first (red → green), named after the spec scenarios they cover
 - [ ] Manual verification, when this touches USB, the Electron shell, packaging or UI (delete if not applicable):
   - [ ] macOS: <!-- device model / result -->
