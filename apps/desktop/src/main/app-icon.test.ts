@@ -49,4 +49,12 @@ describe('desktop-shell: "App icon"', () => {
       expect(name).toBe(`${size}.png`);
     }
   });
+
+  it('ships the PNG that the Linux window loads', () => {
+    const imported = /from '\.\.\/\.\.\/(resources\/icon\/[^']+)\?asset'/u.exec(
+      readFileSync(join(import.meta.dirname, 'index.ts'), 'utf8'),
+    );
+    expect(imported?.[1]).toBeDefined();
+    expect(builderConfig).toContain(`\n  - ${String(imported?.[1])}\n`);
+  });
 });

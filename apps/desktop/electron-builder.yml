@@ -8,6 +8,8 @@ directories:
 files:
   - out/**/*
   - package.json
+  # The Linux window's icon, which the main process loads from here.
+  - resources/icon/linux/256x256.png
 asar: true
 # No auto-update feeds or publishing yet (release CI is a later change).
 publish: null

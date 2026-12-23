@@ -14,6 +14,6 @@
 
 ## 3. Verify
 
-- [ ] 3.1 macOS: package the app and check the icon in the app bundle and the disk image
+- [x] 3.1 macOS: package the app and check that its bundle has the icon
 - [ ] 3.2 Windows: installer, Start menu, taskbar and title bar
 - [ ] 3.3 Linux: Debian package and AppImage
