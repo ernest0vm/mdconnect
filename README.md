@@ -121,4 +121,4 @@ docs/             Platform setup, release, deployment and translation guides, ap
 openspec/         Specs and change proposals
 ```
 
-Contributor rules (TDD, English only, PRs with code review, the 7-day dependency age gate) are in [CLAUDE.md](CLAUDE.md).
+Contributor rules (TDD, English only, PRs with code review, the 7-day dependency age gate) are in [AGENTS.md](AGENTS.md).
