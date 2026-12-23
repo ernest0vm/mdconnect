@@ -20,3 +20,4 @@ All notable changes to mdconnect are listed here, newest first. The format follo
 - See what changed in each version in the Changelog, which opens by itself once after an update.
 - The player layout is shown from the start: before a device is connected, the connect card sits where the disc summary goes, with the player and track actions shown unavailable. Settings sits next to More in the same style, and the header shows the MD Connect logo.
 - Links to the MiniDisc guide, the source code and donations in the More menu.
+- An icon of its own, a MiniDisc in its cartridge, for the desktop app and the browser tab.

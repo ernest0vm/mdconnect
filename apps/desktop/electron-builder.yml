@@ -22,8 +22,10 @@ electronFuses:
   # Flipping fuses invalidates Electron's ad-hoc signature; macOS on Apple Silicon kills unsigned
   # binaries (exit 137), so re-sign ad-hoc. Real signing is a later change.
   resetAdHocDarwinSignature: true
+# The icon files are drawn from resources/icon/*.svg by `yarn workspace @mdconnect/desktop icons`.
 mac:
   target: dmg
+  icon: resources/icon/icon.icns
   category: public.app-category.music
   identity: null
   extendInfo:
@@ -31,9 +33,11 @@ mac:
     NSMicrophoneUsageDescription: mdconnect records the audio from your MiniDisc deck through this input.
 win:
   target: nsis
+  icon: resources/icon/icon.ico
 linux:
   # The default comes from package.json's name (@mdconnect/desktop), which is not a valid file name.
   executableName: mdconnect
+  icon: resources/icon/linux
   target:
     - AppImage
     - deb

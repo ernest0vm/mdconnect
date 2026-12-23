@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { app, BrowserWindow, ipcMain, nativeTheme, screen, session } from 'electron';
 
+import linuxIcon from '../../resources/icon/linux/256x256.png?asset';
 import { IPC, type AppearancePayload } from '../shared/ipc';
 import { registerAppScheme, serveAppProtocol } from './app-protocol';
 import { ChooserBridge } from './chooser-bridge';
@@ -76,6 +77,8 @@ function createMainWindow(): BrowserWindow {
     ...mainWindowSize(screen.getPrimaryDisplay().workAreaSize),
     show: false,
     title: 'mdconnect',
+    // macOS and Windows take the icon from the app itself; an AppImage has nowhere else to say it.
+    ...(process.platform === 'linux' && { icon: linuxIcon }),
     webPreferences: {
       ...SECURE_WEB_PREFERENCES,
       preload: join(import.meta.dirname, '../preload/index.cjs'),
