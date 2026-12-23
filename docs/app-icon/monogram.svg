@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- The header logo's "MD" in its frame. Not used: see README.md. -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8df7"/><stop offset=".5" stop-color="#5b4be0"/><stop offset="1" stop-color="#2a1a6e"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0a0730" flood-opacity=".45"/></filter>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+<rect x="103" y="103" width="818" height="818" rx="183" fill="none" stroke="url(#rim)" stroke-width="6"/>
+<g filter="url(#sh)">
+<rect x="196" y="356" width="632" height="312" rx="62" fill="none" stroke="#fff" stroke-width="30"/>
+<g transform="translate(512 512) scale(7.807807807807809) translate(-142.1 -96.1)" fill="#fff" fill-rule="evenodd">
+<path d="M141.809 89.456c0-2.979-2.312-5.392-5.17-5.392-1.879 0-3.518 1.042-4.424 2.609l-.006.011c-.186.317-.33.651-.453 1.003l-6.781 15.051h-.062l.027-.014-6.576-14.506c-1.178-3.238-2.584-4.155-5.025-4.155-2.859 0-5.17 2.413-5.178 5.392v18.867h5.178V89.739l6.816 15.042c.787 1.961 2.66 3.342 4.82 3.342 2.064 0 3.84-1.262 4.668-3.082l.008.004 6.98-15.491v18.719h5.17V89.456h.008z"/>
+<path d="M145.977 108.256l.008.031h22.984c4.758 0 6.561-3.875 6.602-6.477V90.628c0-6.579-5.184-6.624-5.184-6.624l-24.424-.048.014 24.3zm5.115-5.344V89.265h17.951s1.33.014 1.33 1.378c0 1.363.014 10.904.014 10.904s.035 1.389-1.336 1.389c-1.365 0-17.959-.024-17.959-.024z"/>
+</g>
+</g>
+</svg>

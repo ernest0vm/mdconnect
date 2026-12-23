@@ -17,7 +17,7 @@ electron-builder uses Electron's icon when none is configured. It takes an `.icn
 
 ## Decisions
 
-- **A MiniDisc cartridge, without letters.** It says what the app is for without reading, and doesn't use letters from Sony's logo. The alternatives were a disc with "MD" under it and the header logo's "MD" in its frame.
+- **A MiniDisc cartridge, without letters.** It says what the app is for without reading, and doesn't use letters from Sony's logo. The alternatives were a disc with "MD" under it and the header logo's "MD" in its frame. Both are kept in `docs/app-icon`.
 - **Two drawings.** `icon.svg` is used above 32 pixels. `icon-small.svg` is used at 32 and below, where the frame and the fine lines blur: there the tile itself is the cartridge.
 - **Margins per platform.** macOS icons leave an empty margin around the shape, and Windows and Linux icons fill their square. The script crops the same drawing instead of keeping two.
 - **Electron draws the files.** It is already a dependency and renders SVG as browsers do. `iconutil`, which comes with macOS, packs the `.icns`, and the script writes the `.ico`. In the `.ico` only the 256-pixel image is a PNG, because older parts of Windows read only bitmaps.
