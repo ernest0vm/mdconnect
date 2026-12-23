@@ -64,6 +64,8 @@ mdconnect is derived from Web MiniDisc Pro by asivery. Like it, mdconnect is lic
 - [Chromaprint](https://acoustid.org/chromaprint) (LGPL-2.1), through `@unimusic/chromaprint` (MIT): the fingerprints for AcoustID.
 - [GlassyUI](https://glassyui.com/) (MIT): the UI components.
 
+mdconnect is an independent open source project. It is not affiliated with, endorsed or sponsored by Sony Corporation. MiniDisc, NetMD and Hi-MD are trademarks of Sony.
+
 ## Getting started
 
 Requirements: Node.js 22.22.1+ on the 22 line, 24.x, or 26+ (the intersection of what lint-staged, ESLint, Vitest and Vite support; Node 23 and 25 are not supported), and Yarn 4 through Corepack. `.nvmrc` selects the latest Node 22.

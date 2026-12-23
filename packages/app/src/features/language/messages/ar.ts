@@ -57,6 +57,8 @@ export const ar: Messages = {
     developmentBuild: 'بنية للتطوير',
     credits:
       'نسخة معدّلة من <webminidisc>webminidisc</webminidisc> من Stefano Brilli وAsivery، تستخدم نسخة معدّلة من <netmd>netmd-js</netmd> من المؤلفين أنفسهم، وكلاهما بترخيص GPL-2.0.',
+    independent:
+      'mdconnect مشروع مستقل مفتوح المصدر، وهو غير تابع لشركة Sony Corporation ولا يحظى بتأييدها أو رعايتها. MiniDisc وNetMD وHi-MD علامات تجارية لشركة Sony.',
   },
 
   changelog: {

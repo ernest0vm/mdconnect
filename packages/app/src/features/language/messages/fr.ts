@@ -41,6 +41,8 @@ export const fr: Messages = {
     developmentBuild: 'Version de développement',
     credits:
       'Une adaptation de <webminidisc>webminidisc</webminidisc>, de Stefano Brilli et Asivery, qui utilise une adaptation de <netmd>netmd-js</netmd>, des mêmes auteurs, tous deux sous GPL-2.0.',
+    independent:
+      'mdconnect est un projet open source indépendant. Il n’est ni affilié à Sony Corporation, ni approuvé ou sponsorisé par elle. MiniDisc, NetMD et Hi-MD sont des marques de Sony.',
   },
 
   changelog: {

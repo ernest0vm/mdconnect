@@ -41,6 +41,8 @@ export const ja: Messages = {
     developmentBuild: '開発用ビルド',
     credits:
       'Stefano BrilliとAsiveryによる<webminidisc>webminidisc</webminidisc>の移植版で、同じ作者による<netmd>netmd-js</netmd>の移植版を使用しています。どちらもGPL-2.0で提供されています。',
+    independent:
+      'mdconnectは独立したオープンソースプロジェクトであり、Sony Corporationとの提携関係はなく、同社による承認や後援も受けていません。MiniDisc、NetMD、Hi-MDはSonyの商標です。',
   },
 
   changelog: {
