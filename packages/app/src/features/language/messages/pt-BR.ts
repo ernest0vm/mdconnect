@@ -41,6 +41,8 @@ export const ptBR: Messages = {
     developmentBuild: 'Compilação de desenvolvimento',
     credits:
       'Uma adaptação do <webminidisc>webminidisc</webminidisc>, de Stefano Brilli e Asivery, que usa uma adaptação do <netmd>netmd-js</netmd>, dos mesmos autores, ambos sob GPL-2.0.',
+    independent:
+      'O mdconnect é um projeto independente de código aberto e não é afiliado, endossado nem patrocinado pela Sony Corporation. MiniDisc, NetMD e Hi-MD são marcas comerciais da Sony.',
   },
 
   changelog: {

@@ -26,6 +26,14 @@ for (const { item, title } of [
   });
 }
 
+test('About says that the project is independent of Sony', async ({ page }) => {
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'About' }).click();
+  const dialog = page.getByRole('dialog', { name: 'About mdconnect' });
+  await expect(dialog).toContainText('not affiliated with, endorsed or sponsored by Sony');
+  await expect(dialog).toContainText('MiniDisc, NetMD and Hi-MD are trademarks of Sony.');
+});
+
 test('exports the titles to a CSV file', async ({ page }) => {
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'More' }).click();

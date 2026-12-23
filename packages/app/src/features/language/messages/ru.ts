@@ -47,6 +47,8 @@ export const ru: Messages = {
     developmentBuild: 'Сборка для разработки',
     credits:
       'Адаптация <webminidisc>webminidisc</webminidisc>, авторы — Stefano Brilli и Asivery; использует адаптацию <netmd>netmd-js</netmd> тех же авторов. Обе программы распространяются по лицензии GPL-2.0.',
+    independent:
+      'mdconnect — независимый проект с открытым исходным кодом. Он не связан с Sony Corporation, не одобрен и не спонсируется ею. MiniDisc, NetMD и Hi-MD — товарные знаки Sony.',
   },
 
   changelog: {

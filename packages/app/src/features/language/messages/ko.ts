@@ -43,6 +43,8 @@ export const ko: Messages = {
     developmentBuild: '개발용 빌드',
     credits:
       'Stefano Brilli와 Asivery의 <webminidisc>webminidisc</webminidisc>를 이식한 앱으로, 같은 제작자의 <netmd>netmd-js</netmd>를 이식한 코드를 사용합니다. 둘 다 GPL-2.0으로 배포됩니다.',
+    independent:
+      'mdconnect는 독립적인 오픈 소스 프로젝트이며, Sony Corporation과 제휴 관계가 없고 Sony Corporation의 보증이나 후원을 받지 않습니다. MiniDisc, NetMD, Hi-MD는 Sony의 상표입니다.',
   },
 
   changelog: {

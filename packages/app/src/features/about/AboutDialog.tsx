@@ -60,6 +60,7 @@ export function AboutDialog({
               netmd: linkTo('https://github.com/cybercase/netmd-js'),
             })}
           </p>
+          <p>{m.about.independent}</p>
         </div>
       </GlassDialogContent>
     </GlassDialog>

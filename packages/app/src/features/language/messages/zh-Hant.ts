@@ -40,6 +40,8 @@ export const zhHant: Messages = {
     developmentBuild: '開發組建',
     credits:
       '移植自 Stefano Brilli 和 Asivery 的 <webminidisc>webminidisc</webminidisc>，並使用移植自相同作者的 <netmd>netmd-js</netmd>，兩者皆採用 GPL-2.0 授權條款。',
+    independent:
+      'mdconnect 是獨立的開放原始碼專案，與 Sony Corporation 沒有關聯，也未獲得其認可或贊助。MiniDisc、NetMD 和 Hi-MD 是 Sony 的商標。',
   },
 
   changelog: {

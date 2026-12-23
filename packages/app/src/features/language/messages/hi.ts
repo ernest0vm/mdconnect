@@ -41,6 +41,8 @@ export const hi: Messages = {
     developmentBuild: 'डेवलपमेंट बिल्ड',
     credits:
       'Stefano Brilli और Asivery के <webminidisc>webminidisc</webminidisc> का पोर्ट, जो उन्हीं लेखकों के <netmd>netmd-js</netmd> के पोर्ट का इस्तेमाल करता है। दोनों GPL-2.0 के तहत हैं।',
+    independent:
+      'mdconnect एक स्वतंत्र ओपन सोर्स प्रोजेक्ट है। यह Sony Corporation से संबद्ध नहीं है और न ही उसके द्वारा समर्थित या प्रायोजित है। MiniDisc, NetMD और Hi-MD, Sony के ट्रेडमार्क हैं।',
   },
 
   changelog: {
