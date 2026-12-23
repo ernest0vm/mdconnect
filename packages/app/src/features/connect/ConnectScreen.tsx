@@ -186,9 +186,9 @@ export function ConnectScreen({ platform }: { readonly platform: Platform }) {
           </h1>
           {connected && (
             <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-base font-medium">{state.device.name}</span>
+              <bdi className="truncate text-base font-medium">{state.device.name}</bdi>
               <GlassBadge tone="green" className="shrink-0 font-mono">
-                {formatUsbId(state.device.vendorId, state.device.productId)}
+                <span dir="ltr">{formatUsbId(state.device.vendorId, state.device.productId)}</span>
               </GlassBadge>
             </span>
           )}

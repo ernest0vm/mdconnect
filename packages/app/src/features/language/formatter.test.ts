@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { formatter } from './formatter';
+import { formatter, PLURAL_FORMS } from './formatter';
+import { LANGUAGE_TAGS } from './languages';
 
 describe('plural', () => {
   it('uses the English singular only for one', () => {
@@ -31,6 +32,14 @@ describe('plural', () => {
 
   it('falls back to the general form when a language form is not given', () => {
     expect(formatter('es-419').plural(1_000_000, { one: 'pista', other: 'pistas' })).toBe('pistas');
+  });
+});
+
+describe('PLURAL_FORMS', () => {
+  it.each(LANGUAGE_TAGS)('has every form %s uses for the numbers 0 to 1000', (tag) => {
+    const rules = new Intl.PluralRules(tag);
+    const used = new Set(Array.from({ length: 1001 }, (_, count) => rules.select(count)));
+    expect([...PLURAL_FORMS[tag]].sort()).toEqual([...used].sort());
   });
 });
 

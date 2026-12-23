@@ -41,7 +41,7 @@ const grouped: Disc = {
 const HEADER =
   'INDEX,GROUP RANGE,GROUP NAME,GROUP FULL WIDTH NAME,NAME,FULL WIDTH NAME,HIMD ALBUM,HIMD ARTIST,DURATION,ENCODING,BITRATE';
 
-describe('formatCsv (disc-csv: "Export a grouped disc", "Commas in titles")', () => {
+describe('formatCsv (disc-csv: "Export a grouped disc", "Commas in titles"; app-language: "Export in another language")', () => {
   it("writes webminidisc's columns, with zero-based group ranges and escaped commas", () => {
     expect(formatCsv(grouped).split('\n')).toEqual([
       HEADER,

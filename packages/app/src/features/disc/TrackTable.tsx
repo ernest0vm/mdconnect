@@ -71,23 +71,23 @@ export function TrackTable(props: TrackTableProps) {
   return (
     <table className="w-full border-separate border-spacing-0 text-sm">
       <thead className="sticky top-0 z-10 bg-white/85 backdrop-blur-sm dark:bg-slate-900/85">
-        <tr className="text-left text-xs font-semibold">
+        <tr className="text-xs font-semibold">
           <th scope="col" className={`${CELL} w-8`}>
             <span className="sr-only">{m.columns.selected}</span>
           </th>
           <th scope="col" className={`${CELL} w-10`}>
             <span className="sr-only">{m.columns.play}</span>
           </th>
-          <th scope="col" className={`${CELL} w-10 text-right`}>
+          <th scope="col" className={`${CELL} w-10 text-end`}>
             #
           </th>
-          <th scope="col" className={CELL}>
+          <th scope="col" className={`${CELL} text-start`}>
             {m.columns.title}
           </th>
-          <th scope="col" className={`${CELL} w-16 text-right`}>
+          <th scope="col" className={`${CELL} w-16 text-end`}>
             {m.columns.duration}
           </th>
-          <th scope="col" className={`${CELL} hidden w-24 text-right sm:table-cell`}>
+          <th scope="col" className={`${CELL} hidden w-24 text-end sm:table-cell`}>
             {m.columns.mode}
           </th>
         </tr>
@@ -145,16 +145,16 @@ function GroupRows({
             the group's cells. It is visually hidden; the visible title sits with the buttons.
           */}
           <th scope="rowgroup" className="sr-only">
-            {group.title}
+            <bdi>{group.title}</bdi>
           </th>
           <td
             colSpan={COLUMNS}
             className="border-t border-black/15 px-2 pt-3 pb-1 dark:border-white/20"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span aria-hidden="true" className="text-sm font-semibold [overflow-wrap:anywhere]">
+              <bdi aria-hidden="true" className="text-sm font-semibold [overflow-wrap:anywhere]">
                 {group.title}
-              </span>
+              </bdi>
               <Action
                 label={m.renameGroup}
                 blocked={locked}
@@ -355,16 +355,20 @@ function TrackRow({
               {playState === 'playing' ? <PauseIcon /> : <PlayIcon />}
             </GlassButton>
           </td>
-          <td className={`${CELL} text-right font-mono tabular-nums opacity-80`}>{track.number}</td>
+          <td className={`${CELL} text-end font-mono tabular-nums opacity-80`}>{track.number}</td>
           <td className={`${CELL} [overflow-wrap:anywhere]`}>
-            <span className={track.untitled ? 'italic opacity-80' : undefined}>{track.title}</span>
+            <bdi className={track.untitled ? 'italic opacity-80' : undefined}>{track.title}</bdi>
             {track.subtitle !== null && (
-              <span className="block text-xs opacity-80">{track.subtitle}</span>
+              <span className="block text-xs opacity-80">
+                <bdi>{track.subtitle}</bdi>
+              </span>
             )}
             <span className="block text-xs opacity-80 sm:hidden">{track.mode}</span>
           </td>
-          <td className={`${CELL} text-right font-mono text-xs tabular-nums`}>{track.duration}</td>
-          <td className={`${CELL} hidden text-right text-xs opacity-80 sm:table-cell`}>
+          <td className={`${CELL} text-end font-mono text-xs tabular-nums`}>
+            <span dir="ltr">{track.duration}</span>
+          </td>
+          <td className={`${CELL} hidden text-end text-xs opacity-80 sm:table-cell`}>
             {track.mode}
           </td>
         </tr>

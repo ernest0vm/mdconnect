@@ -9,6 +9,7 @@ const bridge = window.mdconnect;
 const platform: Platform = {
   kind: 'desktop',
   os: bridge.os,
+  languages: bridge.languages,
   usb: navigator.usb,
   deviceKinds: ['netmd', 'himd'],
   buildCommit: __MDCONNECT_COMMIT__,

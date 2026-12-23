@@ -60,9 +60,9 @@ function TitleField({
           <>
             {rich(m.titles.savedAs, {
               stored: () => (
-                <span key="stored" className="font-mono">
+                <bdi key="stored" className="font-mono">
                   {stored}
-                </span>
+                </bdi>
               ),
             })}{' '}
           </>

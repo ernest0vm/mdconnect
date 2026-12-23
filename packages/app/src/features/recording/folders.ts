@@ -27,7 +27,7 @@ export interface DirectoryHandleLike {
 
 /** The desktop app's recording calls, which take opaque ids and never a path. */
 export interface RecordingFileBridge {
-  chooseFolder(): Promise<{ readonly id: string; readonly name: string } | null>;
+  chooseFolder(title: string): Promise<{ readonly id: string; readonly name: string } | null>;
   create(
     folderId: string,
     fileName: string,
@@ -188,8 +188,8 @@ export function bridgeRecordingFolders(
   { batchBytes = DEFAULT_BATCH_BYTES }: FolderOptions = {},
 ): PlatformRecordingFolders {
   return {
-    async choose() {
-      const folder = await bridge.chooseFolder();
+    async choose(title) {
+      const folder = await bridge.chooseFolder(title);
       if (folder === null) return null;
       return {
         name: folder.name,

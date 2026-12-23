@@ -16,7 +16,7 @@ export function AudioInputField({
   /** True while the capture is in use, when changing the input would pull it away. */
   readonly locked: boolean;
 }) {
-  const m = useMessages().recording;
+  const { common, recording: m } = useMessages();
   const selectId = useId();
   const { inputs, inputId, level, problem } = live;
   return (
@@ -37,7 +37,7 @@ export function AudioInputField({
           {inputs === null && <option value="">{m.lookingForInputs}</option>}
           {inputs?.length === 0 && <option value="">{m.noInput}</option>}
           {(inputs ?? []).map((input) => (
-            <option key={input.deviceId} value={input.deviceId}>
+            <option key={input.deviceId} value={input.deviceId} dir="auto">
               {input.label || m.input}
             </option>
           ))}
@@ -60,7 +60,7 @@ export function AudioInputField({
               live.retry();
             }}
           >
-            {m.tryAgain}
+            {common.tryAgain}
           </GlassButton>
         </GlassAlert>
       )}

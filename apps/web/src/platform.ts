@@ -75,6 +75,7 @@ export function webPlatform(commit: string, version: string): Platform {
     os: detectOs({ userAgentDataPlatform: nav.userAgentData?.platform, userAgent: nav.userAgent }),
     usb: navigator.usb,
     deviceKinds: ['netmd'],
+    languages: navigator.languages,
     buildCommit: commit,
     version,
     recordingFolders: recordingFolders(),

@@ -139,7 +139,7 @@ Sentences with a count SHALL use the plural form the language needs for that num
 
 ### Requirement: Right-to-left layout
 
-In Arabic the layout SHALL run from right to left, including the columns, the tables, the menus and the keys that move through them. Titles, names and track lengths SHALL each keep their own direction inside Arabic text. The player's icons SHALL NOT be mirrored.
+In Arabic the layout SHALL run from right to left, including the columns, the tables, the menus and the keys that move through them. Titles, names and track lengths SHALL each keep their own direction inside Arabic text. The player's controls SHALL NOT be mirrored, neither their icons nor their order.
 
 #### Scenario: Arabic layout
 

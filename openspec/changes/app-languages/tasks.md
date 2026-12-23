@@ -20,32 +20,32 @@ Each task moves the text of its folders, gives the view functions `Messages` as 
 
 ## 3. Choosing a language (second pull request)
 
-- [ ] 3.1 Add the fourteen tags with their `reviewed` flag, and `matchLanguage`. Verify with tests (app-language: "Supported language", "Second preference", "No supported language", "Spanish in Mexico", "Chinese in Hong Kong", "Portuguese in Angola").
-- [ ] 3.2 Add `languages` to `Platform`: from `navigator.languages` on the web, and from the main process through the preload on the desktop. Verify the payload and both platforms with tests.
-- [ ] 3.3 Add the stored choice and the full `LanguageProvider`: loading, the English fallback, other tabs, and `lang` and `dir` on the page. Wrap both the app and the unsupported-browser page, which has no `Platform` and reads `navigator.languages` itself; it runs in Firefox and Safari, so this path uses no Chromium-only API. Verify the loading and fallback rules with tests on a fake loader (app-language: "Pick a language", "Back to the system", "Offline web app").
-- [ ] 3.4 Add the Language section to Settings, first, with the choice, the load error and the unreviewed notice. Verify its view logic with tests (app-language: "Every language offered", "Find the way back", "Unreviewed language", "English"; app-settings: "Open from the Connect screen").
-- [ ] 3.5 Open the GitHub issue for corrections and link it from the notice. Verify that the link opens it.
+- [x] 3.1 Add the fourteen tags with their `reviewed` flag, and `matchLanguage`. Verify with tests (app-language: "Supported language", "Second preference", "No supported language", "Spanish in Mexico", "Chinese in Hong Kong", "Portuguese in Angola").
+- [x] 3.2 Add `languages` to `Platform`: from `navigator.languages` on the web, and from the main process through the preload on the desktop. Verify the payload and both platforms with tests.
+- [x] 3.3 Add the stored choice and the full `LanguageProvider`: loading, the English fallback, other tabs, and `lang` and `dir` on the page. Wrap both the app and the unsupported-browser page, which has no `Platform` and reads `navigator.languages` itself; it runs in Firefox and Safari, so this path uses no Chromium-only API. Verify the loading and fallback rules with tests on a fake loader (app-language: "Pick a language", "Back to the system", "Offline web app").
+- [x] 3.4 Add the Language section to Settings, first, with the choice, the load error and the unreviewed notice. Verify its view logic with tests (app-language: "Every language offered", "Find the way back", "Unreviewed language", "English"; app-settings: "Open from the Connect screen").
+- [x] 3.5 Open the GitHub issue for corrections (#39) and link it from the notice. Verify that the link opens it.
 
 ## 4. The translations (second pull request)
 
-- [ ] 4.1 In `en.ts`, add a comment to each erase warning, consent notice and term that is easy to get wrong, saying what the translation must keep. Add a glossary of the MiniDisc terms with the word chosen in each language. Verify that every destructive or consent message has its comment.
-- [ ] 4.2 Add Spanish (Latin America) and Spanish (Spain).
-- [ ] 4.3 Add French, Portuguese (Brazil), Portuguese (Portugal) and German.
-- [ ] 4.4 Add Japanese, Korean, Chinese (Simplified) and Chinese (Traditional).
-- [ ] 4.5 Add Russian, Hindi and Arabic.
-- [ ] 4.6 Add the catalog tests: no empty message, every plural form a language uses, every parameter present in the result, product names unchanged, and Arabic parameters isolated. Verify them against 4.2 to 4.5 (app-language: "Latin title in Arabic text").
-- [ ] 4.7 Translate the erase warnings and consent notices back to English in a separate pass that does not see the original, and compare. Put the table in the pull request and fix every difference in meaning.
+- [x] 4.1 In `en.ts`, add a comment to each erase warning, consent notice and term that is easy to get wrong, saying what the translation must keep. Add a glossary of the MiniDisc terms with the word chosen in each language (`docs/translations.md`). Verify that every destructive or consent message has its comment.
+- [x] 4.2 Add Spanish (Latin America) and Spanish (Spain).
+- [x] 4.3 Add French, Portuguese (Brazil), Portuguese (Portugal) and German.
+- [x] 4.4 Add Japanese, Korean, Chinese (Simplified) and Chinese (Traditional).
+- [x] 4.5 Add Russian, Hindi and Arabic.
+- [x] 4.6 Add the catalog tests: no empty message, every plural form a language uses, every parameter present in the result, product names unchanged, and Arabic parameters isolated. Verify them against 4.2 to 4.5 (app-language: "Latin title in Arabic text").
+- [x] 4.7 Translate the erase warnings and consent notices back to English in a separate pass that does not see the original, and compare. Put the table in the pull request and fix every difference in meaning.
 
 ## 5. Layout and system text (second pull request)
 
-- [ ] 5.1 Replace left and right classes with start and end ones in `packages/app` and `packages/ui`, and add the Radix direction. Verify with a search that none remain, and that the English screens look the same.
-- [ ] 5.2 Isolate titles, names and lengths in the components, and keep the player's icons unmirrored. Check Arabic with `?demo` at 1200 and 320 px, with a menu, the context menu and a dialog open, and with the arrow keys in a menu (app-language: "Arabic layout", "Latin title in Arabic text").
-- [ ] 5.3 Check with `?demo` at 320 and 1200 px in all fourteen languages that nothing scrolls sideways, is cut off or overlaps, and fix what does (app-language: "German on a phone"). Verify by comparing each page's scroll width with its window in every language, and by looking at German, Russian, Hindi and Japanese.
-- [ ] 5.4 Check with `?demo` that a change of language keeps the selection, does not read the disc again and changes a message already on screen (app-language: "Selection kept", "Error on screen").
-- [ ] 5.5 Send the folder dialog's title from the page. Verify the main process's checks with tests: a title, one that is too long, and one that is not text (app-language: "Folder dialog").
-- [ ] 5.6 Add an `InfoPlist.strings` for each language to the macOS package. Verify with a test that each has the microphone reason, and that `yarn package` puts them in the app.
-- [ ] 5.7 Verify with tests that the CSV export and the recording file names do not depend on the language (app-language: "Export in another language", "Untitled recording").
-- [ ] 5.8 Add the line to `CHANGELOG.md`, and to the README the languages and the font note for Linux. Verify that the repo-policy tests pass.
+- [x] 5.1 Replace left and right classes with start and end ones in `packages/app` and `packages/ui`, and add the Radix direction. Verify with a search that none remain, and that the English screens look the same.
+- [x] 5.2 Isolate titles, names and lengths in the components, and keep the player's icons unmirrored. Check Arabic with `?demo` at 1200 and 320 px, with a menu, the context menu and a dialog open, and with the arrow keys in a menu (app-language: "Arabic layout", "Latin title in Arabic text").
+- [x] 5.3 Check with `?demo` at 320 and 1200 px in all fourteen languages that nothing scrolls sideways, is cut off or overlaps, and fix what does (app-language: "German on a phone"). Verify by comparing each page's scroll width with its window in every language, and by looking at German, Russian, Hindi and Japanese.
+- [x] 5.4 Check with `?demo` that a change of language keeps the selection, does not read the disc again and changes a message already on screen (app-language: "Selection kept", "Error on screen").
+- [x] 5.5 Send the folder dialog's title from the page. Verify the main process's checks with tests: a title, one that is too long, and one that is not text (app-language: "Folder dialog").
+- [x] 5.6 Add an `InfoPlist.strings` for each language to the macOS package. Verify with a test that each has the microphone reason, and that `yarn package` puts them in the app.
+- [x] 5.7 Verify with tests that the CSV export and the recording file names do not depend on the language (app-language: "Export in another language", "Untitled recording").
+- [x] 5.8 Add the line to `CHANGELOG.md`, and to the README the languages and the font note for Linux. Verify that the repo-policy tests pass.
 
 ## 6. Manual verification
 
