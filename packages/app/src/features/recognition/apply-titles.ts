@@ -6,6 +6,7 @@ import {
 } from '@mdconnect/netmd';
 
 import type { EditCommand, EditPlan } from '../disc/edit-plan';
+import type { Messages } from '../language/messages/en';
 
 /** A new title for a track, as typed or formatted, before conversion. */
 export interface NewTitle {
@@ -63,6 +64,7 @@ export function reviewNewTitles(
   disc: Disc,
   newTitles: readonly NewTitle[],
   { fullWidth }: { readonly fullWidth: boolean },
+  m: Messages,
 ): NewTitlesReview {
   const titles = newTitles.map(({ index, raw }) => ({
     index,
@@ -106,7 +108,7 @@ export function reviewNewTitles(
   }
   const balance = titleSpaceWithStoredTitle(disc, changed);
   const fits = balance.halfWidth >= 0 && balance.fullWidth >= 0;
-  return { titles, plan: { commands }, fits, blocker: blockerFor(disc, titles, commands, fits) };
+  return { titles, plan: { commands }, fits, blocker: blockerFor(disc, titles, commands, fits, m) };
 }
 
 function blockerFor(
@@ -114,15 +116,16 @@ function blockerFor(
   titles: readonly StoredTitle[],
   commands: readonly EditCommand[],
   fits: boolean,
+  m: Messages,
 ): string | null {
-  if (disc.writeProtected) return 'The disc is write-protected. Slide its tab to edit it.';
-  if (titles.length === 0) return 'Tick a track that has a new title.';
+  if (disc.writeProtected) return m.blocked.protectedEdit;
+  if (titles.length === 0) return m.identify.nothingTicked;
   // A title of characters the disc cannot store would blank the track's title.
   const blank = titles.find((title) => title.halfWidth.trim() === '' && title.fullWidth === '');
   if (blank !== undefined) {
-    return `Track ${String(blank.index + 1)}’s new title has no character the disc can store.`;
+    return m.identify.notStorable(blank.index + 1);
   }
-  if (commands.length === 0) return 'The disc already has these titles.';
-  if (!fits) return 'The new titles do not fit in the disc’s title space.';
+  if (commands.length === 0) return m.identify.alreadyApplied;
+  if (!fits) return m.identify.doesNotFit;
   return null;
 }

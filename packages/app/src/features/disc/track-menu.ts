@@ -1,3 +1,5 @@
+import type { Messages } from '../language/messages/en';
+
 /** An item of a track's context menu. */
 export interface TrackAction {
   readonly id: 'play' | 'rename' | 'delete' | 'move-up' | 'move-down';
@@ -19,25 +21,26 @@ export interface TrackMenuState {
  * The context menu of a zero-based track: the same actions and reasons as the player and the
  * toolbar, for that track alone.
  */
-export function trackActions(track: number, state: TrackMenuState): TrackAction[] {
+export function trackActions(track: number, state: TrackMenuState, m: Messages): TrackAction[] {
   const edit = state.editBlocker;
+  const labels = m.tracks.actions;
   return [
     {
       id: 'play',
-      label: state.playState === 'playing' ? 'Pause' : 'Play',
+      label: state.playState === 'playing' ? m.player.pause : m.player.play,
       reason: state.playBlocker,
     },
-    { id: 'rename', label: 'Rename', reason: edit },
-    { id: 'delete', label: 'Delete', reason: edit },
+    { id: 'rename', label: labels.rename, reason: edit },
+    { id: 'delete', label: labels.delete, reason: edit },
     {
       id: 'move-up',
-      label: 'Move up',
-      reason: edit ?? (track === 0 ? 'This is the first track.' : null),
+      label: labels.moveUp,
+      reason: edit ?? (track === 0 ? m.tracks.first : null),
     },
     {
       id: 'move-down',
-      label: 'Move down',
-      reason: edit ?? (track === state.trackCount - 1 ? 'This is the last track.' : null),
+      label: labels.moveDown,
+      reason: edit ?? (track === state.trackCount - 1 ? m.tracks.last : null),
     },
   ];
 }

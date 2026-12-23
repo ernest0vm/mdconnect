@@ -1,4 +1,5 @@
 import type { ChooserDevice } from '../../platform';
+import type { Messages } from '../language/messages/en';
 import { formatUsbId } from './connect-state';
 
 export interface ChooserEntry {
@@ -17,7 +18,7 @@ export interface ChooserView {
  * Labels the devices the desktop main process offers. Devices of the same model are told apart by
  * serial number; when serials are missing or equal they are numbered in list order instead.
  */
-export function chooserView(devices: readonly ChooserDevice[]): ChooserView {
+export function chooserView(devices: readonly ChooserDevice[], m: Messages): ChooserView {
   const groups = new Map<string, ChooserDevice[]>();
   for (const device of devices) {
     const key = modelKey(device);
@@ -32,7 +33,8 @@ export function chooserView(devices: readonly ChooserDevice[]): ChooserView {
     const key = modelKey(device);
     const id = formatUsbId(device.vendorId, device.productId);
     if (!ambiguous.has(key)) {
-      const serial = device.serialNumber === undefined ? '' : ` · serial ${device.serialNumber}`;
+      const serial =
+        device.serialNumber === undefined ? '' : ` · ${m.chooser.serial(device.serialNumber)}`;
       return { deviceId: device.deviceId, title: device.name, detail: `${id}${serial}` };
     }
     const position = (seen.get(key) ?? 0) + 1;

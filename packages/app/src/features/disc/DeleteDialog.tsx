@@ -6,7 +6,7 @@ import {
   GlassDialogTitle,
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 
-import { trackCountLabel } from './editing';
+import { useMessages } from '../language/LanguageContext';
 
 /** Asks before erasing tracks: erased audio cannot be recovered. */
 export function DeleteDialog({
@@ -21,7 +21,7 @@ export function DeleteDialog({
   /** Where focus goes when the dialog closes, for a dialog opened from a menu. */
   readonly returnFocus?: (() => HTMLElement | null) | undefined;
 }) {
-  const tracks = trackCountLabel(count);
+  const m = useMessages();
   return (
     <GlassDialog
       open
@@ -30,7 +30,7 @@ export function DeleteDialog({
       }}
     >
       <GlassDialogContent
-        closeLabel="Cancel"
+        closeLabel={m.common.cancel}
         returnFocus={returnFocus}
         role="alertdialog"
         onOpenAutoFocus={(event) => {
@@ -44,16 +44,18 @@ export function DeleteDialog({
           }
         }}
       >
-        <GlassDialogTitle className="text-lg font-semibold">Delete {tracks}?</GlassDialogTitle>
+        <GlassDialogTitle className="text-lg font-semibold">
+          {m.erase.deleteTitle(count)}
+        </GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm">
-          The {tracks} will be erased from the disc. This cannot be undone.
+          {m.erase.deleteWarning(count)}
         </GlassDialogDescription>
         <div className="mt-4 flex justify-end gap-2">
           <GlassButton data-cancel type="button" variant="ghost" size="sm" onClick={onClose}>
-            Cancel
+            {m.common.cancel}
           </GlassButton>
           <GlassButton type="button" variant="primary" size="sm" onClick={onConfirm}>
-            Delete {tracks}
+            {m.erase.deleteConfirm(count)}
           </GlassButton>
         </div>
       </GlassDialogContent>

@@ -4,6 +4,7 @@ import { GlassMeter } from '@mdconnect/ui/components/glassyui/glass-meter';
 import { useId } from 'react';
 
 import { percentText } from '../../percent';
+import { useMessages } from '../language/LanguageContext';
 import type { LiveInput } from './useLiveInput';
 
 /** The audio input list, its level meter, and why it cannot be used, with Try again. */
@@ -15,13 +16,14 @@ export function AudioInputField({
   /** True while the capture is in use, when changing the input would pull it away. */
   readonly locked: boolean;
 }) {
+  const m = useMessages().recording;
   const selectId = useId();
   const { inputs, inputId, level, problem } = live;
   return (
     <>
       <div className="flex flex-col gap-1">
         <label htmlFor={selectId} className="text-sm font-semibold">
-          Audio input
+          {m.input}
         </label>
         <select
           id={selectId}
@@ -32,22 +34,22 @@ export function AudioInputField({
             live.choose(event.target.value);
           }}
         >
-          {inputs === null && <option value="">Looking for inputs…</option>}
-          {inputs?.length === 0 && <option value="">No input available</option>}
+          {inputs === null && <option value="">{m.lookingForInputs}</option>}
+          {inputs?.length === 0 && <option value="">{m.noInput}</option>}
           {(inputs ?? []).map((input) => (
             <option key={input.deviceId} value={input.deviceId}>
-              {input.label || 'Audio input'}
+              {input.label || m.input}
             </option>
           ))}
         </select>
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-sm">Input level</p>
-        <GlassMeter label="Input level" value={level} max={1} valueText={percentText(level)} />
+        <p className="text-sm">{m.level}</p>
+        <GlassMeter label={m.level} value={level} max={1} valueText={percentText(level)} />
       </div>
       {problem !== null && (
-        <GlassAlert tone="warning" title="The input cannot be used">
-          <p>{problem}</p>
+        <GlassAlert tone="warning" title={m.problemTitle}>
+          <p>{m.problems[problem]}</p>
           <GlassButton
             type="button"
             variant="ghost"
@@ -58,7 +60,7 @@ export function AudioInputField({
               live.retry();
             }}
           >
-            Try again
+            {m.tryAgain}
           </GlassButton>
         </GlassAlert>
       )}

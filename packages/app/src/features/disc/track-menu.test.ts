@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { en } from '../language/messages/en';
 import { trackActions, trackAfterAction } from './track-menu';
 
 const base = {
@@ -10,11 +11,11 @@ const base = {
 };
 
 const byId = (track: number, state: Parameters<typeof trackActions>[1]) =>
-  Object.fromEntries(trackActions(track, state).map((item) => [item.id, item]));
+  Object.fromEntries(trackActions(track, state, en).map((item) => [item.id, item]));
 
 describe('trackActions', () => {
   it('offers Play, Rename, Delete, Move up and Move down, in that order (track-context-menu: "Track actions")', () => {
-    expect(trackActions(2, base).map((item) => [item.id, item.label, item.reason])).toEqual([
+    expect(trackActions(2, base, en).map((item) => [item.id, item.label, item.reason])).toEqual([
       ['play', 'Play', null],
       ['rename', 'Rename', null],
       ['delete', 'Delete', null],
@@ -24,12 +25,12 @@ describe('trackActions', () => {
   });
 
   it('offers Pause first for the playing track (track-context-menu: "Pause a playing track")', () => {
-    expect(trackActions(2, { ...base, playState: 'playing' })[0]).toEqual({
+    expect(trackActions(2, { ...base, playState: 'playing' }, en)[0]).toEqual({
       id: 'play',
       label: 'Pause',
       reason: null,
     });
-    expect(trackActions(2, { ...base, playState: 'paused' })[0]?.label).toBe('Play');
+    expect(trackActions(2, { ...base, playState: 'paused' }, en)[0]?.label).toBe('Play');
   });
 
   it('blocks editing with the reason and keeps Play (track-context-menu: "Write-protected disc")', () => {

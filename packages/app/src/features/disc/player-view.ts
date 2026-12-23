@@ -1,18 +1,6 @@
-import type { DeviceStatus, OperatingState } from '@mdconnect/netmd';
+import type { DeviceStatus } from '@mdconnect/netmd';
+import type { Messages } from '../language/messages/en';
 import { type DeckBusy, deckBusyReason } from './deck-busy';
-
-const STATE_LABELS: Readonly<Record<OperatingState, string>> = {
-  ready: 'Stopped',
-  playing: 'Playing',
-  paused: 'Paused',
-  fastForward: 'Fast-forward',
-  rewind: 'Rewind',
-  readingTOC: 'Reading disc',
-  noDisc: 'No disc',
-  discBlank: 'Blank disc',
-  readyForTransfer: 'Ready for transfer',
-  unknown: 'Unknown state',
-};
 
 export interface PlayerView {
   /** Three-digit track number, as on the device's display, or null. */
@@ -27,24 +15,28 @@ export interface PlayerView {
 }
 
 /** What the player shows for a status, given the titles of the disc's tracks in order. */
-export function playerView(status: DeviceStatus | null, titles: readonly string[]): PlayerView {
+export function playerView(
+  status: DeviceStatus | null,
+  titles: readonly string[],
+  m: Messages,
+): PlayerView {
   if (status === null) {
     return {
       track: null,
       title: null,
       time: null,
-      state: 'No status from the device',
+      state: m.player.noStatus,
       announcement: '',
       playing: false,
     };
   }
-  const state = STATE_LABELS[status.state];
+  const state = m.player.states[status.state];
   if (status.track === null || !status.discPresent) {
     return { track: null, title: null, time: null, state, announcement: state, playing: false };
   }
   const number = status.track + 1;
   const stored = titles[status.track] ?? '';
-  const title = stored === '' ? 'Untitled' : stored;
+  const title = stored === '' ? m.tracks.untitled : stored;
   const time = status.time
     ? `${String(status.time.minute)}:${String(status.time.second).padStart(2, '0')}`
     : null;
@@ -53,30 +45,33 @@ export function playerView(status: DeviceStatus | null, titles: readonly string[
     title,
     time,
     state,
-    announcement: `${state} track ${String(number)}, ${title}`,
+    announcement: m.player.announcement(state, number, title),
     playing: status.state === 'playing',
   };
 }
 
 /** Why the player controls are unavailable, or null. */
-export function playerBlocker(state: {
-  status: DeviceStatus | null;
-  reading: boolean;
-  saving: boolean;
-  /** False when the last read failed: in use, in Hi-MD mode, or not answering. */
-  readable: boolean;
-  /** True when the last read found no disc; a later status showing a disc overrides it. */
-  noDisc?: boolean;
-  deckBusy?: DeckBusy;
-}): string | null {
-  const deckReason = deckBusyReason(state.deckBusy);
+export function playerBlocker(
+  state: {
+    status: DeviceStatus | null;
+    reading: boolean;
+    saving: boolean;
+    /** False when the last read failed: in use, in Hi-MD mode, or not answering. */
+    readable: boolean;
+    /** True when the last read found no disc; a later status showing a disc overrides it. */
+    noDisc?: boolean;
+    deckBusy?: DeckBusy;
+  },
+  m: Messages,
+): string | null {
+  const deckReason = deckBusyReason(state.deckBusy, m);
   if (deckReason !== null) return deckReason;
-  if (state.reading) return 'Wait until the disc is read.';
-  if (!state.readable) return 'The device cannot be read, so it cannot play.';
-  if (state.saving) return 'Wait for the current change to finish.';
+  if (state.reading) return m.player.waitForRead;
+  if (!state.readable) return m.player.notReadable;
+  if (state.saving) return m.blocked.saving;
   const discSeen = state.status?.discPresent;
   if (discSeen === false || (state.noDisc === true && discSeen !== true)) {
-    return 'Insert a disc to play it.';
+    return m.player.insertDisc;
   }
   return null;
 }
@@ -93,10 +88,8 @@ export function trackPlayState(
 }
 
 /** A readable message for a control the device did not take. */
-export function controlFailureMessage(reason: 'rejected' | 'failed'): string {
-  return reason === 'rejected'
-    ? 'The device did not accept the command.'
-    : 'The device stopped answering. Check the cable, then try again.';
+export function controlFailureMessage(reason: 'rejected' | 'failed', m: Messages): string {
+  return reason === 'rejected' ? m.player.refused : m.player.noAnswer;
 }
 
 /**

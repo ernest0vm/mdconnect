@@ -9,7 +9,8 @@ import {
 } from '@mdconnect/ui/components/glassyui/glass-menu';
 import { useRef } from 'react';
 
-import { MENU_LINKS, type MenuAvailability } from './menu-view';
+import { useMessages } from '../language/LanguageContext';
+import { menuLinks, type MenuAvailability } from './menu-view';
 
 export interface DiscMenuProps {
   readonly availability: MenuAvailability;
@@ -39,47 +40,48 @@ export function DiscMenu({
   onChangelog,
   onExit,
 }: DiscMenuProps) {
+  const m = useMessages();
   const fileInput = useRef<HTMLInputElement>(null);
   return (
     <>
       <GlassMenu>
         <GlassMenuTrigger asChild>
           <GlassButton variant="soft" size="sm">
-            More
+            {m.menu.more}
           </GlassButton>
         </GlassMenuTrigger>
-        <GlassMenuContent aria-label="More">
+        <GlassMenuContent aria-label={m.menu.more}>
           <GlassMenuItem
             disabled={availability.export !== null}
             reason={availability.export}
             onSelect={onExport}
           >
-            Export titles to CSV
+            {m.menu.exportCsv}
           </GlassMenuItem>
           <GlassMenuItem
             disabled={availability.import !== null}
             reason={availability.import}
             onSelect={() => fileInput.current?.click()}
           >
-            Import titles from CSV
+            {m.menu.importCsv}
           </GlassMenuItem>
           <GlassMenuItem
             disabled={availability.wipe !== null}
             reason={availability.wipe}
             onSelect={onWipe}
           >
-            Wipe disc
+            {m.erase.wipe}
           </GlassMenuItem>
           <GlassMenuSeparator />
-          <GlassMenuItem onSelect={onAbout}>About</GlassMenuItem>
-          <GlassMenuItem onSelect={onChangelog}>Changelog</GlassMenuItem>
-          {MENU_LINKS.map((link) => (
+          <GlassMenuItem onSelect={onAbout}>{m.menu.about}</GlassMenuItem>
+          <GlassMenuItem onSelect={onChangelog}>{m.changelog.title}</GlassMenuItem>
+          {menuLinks(m).map((link) => (
             <GlassMenuLinkItem key={link.href} href={link.href}>
               {link.label}
             </GlassMenuLinkItem>
           ))}
           <GlassMenuSeparator />
-          <GlassMenuItem onSelect={onExit}>Exit</GlassMenuItem>
+          <GlassMenuItem onSelect={onExit}>{m.menu.exit}</GlassMenuItem>
         </GlassMenuContent>
       </GlassMenu>
       <input

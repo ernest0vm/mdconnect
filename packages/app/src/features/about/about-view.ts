@@ -1,7 +1,6 @@
-/** The build line in About: the short commit, or a note that this is a development build. */
-export function buildLabel(commit: string): string {
-  return commit === '' ? 'Development build' : `Build ${commit.slice(0, 12)}`;
-}
+import type { Messages } from '../language/messages/en';
 
-/** The version line in About. */
-export const versionLabel = (version: string): string => `Version ${version}`;
+/** The build line in About: the short commit, or a note that this is a development build. */
+export function buildLabel(commit: string, m: Messages): string {
+  return commit === '' ? m.about.developmentBuild : m.about.build(commit.slice(0, 12));
+}

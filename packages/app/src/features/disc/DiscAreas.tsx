@@ -1,6 +1,7 @@
 import { GlassPanel } from '@mdconnect/ui/components/glassyui/glass-panel';
 import type { ReactNode } from 'react';
 
+import { useMessages } from '../language/LanguageContext';
 import type { UploadFlow } from '../upload/useUploadFlow';
 
 /** The track area's id, where focus goes after the tracks it was on are deleted. */
@@ -22,6 +23,7 @@ export function DiscAreas({
   /** Makes both areas a drop target for audio files. */
   readonly upload?: Pick<UploadFlow, 'dropZone' | 'dragging'>;
 }) {
+  const m = useMessages();
   // Outlines both areas while files are dragged over them.
   const dropTarget =
     upload?.dragging === true
@@ -31,7 +33,7 @@ export function DiscAreas({
     <>
       <GlassPanel
         role="region"
-        aria-label="Disc"
+        aria-label={m.disc.region}
         // It scrolls on its own in two columns; scrollable regions must be reachable by keyboard.
         tabIndex={0}
         className={`flex shrink-0 flex-col gap-3 p-4 lg:min-h-0 lg:overflow-y-auto ${dropTarget}`}
@@ -41,7 +43,7 @@ export function DiscAreas({
       </GlassPanel>
       <GlassPanel
         role="region"
-        aria-label="Tracks"
+        aria-label={m.tracks.region}
         id={TRACKS_REGION_ID}
         // Where focus goes after the tracks it was on are deleted.
         tabIndex={-1}

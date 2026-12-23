@@ -1,6 +1,7 @@
 import { FRAMES_PER_SECOND, type Disc } from '@mdconnect/netmd';
 import { describe, expect, it } from 'vitest';
 
+import { en } from '../language/messages/en';
 import {
   addTracksBlocker,
   audioFiles,
@@ -15,7 +16,6 @@ import {
   removeItem,
   retitle,
   skippedLine,
-  skipReasonText,
   summaryText,
   uploadModeOf,
   type ConvertItem,
@@ -64,15 +64,15 @@ describe('audioFiles', () => {
 
 describe('addTracksBlocker', () => {
   it('blocks a write-protected disc (track-upload: "Write-protected disc")', () => {
-    expect(addTracksBlocker({ writeProtected: true, busy: false })).toMatch(/write-protected/);
+    expect(addTracksBlocker({ writeProtected: true, busy: false }, en)).toMatch(/write-protected/);
   });
 
   it('blocks while a change is saved or an upload runs', () => {
-    expect(addTracksBlocker({ writeProtected: false, busy: true })).toMatch(/Wait/);
+    expect(addTracksBlocker({ writeProtected: false, busy: true }, en)).toMatch(/Wait/);
   });
 
   it('allows adding tracks otherwise', () => {
-    expect(addTracksBlocker({ writeProtected: false, busy: false })).toBeNull();
+    expect(addTracksBlocker({ writeProtected: false, busy: false }, en)).toBeNull();
   });
 });
 
@@ -127,32 +127,38 @@ describe('fitView', () => {
   const thirty = [item({ id: 1, durationSeconds: 900 }), item({ id: 2, durationSeconds: 900 })];
 
   it('refuses SP but allows LP2 for 30 minutes on a disc with 20 free (track-upload: "Fits in LP2 but not in SP")', () => {
-    const sp = fitView(thirty, 'sp', disc(20), false);
+    const sp = fitView(thirty, 'sp', disc(20), false, en);
     expect(sp.canUpload).toBe(false);
     expect(sp.reason).toMatch(/do not fit/);
     expect(sp.text).toBe('30:00 needed of 20:00 free');
-    expect(fitView(thirty, 'lp2', disc(20), false).canUpload).toBe(true);
+    expect(fitView(thirty, 'lp2', disc(20), false, en).canUpload).toBe(true);
   });
 
   it('counts a pre-encoded file in its own mode (track-upload: "Pre-encoded LP4 file with SP chosen")', () => {
-    const view = fitView([item({ durationSeconds: 2400, atrac: 'lp4' })], 'sp', disc(15), false);
+    const view = fitView(
+      [item({ durationSeconds: 2400, atrac: 'lp4' })],
+      'sp',
+      disc(15),
+      false,
+      en,
+    );
     expect(view.canUpload).toBe(true);
     expect(view.text).toBe('10:00 needed of 15:00 free');
   });
 
   it('waits while a duration is still being measured (track-upload: "Unknown duration")', () => {
-    const view = fitView([item({ durationSeconds: null, tags: null })], 'sp', disc(80), false);
+    const view = fitView([item({ durationSeconds: null, tags: null })], 'sp', disc(80), false, en);
     expect(view.canUpload).toBe(false);
     expect(view.reason).toMatch(/Reading/);
   });
 
   it('needs at least one track to upload', () => {
-    expect(fitView([], 'sp', disc(80), false).canUpload).toBe(false);
+    expect(fitView([], 'sp', disc(80), false, en).canUpload).toBe(false);
   });
 
   it('warns when titles will be shortened but still allows the upload (track-upload: "Title space runs out")', () => {
     const full: Disc = { ...disc(80), title: 'x'.repeat(1760) };
-    const view = fitView([item({ title: 'A long title for this track' })], 'sp', full, false);
+    const view = fitView([item({ title: 'A long title for this track' })], 'sp', full, false, en);
     expect(view.canUpload).toBe(true);
     expect(view.titlesShortened).toBe(true);
   });
@@ -168,12 +174,14 @@ describe('preparedTitles', () => {
 
 describe('result messages', () => {
   it('writes a line for a track skipped before the upload', () => {
-    expect(skippedLine('Demo', 'not-decodable')).toBe('Skipped “Demo”: it could not be decoded.');
+    expect(skippedLine('Demo', 'not-decodable', en)).toBe(
+      'Skipped “Demo”: it could not be decoded.',
+    );
   });
 
   it('explains each skip reason', () => {
-    expect(skipReasonText('not-decodable')).toBe('it could not be decoded');
-    expect(skipReasonText('online-encoder-unavailable')).toBe(
+    expect(en.upload.skipReasons['not-decodable']).toBe('it could not be decoded');
+    expect(en.upload.skipReasons['online-encoder-unavailable']).toBe(
       'the online encoder is not available',
     );
   });
@@ -190,6 +198,7 @@ describe('result messages', () => {
           failure: new Error('x'),
         },
         titles,
+        en,
       ),
     ).toEqual([
       '1 track uploaded.',
@@ -200,6 +209,7 @@ describe('result messages', () => {
       summaryText(
         { uploaded: [0, 1], skipped: [], notUploaded: [2], cancelled: true, failure: null },
         titles,
+        en,
       ),
     ).toEqual(['2 tracks uploaded.', 'Cancelled before “Three”.']);
   });

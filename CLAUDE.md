@@ -29,7 +29,7 @@ Port of [webminidisc](https://github.com/asivery/webminidisc) for Sony NetMD / H
 
 ## Rules
 
-- **English only.** Code, comments, docs, OpenSpec artifacts, commit messages, branch names, PR titles and descriptions, and review comments are written in English. (Conversation with the maintainer can be in any language.)
+- **English only.** Code, comments, docs, OpenSpec artifacts, commit messages, branch names, PR titles and descriptions, and review comments are written in English. The one exception is the app's translations: the message text in `packages/app/src/features/language/messages/`, except `en.ts` (keys and comments there stay in English). (Conversation with the maintainer can be in any language.)
 - **Every change goes through a PR to `main`** (`main` is protected by two rulesets):
   - **Protect main** (no bypass): PR required, the Code quality check must pass with the branch up to date, no force pushes or deletion.
   - **Require review on main** (repo admins may bypass, only when merging a PR): 1 approval and resolved review threads. The approval comes from CodeRabbit (`.coderabbit.yaml`, `auto_approvals`) once its blocking threads are resolved and the latest commit is reviewed. Pushes dismiss stale approvals; with fewer than 10 repo stars, trigger a review with `@coderabbitai review`.

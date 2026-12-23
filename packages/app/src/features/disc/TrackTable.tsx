@@ -9,6 +9,7 @@ import {
 import { PauseIcon, PlayIcon } from '@mdconnect/ui/components/glassyui/playback-icons';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
+import { useMessages } from '../language/LanguageContext';
 import { Action } from './Action';
 import type { DiscView, GroupView, TrackView } from './disc-view';
 import { moveDestination, type Selection } from './editing';
@@ -61,6 +62,7 @@ const CELL = 'px-2 py-1.5 align-middle';
  * row group per disc group. Below `sm` the Mode column is hidden and the mode shows under the title.
  */
 export function TrackTable(props: TrackTableProps) {
+  const m = useMessages().tracks;
   const [dropHint, setDropHint] = useState<DropHint>(null);
   // Roving focus: one row is in the Tab order; the arrow keys move between rows.
   const [focused, setFocused] = useState(0);
@@ -71,22 +73,22 @@ export function TrackTable(props: TrackTableProps) {
       <thead className="sticky top-0 z-10 bg-white/85 backdrop-blur-sm dark:bg-slate-900/85">
         <tr className="text-left text-xs font-semibold">
           <th scope="col" className={`${CELL} w-8`}>
-            <span className="sr-only">Selected</span>
+            <span className="sr-only">{m.columns.selected}</span>
           </th>
           <th scope="col" className={`${CELL} w-10`}>
-            <span className="sr-only">Play</span>
+            <span className="sr-only">{m.columns.play}</span>
           </th>
           <th scope="col" className={`${CELL} w-10 text-right`}>
             #
           </th>
           <th scope="col" className={CELL}>
-            Title
+            {m.columns.title}
           </th>
           <th scope="col" className={`${CELL} w-16 text-right`}>
-            Duration
+            {m.columns.duration}
           </th>
           <th scope="col" className={`${CELL} hidden w-24 text-right sm:table-cell`}>
-            Mode
+            {m.columns.mode}
           </th>
         </tr>
       </thead>
@@ -132,6 +134,7 @@ function GroupRows({
   readonly tabStop: number;
   readonly onRowFocus: (track: number) => void;
 }) {
+  const m = useMessages().tracks;
   const firstTrack = (group.tracks[0]?.number ?? 1) - 1;
   return (
     <tbody>
@@ -153,7 +156,7 @@ function GroupRows({
                 {group.title}
               </span>
               <Action
-                label="Rename group"
+                label={m.renameGroup}
                 blocked={locked}
                 describedBy={reasonId}
                 onRun={() => {
@@ -161,7 +164,7 @@ function GroupRows({
                 }}
               />
               <Action
-                label="Ungroup"
+                label={m.ungroup}
                 blocked={locked}
                 describedBy={reasonId}
                 onRun={() => {
@@ -234,6 +237,7 @@ function TrackRow({
   readonly onAction: (track: number, action: TrackAction['id']) => void;
 }) {
   const index = track.number - 1;
+  const m = useMessages().tracks;
   const row = useRef<HTMLTableRowElement>(null);
   /** When the keyboard last opened the menu, to ignore a native `contextmenu` that follows. */
   const keyboardOpenedAt = useRef(Number.NEGATIVE_INFINITY);
@@ -278,7 +282,7 @@ function TrackRow({
           ref={row}
           data-track={index}
           tabIndex={tabStop ? 0 : -1}
-          aria-label={`Track ${String(track.number)}: ${track.title}`}
+          aria-label={m.row(track.number, track.title)}
           onFocus={() => {
             onFocus(index);
           }}
@@ -325,7 +329,7 @@ function TrackRow({
         >
           <td className={CELL}>
             <GlassCheckbox
-              aria-label={`Select track ${String(track.number)}`}
+              aria-label={m.select(track.number)}
               checked={selected}
               onChange={() => {
                 onToggle(index);
@@ -338,10 +342,10 @@ function TrackRow({
               size="sm"
               aria-label={
                 playState === 'playing'
-                  ? `Pause track ${String(track.number)}, playing`
+                  ? m.pause(track.number)
                   : playState === 'paused'
-                    ? `Resume track ${String(track.number)}, paused`
-                    : `Play track ${String(track.number)}`
+                    ? m.resume(track.number)
+                    : m.play(track.number)
               }
               aria-disabled={playBlocked}
               onClick={() => {
@@ -366,7 +370,7 @@ function TrackRow({
         </tr>
       </GlassContextMenuTrigger>
       <GlassContextMenuContent
-        aria-label={`Track ${String(track.number)}`}
+        aria-label={m.name(track.number)}
         onCloseAutoFocus={(event) => {
           // Back to the row, also after a right-click, so the keyboard can go on from there.
           event.preventDefault();

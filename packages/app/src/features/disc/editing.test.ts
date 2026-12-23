@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { en } from '../language/messages/en';
 import {
   editBlocker,
   editFailureMessage,
@@ -7,7 +8,6 @@ import {
   moveDestination,
   planBlocker,
   selectAllState,
-  selectionLabel,
   toggleTrack,
 } from './editing';
 
@@ -19,9 +19,9 @@ describe('selection (disc-editing: "Select several tracks", "Select all")', () =
   });
 
   it('describes the selection', () => {
-    expect(selectionLabel(new Set())).toBe('No tracks selected');
-    expect(selectionLabel(new Set([2]))).toBe('1 track selected');
-    expect(selectionLabel(new Set([2, 4]))).toBe('2 tracks selected');
+    expect(en.tracks.selected(new Set().size)).toBe('No tracks selected');
+    expect(en.tracks.selected(new Set([2]).size)).toBe('1 track selected');
+    expect(en.tracks.selected(new Set([2, 4]).size)).toBe('2 tracks selected');
   });
 
   it('reports whether none, some or all tracks are selected', () => {
@@ -48,41 +48,44 @@ describe('moveDestination', () => {
 
 describe('editBlocker (disc-editing: "Write-protected disc", "Edit in progress")', () => {
   it('blocks a write-protected disc', () => {
-    expect(editBlocker({ writeProtected: true, busy: false })).toBe(
+    expect(editBlocker({ writeProtected: true, busy: false }, en)).toBe(
       'The disc is write-protected. Slide its tab to edit it.',
     );
   });
 
   it('blocks while the disc is read or written', () => {
-    expect(editBlocker({ writeProtected: false, busy: true })).toBe(
+    expect(editBlocker({ writeProtected: false, busy: true }, en)).toBe(
       'Wait for the current change to finish.',
     );
   });
 
   it('allows editing otherwise', () => {
-    expect(editBlocker({ writeProtected: false, busy: false })).toBeNull();
+    expect(editBlocker({ writeProtected: false, busy: false }, en)).toBeNull();
   });
 });
 
 describe('groupBlocker (disc-editing: "Non-consecutive selection")', () => {
   it('explains why the selection cannot be grouped', () => {
-    expect(groupBlocker('not-consecutive')).toBe('Select consecutive tracks to group them.');
-    expect(groupBlocker('already-grouped')).toBe('Some selected tracks are already in a group.');
-    expect(groupBlocker('empty')).toBe('Select the tracks to group.');
+    expect(groupBlocker('not-consecutive', en)).toBe('Select consecutive tracks to group them.');
+    expect(groupBlocker('already-grouped', en)).toBe(
+      'Some selected tracks are already in a group.',
+    );
+    expect(groupBlocker('empty', en)).toBe('Select the tracks to group.');
   });
 });
 
 describe('editFailureMessage (disc-editing: "Device rejects an edit")', () => {
   it('explains a rejected change without a raw error', () => {
-    expect(editFailureMessage('rejected')).toMatch(/could not be saved/u);
-    expect(editFailureMessage('failed')).toMatch(/stopped answering/u);
-    expect(editFailureMessage('unsupported-title')).toMatch(/cannot store/u);
+    expect(editFailureMessage('rejected', en)).toMatch(/could not be saved/u);
+    expect(editFailureMessage('failed', en)).toMatch(/stopped answering/u);
+    expect(editFailureMessage('unsupported-title', en)).toMatch(/cannot store/u);
   });
 });
 
 describe('planBlocker', () => {
   it('stops a plan whose groups would not fit in the disc title field', () => {
-    expect(planBlocker({ commands: [], expected: {} as never, fits: false })).toMatch(/no room/u);
+    expect(planBlocker({ commands: [], expected: {} as never, fits: false })).toBe('no-room');
+    expect(editFailureMessage('no-room', en)).toMatch(/no room/u);
   });
 
   it('lets other plans run', () => {

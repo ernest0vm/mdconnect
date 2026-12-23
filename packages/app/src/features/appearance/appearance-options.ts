@@ -1,3 +1,4 @@
+import type { Messages } from '../language/messages/en';
 import {
   THEME_OPTIONS,
   TRANSPARENCY_OPTIONS,
@@ -24,27 +25,28 @@ export type AppearanceGroup =
       readonly options: readonly AppearanceOption<TransparencyOption>[];
     };
 
-const THEME: readonly AppearanceOption<ThemeOption>[] = [
-  { value: 'system', label: 'System', hint: 'Follows the light or dark setting of your system.' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-];
-
-const TRANSPARENCY: readonly AppearanceOption<TransparencyOption>[] = [
-  {
-    value: 'system',
-    label: 'System',
-    hint: 'Follows the reduce transparency setting of your system.',
-  },
-  { value: 'reduced', label: 'Reduced', hint: 'Opaque panels, no blur.' },
-  { value: 'glass', label: 'Glass', hint: 'Translucent glass panels.' },
-];
-
 /** The two choice groups of the Appearance section, in display order. */
-export function appearanceGroups(): readonly AppearanceGroup[] {
+export function appearanceGroups(m: Messages): readonly AppearanceGroup[] {
+  const a = m.appearance;
   return [
-    { field: 'theme', legend: 'Theme', options: THEME },
-    { field: 'transparency', legend: 'Transparency', options: TRANSPARENCY },
+    {
+      field: 'theme',
+      legend: a.theme,
+      options: [
+        { value: 'system', label: a.system, hint: a.themeSystemHint },
+        { value: 'light', label: a.light },
+        { value: 'dark', label: a.dark },
+      ],
+    },
+    {
+      field: 'transparency',
+      legend: a.transparency,
+      options: [
+        { value: 'system', label: a.system, hint: a.transparencySystemHint },
+        { value: 'reduced', label: a.reduced, hint: a.reducedHint },
+        { value: 'glass', label: a.glass, hint: a.glassHint },
+      ],
+    },
   ];
 }
 

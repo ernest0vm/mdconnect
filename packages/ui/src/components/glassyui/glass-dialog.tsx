@@ -24,7 +24,7 @@ export function GlassDialogOverlay(
 export type GlassDialogContentProps = React.ComponentPropsWithoutRef<
   typeof DialogPrimitive.Content
 > & {
-  closeLabel?: string;
+  closeLabel: string;
   /** How thick the glass is, as a multiple of regular. See GlassSurface. */
   thickness?: number;
   /**
@@ -39,7 +39,7 @@ export type GlassDialogContentProps = React.ComponentPropsWithoutRef<
 export function GlassDialogContent({
   className,
   children,
-  closeLabel = 'Close dialog',
+  closeLabel,
   returnFocus,
   onCloseAutoFocus,
   ...props

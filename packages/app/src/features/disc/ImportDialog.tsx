@@ -8,9 +8,8 @@ import {
 } from '@mdconnect/ui/components/glassyui/glass-dialog';
 import { useState } from 'react';
 
+import { useMessages } from '../language/LanguageContext';
 import type { ImportReview } from './csv';
-import { trackCountLabel } from './editing';
-import { ignoredTracksNote } from './menu-view';
 
 /**
  * Shows what an import would change before anything is written: a different track count, and
@@ -33,6 +32,7 @@ export function ImportDialog({
 }) {
   const [labelled, setLabelled] = useState<ReadonlySet<number>>(new Set());
   const skipped = new Set(review.mismatches.map((m) => m.track).filter((t) => !labelled.has(t)));
+  const m = useMessages();
   return (
     <GlassDialog
       open
@@ -40,50 +40,47 @@ export function ImportDialog({
         if (!open) onClose();
       }}
     >
-      <GlassDialogContent closeLabel="Cancel" returnFocus={returnFocus}>
-        <GlassDialogTitle className="text-lg font-semibold">Import titles</GlassDialogTitle>
+      <GlassDialogContent closeLabel={m.common.cancel} returnFocus={returnFocus}>
+        <GlassDialogTitle className="text-lg font-semibold">{m.import.title}</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
-          From “{fileName}”. Nothing is written until you import.
+          {m.import.from(fileName)}
         </GlassDialogDescription>
         <div className="mt-4 flex flex-col gap-3 text-sm">
           {review.fileTracks !== review.discTracks && (
             <p>
-              The file describes {trackCountLabel(review.fileTracks)}; the disc has{' '}
-              {trackCountLabel(review.discTracks)}.
-              {review.outside.length > 0 && ` ${ignoredTracksNote(review.outside)}`}
+              {m.sentences([
+                m.import.counts(review.fileTracks, review.discTracks),
+                ...(review.outside.length > 0 ? [m.import.ignored(review.outside)] : []),
+              ])}
             </p>
           )}
           {review.mismatches.length === 0 ? (
-            <p>Every track in the file matches the disc.</p>
+            <p>{m.import.allMatch}</p>
           ) : (
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 font-semibold">
-                These tracks do not match. Tick the ones to label anyway.
-              </legend>
-              {review.mismatches.map((m) => (
-                <label key={m.track} className="flex items-start gap-2">
+              <legend className="mb-1 font-semibold">{m.import.mismatches}</legend>
+              {review.mismatches.map(({ track, file, disc }) => (
+                <label key={track} className="flex items-start gap-2">
                   <GlassCheckbox
                     className="mt-0.5"
-                    checked={labelled.has(m.track)}
+                    checked={labelled.has(track)}
                     onChange={() => {
                       setLabelled((current) => {
                         const next = new Set(current);
-                        if (next.has(m.track)) next.delete(m.track);
-                        else next.add(m.track);
+                        if (next.has(track)) next.delete(track);
+                        else next.add(track);
                         return next;
                       });
                     }}
                   />
-                  <span>
-                    Track {m.track}: the file says {m.file}, the disc has {m.disc}.
-                  </span>
+                  <span>{m.import.mismatch(track, file, disc)}</span>
                 </label>
               ))}
             </fieldset>
           )}
           <div className="flex justify-end gap-2">
             <GlassButton type="button" variant="ghost" size="sm" onClick={onClose}>
-              Cancel
+              {m.common.cancel}
             </GlassButton>
             <GlassButton
               type="button"
@@ -93,7 +90,7 @@ export function ImportDialog({
                 onConfirm(skipped);
               }}
             >
-              Import titles
+              {m.import.title}
             </GlassButton>
           </div>
         </div>

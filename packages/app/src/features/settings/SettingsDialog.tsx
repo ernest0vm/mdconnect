@@ -10,31 +10,19 @@ import {
 import { useId, useRef, type ReactNode } from 'react';
 
 import { AppearanceSection } from '../appearance/AppearanceSection';
+import { useMessages } from '../language/LanguageContext';
 import type { Encoder, RecordingMode } from '../upload/convert-track';
 import type { TitleSource } from '../upload/title-source';
 import { withdrawConsent } from '../upload/upload-preferences';
 import { useUploadPreferences } from '../upload/UploadPreferencesContext';
-import {
-  ENCODER_LABELS,
-  ENCODERS,
-  MODE_LABELS,
-  RECORDING_MODES,
-  TITLE_SOURCE_LABELS,
-} from '../upload/upload-view';
+import { ENCODERS, modeLabel, RECORDING_MODES } from '../upload/upload-view';
 import {
   RECOGNITION_SERVICES,
+  SERVICE_NAMES,
   withdrawRecognitionConsent,
 } from '../recognition/recognition-preferences';
 import { useRecognitionPreferences } from '../recognition/RecognitionPreferencesContext';
-import {
-  consentStatus,
-  recognitionConsentStatus,
-  saveFailedText,
-  SETTINGS_SECTIONS,
-  withdrawLabel,
-} from './settings-view';
-
-const [APPEARANCE, TITLES, UPLOADS, RECOGNITION] = SETTINGS_SECTIONS;
+import { consentStatus, recognitionConsentStatus, saveFailedText } from './settings-view';
 
 const selectClass =
   'rounded-lg border border-[var(--lg-border)] bg-[var(--lg-control-surface)] px-2 py-1.5 text-sm';
@@ -96,10 +84,11 @@ function Select<T extends string>({
 }
 
 function TitlesSection() {
+  const m = useMessages();
   const { preferences, setPreferences } = useUploadPreferences();
   const hint = useId();
   return (
-    <Section title={TITLES}>
+    <Section title={m.settings.sections.titles}>
       <div className="flex flex-col gap-1">
         <label className="flex items-center gap-2 text-sm">
           <GlassCheckbox
@@ -109,11 +98,10 @@ function TitlesSection() {
               setPreferences({ ...preferences, fullWidth: !preferences.fullWidth });
             }}
           />
-          Full-width titles
+          {m.upload.fullWidthTitles}
         </label>
         <p id={hint} className="text-xs opacity-80">
-          Shows the full-width (Japanese) title fields when renaming and adding tracks. Full-width
-          titles already on a disc are kept either way.
+          {m.settings.fullWidthHint}
         </p>
       </div>
     </Section>
@@ -121,25 +109,26 @@ function TitlesSection() {
 }
 
 function UploadsSection() {
+  const m = useMessages();
   const { preferences, setPreferences } = useUploadPreferences();
-  const consent = consentStatus(preferences);
+  const consent = consentStatus(preferences, m);
   const consentText = useRef<HTMLParagraphElement>(null);
   return (
-    <Section title={UPLOADS}>
-      <p className="text-sm opacity-80">The Add tracks dialog starts with these choices.</p>
+    <Section title={m.settings.sections.uploads}>
+      <p className="text-sm opacity-80">{m.settings.uploadsHint}</p>
       <Select<RecordingMode>
-        label="Recording mode"
-        hint="Decks that cannot record SP mono use SP."
+        label={m.upload.recordingMode}
+        hint={m.settings.modeHint}
         value={preferences.mode}
-        options={RECORDING_MODES.map((value) => ({ value, label: MODE_LABELS[value] }))}
+        options={RECORDING_MODES.map((value) => ({ value, label: modeLabel(value, m) }))}
         onChange={(mode) => {
           setPreferences({ ...preferences, mode });
         }}
       />
       <Select<TitleSource>
-        label="Track titles from"
+        label={m.upload.titlesFrom}
         value={preferences.titleSource}
-        options={Object.entries(TITLE_SOURCE_LABELS).map(([value, label]) => ({
+        options={Object.entries(m.upload.titleSources).map(([value, label]) => ({
           value: value as TitleSource,
           label,
         }))}
@@ -148,9 +137,9 @@ function UploadsSection() {
         }}
       />
       <Select<Encoder>
-        label="LP encoder"
+        label={m.upload.lpEncoder}
         value={preferences.encoder}
-        options={ENCODERS.map((value) => ({ value, label: ENCODER_LABELS[value] }))}
+        options={ENCODERS.map((value) => ({ value, label: m.upload.encoders[value] }))}
         onChange={(encoder) => {
           setPreferences({ ...preferences, encoder });
         }}
@@ -162,10 +151,10 @@ function UploadsSection() {
             setPreferences({ ...preferences, replayGain: !preferences.replayGain });
           }}
         />
-        Use ReplayGain
+        {m.upload.replayGain}
       </label>
       <div className="flex flex-col items-start gap-2">
-        <p className="text-sm font-semibold">Online encoder</p>
+        <p className="text-sm font-semibold">{m.settings.onlineEncoder}</p>
         <p ref={consentText} tabIndex={-1} className="text-sm outline-none" aria-live="polite">
           {consent.text}
         </p>
@@ -180,7 +169,7 @@ function UploadsSection() {
               consentText.current?.focus();
             }}
           >
-            Withdraw consent
+            {m.settings.withdraw}
           </GlassButton>
         )}
       </div>
@@ -190,16 +179,15 @@ function UploadsSection() {
 
 /** The consent given to each recognition service, each with its own withdraw action. */
 function RecognitionSection() {
+  const m = useMessages();
   const { preferences, setPreferences } = useRecognitionPreferences();
   const status = useRef<HTMLDivElement>(null);
   return (
-    <Section title={RECOGNITION}>
-      <p className="text-sm opacity-80">
-        Identify asks before it first sends data to each of these services.
-      </p>
+    <Section title={m.settings.sections.recognition}>
+      <p className="text-sm opacity-80">{m.settings.recognitionHint}</p>
       <div ref={status} tabIndex={-1} className="flex flex-col items-start gap-2 outline-none">
         {RECOGNITION_SERVICES.map((service) => {
-          const consent = recognitionConsentStatus(preferences, service);
+          const consent = recognitionConsentStatus(preferences, service, m);
           return (
             <div key={service} className="flex flex-col items-start gap-1">
               <p className="text-sm" aria-live="polite">
@@ -210,14 +198,14 @@ function RecognitionSection() {
                   type="button"
                   variant="soft"
                   size="sm"
-                  aria-label={withdrawLabel(service)}
+                  aria-label={m.settings.withdrawFrom(SERVICE_NAMES[service])}
                   onClick={() => {
                     setPreferences(withdrawRecognitionConsent(preferences, service));
                     // The button goes away with the consent; keep focus in the section.
                     status.current?.focus();
                   }}
                 >
-                  Withdraw consent
+                  {m.settings.withdraw}
                 </GlassButton>
               )}
             </div>
@@ -235,19 +223,20 @@ export function SettingsDialog({
   /** `soft` beside the header's other buttons; `ghost` beside the footer. */
   readonly variant?: 'ghost' | 'soft';
 } = {}) {
+  const m = useMessages();
   const { saved: uploadsSaved } = useUploadPreferences();
   const { saved: recognitionSaved } = useRecognitionPreferences();
-  const saveProblem = saveFailedText({ uploads: uploadsSaved, recognition: recognitionSaved });
+  const saveProblem = saveFailedText({ uploads: uploadsSaved, recognition: recognitionSaved }, m);
   return (
     <GlassDialog>
       {/* The trigger is where Radix returns focus when the dialog closes. */}
       <GlassDialogTrigger asChild>
         <GlassButton variant={variant} size="sm">
-          Settings
+          {m.common.settings}
         </GlassButton>
       </GlassDialogTrigger>
       <GlassDialogContent
-        closeLabel="Close"
+        closeLabel={m.common.close}
         onOpenAutoFocus={(event) => {
           // Start on the checked Appearance option, as a radio group does, not on the first one.
           const checked = (
@@ -259,9 +248,9 @@ export function SettingsDialog({
           }
         }}
       >
-        <GlassDialogTitle className="text-lg font-semibold">Settings</GlassDialogTitle>
+        <GlassDialogTitle className="text-lg font-semibold">{m.common.settings}</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-sm opacity-80">
-          Changes apply right away and are remembered on this device.
+          {m.settings.description}
         </GlassDialogDescription>
         {saveProblem !== null && (
           <p role="alert" className="mt-3 text-sm font-semibold text-red-800 dark:text-red-200">
@@ -270,7 +259,7 @@ export function SettingsDialog({
         )}
         {/* Only the sections scroll, so the title and the close button stay in view. */}
         <div className="mt-4 -mr-2 flex max-h-[calc(100dvh-12rem)] flex-col gap-6 overflow-y-auto pr-2">
-          <Section title={APPEARANCE}>
+          <Section title={m.settings.sections.appearance}>
             <AppearanceSection />
           </Section>
           <TitlesSection />

@@ -2,7 +2,7 @@ import { FRAMES_PER_SECOND } from '@mdconnect/netmd';
 
 import { type DeckBusy, deckBusyReason } from '../disc/deck-busy';
 import { formatDuration } from '../disc/disc-view';
-import { progressLabel } from '../recording/record-view';
+import type { Messages } from '../language/messages/en';
 import type { RecordingTrack } from '../recording/session';
 import type { NewTitle } from './apply-titles';
 import type { SearchResult } from './musicbrainz';
@@ -26,17 +26,20 @@ import { formatTitle, type TitleFormat } from './title-format';
  * Why Identify is unavailable, or null. Identifying only reads the disc, so a write-protected
  * disc does not block it.
  */
-export function identifyBlocker(state: {
-  readonly selected: number;
-  readonly busy: boolean;
-  readonly playBlocker: string | null;
-  readonly deckBusy: DeckBusy;
-}): string | null {
-  const deckReason = deckBusyReason(state.deckBusy);
+export function identifyBlocker(
+  state: {
+    readonly selected: number;
+    readonly busy: boolean;
+    readonly playBlocker: string | null;
+    readonly deckBusy: DeckBusy;
+  },
+  m: Messages,
+): string | null {
+  const deckReason = deckBusyReason(state.deckBusy, m);
   if (deckReason !== null) return deckReason;
-  if (state.busy) return 'Wait for the current change or upload to finish.';
+  if (state.busy) return m.blocked.changing;
   if (state.playBlocker !== null) return state.playBlocker;
-  if (state.selected === 0) return 'Select tracks to identify them.';
+  if (state.selected === 0) return m.identify.selectTracks;
   return null;
 }
 
@@ -46,7 +49,7 @@ export interface IdentifyRow {
   readonly index: number;
   /** One-based track number, as shown. */
   readonly number: number;
-  /** The current title, as shown. */
+  /** The current title, empty for an untitled track. */
   readonly current: string;
   readonly seconds: number;
   readonly ticked: boolean;
@@ -65,7 +68,7 @@ export function initialRows(tracks: readonly RecordingTrack[]): IdentifyRow[] {
     return {
       index: track.index,
       number: track.index + 1,
-      current: title === '' ? 'Untitled' : title,
+      current: title,
       seconds: track.seconds,
       ticked: true,
       result: { kind: 'none' },
@@ -94,14 +97,14 @@ export function newTitleOf(row: IdentifyRow, format: TitleFormat): string | null
 }
 
 /** Why a row has no new title, or empty when it has one or was not tried. */
-export function resultLabel(row: IdentifyRow): string {
+export function resultLabel(row: IdentifyRow, m: Messages): string {
   switch (row.result.kind) {
     case 'not-found':
-      return 'Not recognised';
+      return m.identify.notFound;
     case 'too-short':
-      return 'Too short to identify';
+      return m.identify.tooShort;
     case 'unreachable':
-      return 'The service could not be reached';
+      return m.identify.unreachable;
     case 'found':
     case 'none':
       return '';
@@ -124,41 +127,42 @@ export function titlesToApply(rows: readonly IdentifyRow[], format: TitleFormat)
 }
 
 /** Why Search cannot run for this text, or null. */
-export function searchBlocker(text: string): string | null {
-  return text.trim() === '' ? 'Type a title or an artist to search.' : null;
+export function searchBlocker(text: string, m: Messages): string | null {
+  return text.trim() === '' ? m.identify.needsSearchText : null;
 }
-
-export const METHOD_LABELS: Readonly<Record<IdentifyMethod, string>> = {
-  shazam: 'Shazam',
-  acoustid: 'AcoustID',
-  search: 'Search by name',
-};
 
 /** The three methods, each with why it is unavailable or null. */
 export function methodChoices(
   shazamAvailable: boolean,
+  m: Messages,
 ): { readonly method: IdentifyMethod; readonly label: string; readonly blocker: string | null }[] {
-  return (['shazam', 'acoustid', 'search'] as const).map((method) => ({
-    method,
-    label: METHOD_LABELS[method],
-    blocker:
-      method === 'shazam' && !shazamAvailable ? 'Shazam works only in the desktop app.' : null,
-  }));
+  return [
+    {
+      method: 'shazam',
+      label: SERVICE_NAMES.shazam,
+      blocker: shazamAvailable ? null : m.identify.desktopOnly,
+    },
+    { method: 'acoustid', label: SERVICE_NAMES.acoustid, blocker: null },
+    { method: 'search', label: m.identify.searchByName, blocker: null },
+  ];
 }
 
 /** Whether the method listens to the deck, and so needs an audio input. */
 export const needsInput = (method: IdentifyMethod): boolean => method !== 'search';
 
 /** How long listening to these rows takes at most, for the dialog to say before it starts. */
-export function listeningEstimate(rows: readonly IdentifyRow[], method: IdentifyMethod): string {
+export function listeningEstimate(
+  rows: readonly IdentifyRow[],
+  method: IdentifyMethod,
+  m: Messages,
+): string {
   const plan = method === 'acoustid' ? acoustIdPlan : shazamPlan;
   const seconds = rows.reduce((total, row) => {
     const excerpts = plan(row.seconds);
     return excerpts === 'too-short' ? total : total + excerpts.excerptSeconds * excerpts.attempts;
   }, 0);
   const minutes = Math.max(1, Math.ceil(seconds / 60));
-  const amount = `${String(minutes)} minute${minutes === 1 ? '' : 's'}.`;
-  return method === 'acoustid' ? `About ${amount}` : `Up to about ${amount}`;
+  return method === 'acoustid' ? m.identify.about(minutes) : m.identify.upToAbout(minutes);
 }
 
 /** The service a method needs consent for, or null when the user already agreed. */
@@ -171,49 +175,31 @@ export function consentNeeded(
 }
 
 /** What the consent notice says for a service. */
-export function consentNotice(service: RecognitionService): { title: string; body: string } {
-  const title = `Send data to ${SERVICE_NAMES[service]}?`;
-  switch (service) {
-    case 'shazam':
-      return {
-        title,
-        body: 'mdconnect sends Shazam a signature of each 12-second excerpt it listens to, made on this computer, and its length. Shazam’s service is unofficial: it may stop answering at any time. No audio is sent.',
-      };
-    case 'acoustid':
-      return {
-        title,
-        body: 'mdconnect sends AcoustID (acoustid.org) a fingerprint of the audio it listens to, made on this computer, and each track’s length. No audio is sent.',
-      };
-    case 'musicbrainz':
-      return {
-        title,
-        body: 'mdconnect sends MusicBrainz (musicbrainz.org) the search text you type, and nothing else. No audio is sent.',
-      };
-  }
+export function consentNotice(
+  service: RecognitionService,
+  m: Messages,
+): { title: string; body: string } {
+  return {
+    title: m.identify.consentTitle(SERVICE_NAMES[service]),
+    body: m.identify.consent[service],
+  };
 }
 
 /** The progress line: the track out of how many, and whether the app listens or asks. */
-export function identifyProgressLabel(progress: IdentifyProgress, method: IdentifyMethod): string {
-  const doing = progress.stage === 'listening' ? 'listening' : `asking ${METHOD_LABELS[method]}`;
-  return `${progressLabel(progress)} — ${doing}`;
+export function identifyProgressLabel(
+  { position, total, title, stage }: IdentifyProgress,
+  method: IdentifyMethod,
+  m: Messages,
+): string {
+  const track = m.tracks.progress(position + 1, total, title || m.tracks.untitled);
+  return stage === 'listening'
+    ? m.identify.listening(track)
+    : m.identify.asking(track, SERVICE_NAMES[SERVICE_OF[method]]);
 }
 
 /** What to say when listening ended before every track was tried, or null. */
-export function endingNotice(ending: IdentifyEnding): string | null {
-  switch (ending) {
-    case 'done':
-      return null;
-    case 'cancelled':
-      return 'Identification cancelled. The results found so far are kept.';
-    case 'disconnected':
-      return 'The device was disconnected, so identification stopped.';
-    case 'input-lost':
-      return 'The audio input stopped, so identification stopped. Check the cable or the audio interface, then try the rest again.';
-    case 'refused':
-      return 'The device refused a playback command, so identification stopped.';
-    case 'failed':
-      return 'Identification stopped because of an unexpected error. The results found so far are kept.';
-  }
+export function endingNotice(ending: IdentifyEnding, m: Messages): string | null {
+  return ending === 'done' ? null : m.identify.ending[ending];
 }
 
 /** A search result as one line: "Dawn — Eleni Karaindrou, Eternity and a Day, 1998, 3:41". */

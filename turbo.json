@@ -76,6 +76,7 @@
         "$TURBO_ROOT$/apps/*/tsconfig.json",
         "$TURBO_ROOT$/packages/*/tsconfig.json",
         "$TURBO_ROOT$/lint-staged.config.mjs",
+        "$TURBO_ROOT$/packages/app/src/**/*.tsx",
         "$TURBO_ROOT$/CHANGELOG.md",
         "$TURBO_ROOT$/.yarn/releases/**"
       ]

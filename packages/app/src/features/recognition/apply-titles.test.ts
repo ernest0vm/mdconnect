@@ -1,6 +1,7 @@
 import { FRAMES_PER_SECOND, type Disc, type Track } from '@mdconnect/netmd';
 import { describe, expect, it } from 'vitest';
 
+import { en } from '../language/messages/en';
 import { fullWidthTitleFor, reviewNewTitles } from './apply-titles';
 
 function track(index: number, title = '', fullWidthTitle = ''): Track {
@@ -41,6 +42,7 @@ describe('reviewNewTitles', () => {
         { index: 2, raw: 'Dusk' },
       ],
       on,
+      en,
     );
     expect(review.blocker).toBeNull();
     expect(review.plan.commands).toEqual([
@@ -50,7 +52,12 @@ describe('reviewNewTitles', () => {
   });
 
   it('shows the converted title (song-recognition: "Accented title")', () => {
-    const review = reviewNewTitles(disc([track(0)]), [{ index: 0, raw: 'Te Lloré un Río' }], on);
+    const review = reviewNewTitles(
+      disc([track(0)]),
+      [{ index: 0, raw: 'Te Lloré un Río' }],
+      on,
+      en,
+    );
     expect(review.titles).toEqual([{ index: 0, halfWidth: 'Te Llore un Rio', fullWidth: '' }]);
   });
 
@@ -62,7 +69,7 @@ describe('reviewNewTitles', () => {
         { title: null, fullWidthTitle: null, tracks: tracks.slice(3) },
       ],
     });
-    const review = reviewNewTitles(grouped, [{ index: 4, raw: 'Dawn' }], on);
+    const review = reviewNewTitles(grouped, [{ index: 4, raw: 'Dawn' }], on, en);
     expect(review.plan.commands).toEqual([
       { kind: 'setTrackTitle', track: 4, title: 'Dawn', fullWidth: false },
     ]);
@@ -73,6 +80,7 @@ describe('reviewNewTitles', () => {
       disc([track(0), track(1), track(2), track(3, 'x', '夜明け')]),
       [{ index: 3, raw: 'Dawn' }],
       on,
+      en,
     );
     expect(review.plan.commands).toEqual([
       { kind: 'setTrackTitle', track: 3, title: 'Dawn', fullWidth: false },
@@ -85,29 +93,30 @@ describe('reviewNewTitles', () => {
       disc([track(0)], { writeProtected: true }),
       [{ index: 0, raw: 'Dawn' }],
       on,
+      en,
     );
     expect(review.blocker).toBe('The disc is write-protected. Slide its tab to edit it.');
   });
 
   it('is unavailable when the titles do not fit', () => {
-    const review = reviewNewTitles(disc([track(0)]), [{ index: 0, raw: 'x'.repeat(2000) }], on);
+    const review = reviewNewTitles(disc([track(0)]), [{ index: 0, raw: 'x'.repeat(2000) }], on, en);
     expect(review.fits).toBe(false);
     expect(review.blocker).toBe('The new titles do not fit in the disc’s title space.');
   });
 
   it('refuses a title with nothing the disc can store', () => {
-    const review = reviewNewTitles(disc([track(0, 'Old')]), [{ index: 0, raw: '😀' }], on);
+    const review = reviewNewTitles(disc([track(0, 'Old')]), [{ index: 0, raw: '😀' }], on, en);
     expect(review.blocker).toBe('Track 1’s new title has no character the disc can store.');
   });
 
   it('has nothing to apply when the titles are already on the disc', () => {
-    const review = reviewNewTitles(disc([track(0, 'Dawn')]), [{ index: 0, raw: 'Dawn' }], on);
+    const review = reviewNewTitles(disc([track(0, 'Dawn')]), [{ index: 0, raw: 'Dawn' }], on, en);
     expect(review.plan.commands).toEqual([]);
     expect(review.blocker).toBe('The disc already has these titles.');
   });
 
   it('asks for a ticked title when there is none', () => {
-    expect(reviewNewTitles(disc([track(0)]), [], on).blocker).toBe(
+    expect(reviewNewTitles(disc([track(0)]), [], on, en).blocker).toBe(
       'Tick a track that has a new title.',
     );
   });

@@ -9,9 +9,9 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import { createPortal } from 'react-dom';
 
 import type { PlatformRecordingFolders, UsbDeviceHandle } from '../../platform';
+import { useMessages } from '../language/LanguageContext';
 import { Action } from './Action';
 import { DiscAreas, TRACKS_REGION_ID } from './DiscAreas';
-import { TRACK_ACTIONS } from './track-actions';
 import { csvFileName, formatCsv, importPlan, parseCsv, reviewImport, type CsvRow } from './csv';
 import { DeleteDialog } from './DeleteDialog';
 import { DiscMenu, menuTrigger } from './DiscMenu';
@@ -44,9 +44,8 @@ import {
   groupBlocker,
   planBlocker,
   selectAllState,
-  selectionLabel,
+  type EditFailure,
   toggleTrack,
-  trackCountLabel,
   type Selection,
 } from './editing';
 import { isHiMdMode } from './hi-md-mode';
@@ -137,6 +136,7 @@ function DiscEditor({
   onRecord,
   onIdentify,
 }: EditorProps) {
+  const m = useMessages();
   const [chosen, setSelection] = useState<Selection>(new Set());
   /** The selection as last rendered, to tell whether the user changed it while a change saved. */
   const latestChoice = useRef(chosen);
@@ -157,7 +157,7 @@ function DiscEditor({
     if (focusRequest !== null) trackRow(focusRequest.track)?.focus();
   }, [focusRequest]);
   const reasonId = useId();
-  const blocker = editBlocker({ writeProtected: raw.writeProtected, busy, deckBusy });
+  const blocker = editBlocker({ writeProtected: raw.writeProtected, busy, deckBusy }, m);
   const locked = blocker !== null;
   // Tracks that no longer exist after the disc is read again drop out of the selection.
   const selection = useMemo<Selection>(
@@ -165,8 +165,8 @@ function DiscEditor({
     [chosen, raw.trackCount],
   );
   const deckUse = { selected: selection.size, busy, playBlocker, deckBusy };
-  const recordReason = recordBlocker(deckUse);
-  const identifyReason = identifyBlocker(deckUse);
+  const recordReason = recordBlocker(deckUse, m);
+  const identifyReason = identifyBlocker(deckUse, m);
 
   const selected = [...selection];
   const single = selected.length === 1 ? selected[0] : undefined;
@@ -238,28 +238,28 @@ function DiscEditor({
           disc.title === null ? 'text-lg italic' : 'text-lg font-semibold',
         ].join(' ')}
       >
-        {disc.title ?? 'Untitled disc'}
+        {disc.title ?? m.disc.untitled}
       </h2>
       {disc.subtitle !== null && <p className="-mt-2 text-sm opacity-80">{disc.subtitle}</p>}
       {disc.writeProtected && (
         <div>
-          <GlassBadge tone="orange">Write-protected</GlassBadge>
+          <GlassBadge tone="orange">{m.disc.writeProtected}</GlassBadge>
         </div>
       )}
       <div className="flex flex-col gap-1.5">
         <GlassMeter
-          label="Disc space"
+          label={m.disc.space}
           value={disc.capacityMeter.value}
           max={disc.capacityMeter.max}
           valueText={disc.capacityMeter.text}
         />
         <p className="text-sm">
-          {disc.capacity.used} used · {disc.capacity.free} free · {disc.capacity.total} total
+          {m.disc.capacity(disc.capacity.used, disc.capacity.free, disc.capacity.total)}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Action
-          label="Rename disc"
+          label={m.disc.rename}
           blocked={locked}
           describedBy={reasonId}
           onRun={() => {
@@ -276,12 +276,12 @@ function DiscEditor({
 
   const tracks =
     disc.groups.length === 0 ? (
-      <p className="text-sm opacity-80">This disc is blank.</p>
+      <p className="text-sm opacity-80">{m.disc.blank}</p>
     ) : (
       <>
         <div
           role="toolbar"
-          aria-label="Track actions"
+          aria-label={m.tracks.actionsLabel}
           className="flex flex-wrap items-center gap-2"
         >
           <label className="flex items-center gap-2 text-sm">
@@ -296,7 +296,7 @@ function DiscEditor({
                 );
               }}
             />
-            <span aria-live="polite">{selectionLabel(selection)}</span>
+            <span aria-live="polite">{m.tracks.selected(selection.size)}</span>
           </label>
           {selection.size > 0 && (
             <GlassButton
@@ -306,11 +306,11 @@ function DiscEditor({
                 setSelection(new Set());
               }}
             >
-              Clear
+              {m.tracks.clearSelection}
             </GlassButton>
           )}
           <Action
-            label={TRACK_ACTIONS.rename}
+            label={m.tracks.actions.rename}
             blocked={locked || single === undefined}
             describedBy={reasonId}
             onRun={() => {
@@ -318,7 +318,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label={TRACK_ACTIONS.moveUp}
+            label={m.tracks.actions.moveUp}
             blocked={locked || single === undefined || single === 0}
             describedBy={reasonId}
             onRun={() => {
@@ -326,7 +326,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label={TRACK_ACTIONS.moveDown}
+            label={m.tracks.actions.moveDown}
             blocked={locked || single === undefined || single === raw.trackCount - 1}
             describedBy={reasonId}
             onRun={() => {
@@ -334,7 +334,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label={TRACK_ACTIONS.group}
+            label={m.tracks.actions.group}
             blocked={locked || grouping.kind !== 'plan'}
             describedBy={
               grouping.kind === 'invalid' && selection.size > 0 ? `${reasonId}-group` : reasonId
@@ -344,7 +344,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label={TRACK_ACTIONS.delete}
+            label={m.tracks.actions.delete}
             blocked={locked || selection.size === 0}
             describedBy={reasonId}
             onRun={() => {
@@ -352,7 +352,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label={TRACK_ACTIONS.record}
+            label={m.tracks.actions.record}
             blocked={recordReason !== null}
             describedBy={`${reasonId}-record`}
             onRun={() => {
@@ -360,7 +360,7 @@ function DiscEditor({
             }}
           />
           <Action
-            label={TRACK_ACTIONS.identify}
+            label={m.tracks.actions.identify}
             blocked={identifyReason !== null}
             describedBy={`${reasonId}-identify`}
             onRun={() => {
@@ -379,18 +379,18 @@ function DiscEditor({
           </p>
         )}
         <p id={reasonId} className="text-xs opacity-80">
-          {blocker ?? 'Select tracks to edit them, or drag a track to move it.'}
+          {blocker ?? m.tracks.hint}
         </p>
         {grouping.kind === 'invalid' && selection.size > 0 && (
           <p id={`${reasonId}-group`} className="sr-only">
-            {groupBlocker(grouping.reason)}
+            {groupBlocker(grouping.reason, m)}
           </p>
         )}
         <div
           className="min-h-0 flex-1 overflow-y-auto"
           // Scrollable regions must be reachable by keyboard.
           tabIndex={0}
-          aria-label="Track list"
+          aria-label={m.tracks.listLabel}
         >
           <TrackTable
             disc={disc}
@@ -411,12 +411,16 @@ function DiscEditor({
             playBlocked={playBlocker !== null}
             onPlay={play}
             trackMenu={(track) =>
-              trackActions(track, {
-                trackCount: raw.trackCount,
-                editBlocker: blocker,
-                playBlocker,
-                playState: trackPlayState(deviceStatus, track),
-              })
+              trackActions(
+                track,
+                {
+                  trackCount: raw.trackCount,
+                  editBlocker: blocker,
+                  playBlocker,
+                  playState: trackPlayState(deviceStatus, track),
+                },
+                m,
+              )
             }
             onMenuOpen={(track) => {
               // The menu acts on the track it was opened on, so that track becomes the selection.
@@ -435,8 +439,8 @@ function DiscEditor({
         <TitleDialog
           disc={raw}
           target={{ kind: 'disc' }}
-          heading="Rename disc"
-          saveLabel="Rename"
+          heading={m.disc.rename}
+          saveLabel={m.tracks.actions.rename}
           onClose={() => {
             setDialog(null);
           }}
@@ -451,8 +455,8 @@ function DiscEditor({
         <TitleDialog
           disc={raw}
           target={{ kind: 'track', index: dialog.index }}
-          heading={`Rename track ${String(dialog.index + 1)}`}
-          saveLabel="Rename"
+          heading={m.titles.renameTrack(dialog.index + 1)}
+          saveLabel={m.tracks.actions.rename}
           returnFocus={dialog.fromMenu === true ? () => trackRow(dialog.index) : undefined}
           onClose={() => {
             setDialog(null);
@@ -472,8 +476,8 @@ function DiscEditor({
         <TitleDialog
           disc={raw}
           target={{ kind: 'new-group', tracks: dialog.tracks }}
-          heading={`Group ${trackCountLabel(dialog.tracks.length)}`}
-          saveLabel="Group"
+          heading={m.titles.groupTracks(dialog.tracks.length)}
+          saveLabel={m.tracks.actions.group}
           onClose={() => {
             setDialog(null);
           }}
@@ -487,8 +491,8 @@ function DiscEditor({
         <TitleDialog
           disc={raw}
           target={{ kind: 'group', track: dialog.track }}
-          heading="Rename group"
-          saveLabel="Rename"
+          heading={m.tracks.renameGroup}
+          saveLabel={m.tracks.actions.rename}
           onClose={() => {
             setDialog(null);
           }}
@@ -533,7 +537,7 @@ type EditState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'saving' }
   | { readonly kind: 'saved' }
-  | { readonly kind: 'failed'; readonly message: string };
+  | { readonly kind: 'failed'; readonly reason: EditFailure };
 
 /** What DiscPanel needs: the open device and the header's menu slot and callbacks. */
 export interface DiscPanelProps {
@@ -589,14 +593,18 @@ export function DiscPanel({
       }),
     [device],
   );
+  const m = useMessages();
   const [result, setResult] = useState<DiscReadResult | 'reading'>('reading');
   const [generation, setGeneration] = useState(0);
   const [editState, setEditState] = useState<EditState>({ kind: 'idle' });
   const [deviceStatus, setDeviceStatus] = useState<DeviceStatus | null>(null);
   const [menuDialog, setMenuDialog] = useState<MenuDialog | null>(null);
   /** Why a chosen CSV cannot be imported; kept apart from editState so a save stays locked. */
-  const [importError, setImportError] = useState<string | null>(null);
-  const [controlError, setControlError] = useState<string | null>(null);
+  const [importError, setImportError] = useState<{
+    readonly reason: 'notATitleList' | 'unreadable';
+    readonly file: string;
+  } | null>(null);
+  const [controlError, setControlError] = useState<'rejected' | 'failed' | null>(null);
   const mounted = useRef(true);
   const [deckBusy, setDeckBusy] = useState<DeckBusy>(null);
 
@@ -665,7 +673,7 @@ export function DiscPanel({
       if (plan.commands.length === 0) return false;
       const blocked = planBlocker(plan);
       if (blocked !== null) {
-        setEditState({ kind: 'failed', message: blocked });
+        setEditState({ kind: 'failed', reason: blocked });
         return false;
       }
       setImportError(null);
@@ -676,9 +684,7 @@ export function DiscPanel({
         // A read cannot tell that the earlier status belongs to this disc: the next poll sets it.
         setDeviceStatus(null);
         setEditState(
-          outcome.kind === 'saved'
-            ? { kind: 'saved' }
-            : { kind: 'failed', message: editFailureMessage(outcome.reason) },
+          outcome.kind === 'saved' ? { kind: 'saved' } : { kind: 'failed', reason: outcome.reason },
         );
         return outcome.kind === 'saved';
       });
@@ -686,7 +692,7 @@ export function DiscPanel({
     [reader],
   );
 
-  const status = discStatus(result);
+  const status = useMemo(() => discStatus(result, m), [result, m]);
   const saving = editState.kind === 'saving';
   const upload = useUploadFlow({
     reader,
@@ -721,21 +727,21 @@ export function DiscPanel({
   });
   const editNotice =
     editState.kind === 'failed' ? (
-      <GlassAlert tone="warning" title="Change not saved">
-        <p>{editState.message}</p>
+      <GlassAlert tone="warning" title={m.editing.notSavedTitle}>
+        <p>{editFailureMessage(editState.reason, m)}</p>
       </GlassAlert>
     ) : editState.kind === 'saved' ? (
       <p role="status" className="text-xs opacity-80">
-        Saved. The device writes changes to the disc when it stops or the disc is ejected.
+        {m.editing.saved}
       </p>
     ) : saving ? (
-      <GlassSpinner label="Saving changes…" size="sm" />
+      <GlassSpinner label={m.editing.saving} size="sm" />
     ) : null;
   const notice = (
     <>
       {importError !== null && (
-        <GlassAlert tone="warning" title="File not imported">
-          <p>{importError}</p>
+        <GlassAlert tone="warning" title={m.import.failedTitle}>
+          <p>{m.import[importError.reason](importError.file)}</p>
         </GlassAlert>
       )}
       {upload.notice}
@@ -759,7 +765,7 @@ export function DiscPanel({
         refresh();
       }}
     >
-      {status.kind === 'disc' || status.kind === 'reading' ? 'Refresh' : status.action}
+      {status.kind === 'disc' || status.kind === 'reading' ? m.disc.refresh : status.action}
     </GlassButton>
   );
 
@@ -774,15 +780,18 @@ export function DiscPanel({
   // A failed read (in use, Hi-MD mode, not answering) makes any earlier status stale.
   const readable = result === 'reading' || pollable;
   const shownStatus = readable ? deviceStatus : null;
-  const blocker = playerBlocker({
-    status: shownStatus,
-    reading: status.kind === 'reading',
-    // Controls would wait behind the upload and then start playback unexpectedly.
-    saving: saving || upload.uploading,
-    readable,
-    noDisc: result !== 'reading' && result.kind === 'no-disc',
-    deckBusy,
-  });
+  const blocker = playerBlocker(
+    {
+      status: shownStatus,
+      reading: status.kind === 'reading',
+      // Controls would wait behind the upload and then start playback unexpectedly.
+      saving: saving || upload.uploading,
+      readable,
+      noDisc: result !== 'reading' && result.kind === 'no-disc',
+      deckBusy,
+    },
+    m,
+  );
   /** Sends a playback control and shows the status or failure it leads to. */
   const runControl = (command: PlaybackCommand) => {
     setControlError(null);
@@ -791,24 +800,27 @@ export function DiscPanel({
       .then(({ outcome, status: next }) => {
         if (!mounted.current) return;
         if (next !== null) setDeviceStatus(next);
-        if (outcome.kind === 'failed') setControlError(controlFailureMessage(outcome.reason));
+        if (outcome.kind === 'failed') setControlError(outcome.reason);
       });
   };
   const player = (
     <PlayerBar
-      view={playerView(shownStatus, titles)}
+      view={playerView(shownStatus, titles, m)}
       blocker={blocker}
-      error={controlError}
+      error={controlError === null ? null : controlFailureMessage(controlError, m)}
       onControl={runControl}
     />
   );
 
   const raw = status.kind === 'disc' ? status.raw : null;
-  const availability = menuAvailability({
-    discRead: raw !== null,
-    writeProtected: raw?.writeProtected ?? false,
-    busy: saving || upload.uploading || deckBusy !== null || status.kind === 'reading',
-  });
+  const availability = menuAvailability(
+    {
+      discRead: raw !== null,
+      writeProtected: raw?.writeProtected ?? false,
+      busy: saving || upload.uploading || deckBusy !== null || status.kind === 'reading',
+    },
+    m,
+  );
   /** Reads a chosen CSV and shows the review, or says why it cannot be used. */
   const startImport = (file: File) => {
     if (raw === null) return;
@@ -818,9 +830,7 @@ export function DiscPanel({
         if (!mounted.current) return;
         const parsed = parseCsv(text);
         if ('error' in parsed) {
-          setImportError(
-            `“${file.name}” is not a title list mdconnect can read: it needs webminidisc's CSV columns.`,
-          );
+          setImportError({ reason: 'notATitleList', file: file.name });
           return;
         }
         setMenuDialog({
@@ -831,8 +841,7 @@ export function DiscPanel({
       },
       () => {
         // The file was moved, deleted or could not be read; editState is left alone.
-        if (mounted.current)
-          setImportError(`“${file.name}” could not be read. Choose the file again.`);
+        if (mounted.current) setImportError({ reason: 'unreadable', file: file.name });
       },
     );
   };
@@ -860,14 +869,14 @@ export function DiscPanel({
   // saving the disc is about to be read again, so the review waits for that read.
   const importReview =
     menuDialog?.kind === 'import' && raw !== null && !saving
-      ? reviewImport(menuDialog.parsed, raw)
+      ? reviewImport(menuDialog.parsed, raw, m)
       : null;
   const dialogs = (
     <>
       {menuDialog?.kind === 'wipe' && raw !== null && (
         <WipeDialog
           returnFocus={() => menuTrigger(menuSlot)}
-          discName={status.kind === 'disc' ? (status.disc.title ?? 'Untitled disc') : 'this disc'}
+          discName={(status.kind === 'disc' ? status.disc.title : null) ?? m.disc.untitled}
           onClose={() => {
             setMenuDialog(null);
           }}
@@ -934,7 +943,7 @@ export function DiscPanel({
         busy={status.kind === 'reading'}
         summary={
           <>
-            <h2 className="text-lg font-semibold">Disc</h2>
+            <h2 className="text-lg font-semibold">{m.disc.region}</h2>
             <div>{refreshButton}</div>
             {player}
           </>

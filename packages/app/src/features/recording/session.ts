@@ -35,6 +35,9 @@ export interface RecordingProgress {
   /** Zero-based place in the list being recorded. */
   readonly position: number;
   readonly total: number;
+  /** Zero-based track index on the disc. */
+  readonly index: number;
+  /** The track's title, empty when it has none. */
   readonly title: string;
   /** From 0 to 1. */
   readonly share: number;
@@ -126,13 +129,14 @@ export async function recordTracks(
     await send({ kind: 'stop' });
     for (const [position, track] of tracks.entries()) {
       signal.throwIfAborted();
-      const title = track.title || track.fullWidthTitle || `Track ${String(track.index + 1)}`;
-      options.onProgress?.({ position, total: tracks.length, title, share: 0 });
+      const title = track.title || track.fullWidthTitle;
+      const report = (share: number) => {
+        options.onProgress?.({ position, total: tracks.length, index: track.index, title, share });
+      };
+      report(0);
       await prime(track.index, options, send);
       const frames = Math.ceil((track.seconds + MARGIN_SECONDS) * capture.sampleRate);
-      const recording = recordFrames(capture, frames, signal, (share) => {
-        options.onProgress?.({ position, total: tracks.length, title, share });
-      });
+      const recording = recordFrames(capture, frames, signal, report);
       await send({ kind: 'play' });
       const pcm = await recording;
       signal.throwIfAborted();
