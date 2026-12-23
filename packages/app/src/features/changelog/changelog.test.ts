@@ -47,6 +47,13 @@ describe('parseChangelog', () => {
     ]);
   });
 
+  it('leaves out changes that have no version yet', () => {
+    const unreleased = '## [Unreleased]\n\n### Added\n\n- Not out yet.\n\n';
+    expect(parseChangelog(SAMPLE.replace('## [0.2.0]', `${unreleased}## [0.2.0]`))).toEqual(
+      parseChangelog(SAMPLE),
+    );
+  });
+
   it('joins a bullet continued on the next line', () => {
     const [version] = parseChangelog('## [1.0.0] - 2027-02-03\n\n### Added\n\n- One\n  two.\n');
     expect(version?.sections[0]?.items).toEqual(['One two.']);

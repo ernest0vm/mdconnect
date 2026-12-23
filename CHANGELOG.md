@@ -2,7 +2,7 @@
 
 All notable changes to mdconnect are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The desktop and web apps share one version.
 
-## [0.1.0] - 2026-11-10
+## [0.1.0] - 2026-12-23
 
 ### Added
 
@@ -20,5 +20,6 @@ All notable changes to mdconnect are listed here, newest first. The format follo
 - See what changed in each version in the Changelog, which opens by itself once after an update.
 - The player layout is shown from the start: before a device is connected, the connect card sits where the disc summary goes, with the player and track actions shown unavailable. Settings sits next to More in the same style, and the header shows the MD Connect logo.
 - Links to the MiniDisc guide, the source code and donations in the More menu.
+- Installers for macOS (Apple silicon and Intel), Windows and Linux on GitHub Releases.
 - An icon of its own, a MiniDisc in its cartridge, for the desktop app and the browser tab.
 - The app in fourteen languages: English, Spanish (Latin America and Spain), French, Portuguese (Brazil and Portugal), German, Russian, Arabic, Hindi, Chinese (Simplified and Traditional), Japanese and Korean. It starts in your system's or browser's language, and Settings → Language changes it. The translations are automatic for now, with a link to send corrections.

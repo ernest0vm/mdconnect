@@ -11,7 +11,7 @@ files:
   # The Linux window's icon, which the main process loads from here.
   - resources/icon/linux/256x256.png
 asar: true
-# No auto-update feeds or publishing yet (release CI is a later change).
+# No auto-update feeds; .github/workflows/release.yml publishes the installers.
 publish: null
 electronFuses:
   runAsNode: false
@@ -25,8 +25,11 @@ electronFuses:
   # binaries (exit 137), so re-sign ad-hoc. Real signing is a later change.
   resetAdHocDarwinSignature: true
 # The icon files are drawn from resources/icon/*.svg by `yarn workspace @mdconnect/desktop icons`.
+# File names say the system and architecture, without spaces: a release offers them side by side.
+# packages/repo-policy/src/release.ts lists them.
 mac:
   target: dmg
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
   icon: resources/icon/icon.icns
   category: public.app-category.music
   identity: null
@@ -40,10 +43,12 @@ mac:
       to: .
 win:
   target: nsis
+  artifactName: ${productName}-${version}-windows-${arch}.${ext}
   icon: resources/icon/icon.ico
 linux:
   # The default comes from package.json's name (@mdconnect/desktop), which is not a valid file name.
   executableName: mdconnect
+  artifactName: ${productName}-${version}-linux-${arch}.${ext}
   icon: resources/icon/linux
   target:
     - AppImage
@@ -54,6 +59,5 @@ linux:
     - from: resources/linux/60-mdconnect.rules
       to: linux/60-mdconnect.rules
 deb:
-  # Debian package and file names cannot contain the scoped npm name's '@' or '/'.
+  # Debian package names cannot contain the scoped npm name's '@' or '/'.
   packageName: mdconnect
-  artifactName: ${productName}_${version}_${arch}.${ext}
