@@ -34,14 +34,11 @@ export function EditDialog({
   raw,
   onEdit,
   onClose,
-  onEmptied,
 }: {
   readonly question: EditQuestion;
   readonly raw: Disc;
   readonly onEdit: RunEdit;
   readonly onClose: () => void;
-  /** Called once every track on the disc was deleted. */
-  readonly onEmptied: () => void;
 }) {
   const m = useMessages();
   /** Whether the deletion was confirmed, which decides where focus goes when its dialog closes. */
@@ -132,9 +129,7 @@ export function EditDialog({
           onClose={onClose}
           onConfirm={() => {
             deleteConfirmed.current = true;
-            onEdit(deleteTracksPlan(raw, question.tracks), new Set(), () => {
-              if (question.tracks.length === raw.trackCount) onEmptied();
-            });
+            onEdit(deleteTracksPlan(raw, question.tracks), new Set());
           }}
         />
       );

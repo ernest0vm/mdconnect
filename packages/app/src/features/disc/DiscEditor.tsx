@@ -95,6 +95,17 @@ export function DiscEditor({
     // A blank disc has no rows.
     (trackRow(focusRequest.track) ?? document.getElementById(TRACKS_REGION_ID))?.focus();
   }, [focusRequest]);
+  /** The track count last shown, to tell when rows went away. */
+  const shownTracks = useRef(raw.trackCount);
+  useEffect(() => {
+    const fewer = raw.trackCount < shownTracks.current;
+    shownTracks.current = raw.trackCount;
+    // The control that had the focus went away with its row, or with the toolbar of a disc that is
+    // now blank. A focus that is anywhere else stays there.
+    if (fewer && document.activeElement === document.body) {
+      document.getElementById(TRACKS_REGION_ID)?.focus();
+    }
+  }, [raw.trackCount]);
   const reasonId = useId();
   const blocker = editBlocker({ writeProtected: raw.writeProtected, busy, deckBusy }, m);
   const locked = blocker !== null;
@@ -181,7 +192,15 @@ export function DiscEditor({
 
   const tracks =
     disc.groups.length === 0 ? (
-      <p className="text-sm opacity-80">{m.disc.blank}</p>
+      <>
+        <p className="text-sm opacity-80">{m.disc.blank}</p>
+        {/* The toolbar shows it on a disc with tracks. */}
+        {blocker !== null && (
+          <p id={reasonId} className="text-xs opacity-80">
+            {blocker}
+          </p>
+        )}
+      </>
     ) : (
       <>
         <TrackToolbar
@@ -269,10 +288,6 @@ export function DiscEditor({
           onEdit={edit}
           onClose={() => {
             setQuestion(null);
-          }}
-          onEmptied={() => {
-            // The toolbar goes away with the last track.
-            setFocusRequest({ track: 0 });
           }}
         />
       )}
