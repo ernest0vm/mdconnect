@@ -13,6 +13,7 @@ All notable changes to mdconnect are listed here, newest first. The format follo
 - The menus scroll when the window is too low to show them whole, and stay readable over the disc view.
 - Keyboard: the focus stays in the track area when the selection changes while every track is being deleted.
 - A blank disc says why it can't be renamed.
+- Identify uses the titles and the search text as they are when you agree to send data, not as they were when it asked.
 
 ## [0.1.0] - 2026-12-23
 

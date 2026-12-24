@@ -30,7 +30,7 @@ export function NewTitlesTable({
   readonly searches: ReadonlyMap<number, Search>;
   readonly busy: boolean;
   readonly onChange: (position: number, change: Partial<IdentifyRow>) => void;
-  readonly onSearch: (position: number, text: string) => void;
+  readonly onSearch: (position: number) => void;
   readonly onPick: (position: number, result: SearchResult) => void;
 }) {
   const m = useMessages();
@@ -101,7 +101,7 @@ export function NewTitlesTable({
                       onChange(position, { searchText });
                     }}
                     onSearch={() => {
-                      onSearch(position, row.searchText);
+                      onSearch(position);
                     }}
                     onPick={(result) => {
                       onPick(position, result);

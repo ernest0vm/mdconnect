@@ -26,6 +26,7 @@ import {
   initialRows,
   needsInput,
   rowsToListen,
+  searchBlocker,
   titlesToApply,
   withResult,
   type IdentifyRow,
@@ -41,6 +42,12 @@ import {
 import { useRecognitionPreferences } from './RecognitionPreferencesContext';
 import { useListening } from './useListening';
 import { useSongSearch } from './useSongSearch';
+
+/** What waits for the user to agree. It keeps no title or text, since they can change meanwhile. */
+type Request =
+  | { readonly kind: 'listen'; readonly method: IdentifyMethod }
+  /** The search of the row at this position. */
+  | { readonly kind: 'search'; readonly method: 'search'; readonly position: number };
 
 /**
  * Finds the songs on the selected tracks by listening to the deck (Shazam or AcoustID) or by
@@ -84,11 +91,6 @@ export function IdentifyDialog({
   const [rows, setRows] = useState<IdentifyRow[]>(() => initialRows(tracks));
   const { searches, search } = useSongSearch();
   const [capture, setCapture] = useState<LiveCapture | null>(null);
-  /** The capture as it is now, for a listen that starts after the consent prompt. */
-  const currentCapture = useRef<LiveCapture | null>(null);
-  useEffect(() => {
-    currentCapture.current = capture;
-  }, [capture]);
   const { listening, stopping, progress, ended, heard, listen, stop, forgetHeard } = useListening({
     deck,
     shazam,
@@ -109,10 +111,10 @@ export function IdentifyDialog({
   const [refused, setRefused] = useState(false);
   const status = useRef<HTMLParagraphElement>(null);
   const listenButton = useRef<HTMLButtonElement>(null);
-  /** A consent the user must answer before `then` sends anything to the service. */
+  /** A consent the user must answer before the request sends anything to the service. */
   const [asking, setAsking] = useState<{
     readonly service: RecognitionService;
-    readonly then: () => void;
+    readonly request: Request;
     /** The control that had the focus, which gets it back. */
     readonly asker: HTMLElement | null;
   } | null>(null);
@@ -124,20 +126,6 @@ export function IdentifyDialog({
     else if (wasListening.current) listenButton.current?.focus();
     wasListening.current = listening;
   }, [listening]);
-
-  /** Runs `action` once the user agreed to send data to the method's service. */
-  const withServiceConsent = (chosen: IdentifyMethod, action: () => void) => {
-    const service = consentNeeded(preferences, chosen);
-    if (service === null) action();
-    else {
-      const { activeElement } = document;
-      setAsking({
-        service,
-        then: action,
-        asker: activeElement instanceof HTMLElement ? activeElement : null,
-      });
-    }
-  };
 
   const updateRow = (position: number, change: Partial<IdentifyRow>) => {
     setRows((current) => current.map((row, at) => (at === position ? { ...row, ...change } : row)));
@@ -153,6 +141,34 @@ export function IdentifyDialog({
   const pending = rowsToListen(rows);
   const cannotListen = capture === null || pending.length === 0 || applying || asking !== null;
   const cannotApply = review.blocker !== null || applying;
+
+  /** Listens or searches with the rows as they are now; does nothing when they need neither. */
+  const carryOut = (request: Request) => {
+    if (request.kind === 'listen') {
+      if (capture === null || pending.length === 0) return;
+      setRefused(false);
+      void listen(request.method, capture, pending);
+      return;
+    }
+    const text = rows[request.position]?.searchText ?? '';
+    if (searchBlocker(text, m) === null) search(request.position, text);
+  };
+
+  /** Carries out the request, once the user agreed to send data to its service. */
+  const withServiceConsent = (request: Request) => {
+    const service = consentNeeded(preferences, request.method);
+    if (service === null) {
+      carryOut(request);
+      return;
+    }
+    const { activeElement } = document;
+    setAsking({
+      service,
+      request,
+      asker: activeElement instanceof HTMLElement ? activeElement : null,
+    });
+  };
+
   const count = tracks.length;
   const notice = endingNotice(ended, m);
   const news = listening
@@ -206,11 +222,12 @@ export function IdentifyDialog({
               body={consentNotice(asking.service, m).body}
               agreeLabel={m.identify.agree}
               declineLabel={m.identify.decline}
+              agreeBlocked={applying}
               onAgree={() => {
                 setPreferences(withConsent(preferences, asking.service));
                 asking.asker?.focus();
                 setAsking(null);
-                asking.then();
+                carryOut(asking.request);
               }}
               onDecline={() => {
                 asking.asker?.focus();
@@ -227,10 +244,8 @@ export function IdentifyDialog({
             searches={searches}
             busy={busy}
             onChange={updateRow}
-            onSearch={(position, text) => {
-              withServiceConsent('search', () => {
-                search(position, text);
-              });
+            onSearch={(position) => {
+              withServiceConsent({ kind: 'search', method: 'search', position });
             }}
             onPick={(position, { song }) => {
               setRows((current) => withResult(current, position, { kind: 'found', song }));
@@ -293,12 +308,7 @@ export function IdentifyDialog({
                     aria-disabled={cannotListen}
                     onClick={() => {
                       if (cannotListen) return;
-                      withServiceConsent(method, () => {
-                        const live = currentCapture.current;
-                        if (live === null) return;
-                        setRefused(false);
-                        void listen(method, live, pending);
-                      });
+                      withServiceConsent({ kind: 'listen', method });
                     }}
                   >
                     {pending.length === count
