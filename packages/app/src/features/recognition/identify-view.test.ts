@@ -9,6 +9,7 @@ import {
   consentNeeded,
   consentNotice,
   endingNotice,
+  foundCount,
   identifyBlocker,
   identifyProgressLabel,
   initialRows,
@@ -229,5 +230,12 @@ describe('resultLine (song-recognition: "Pick a result")', () => {
         seconds: null,
       }),
     ).toBe('Dawn');
+  });
+});
+
+describe('foundCount', () => {
+  it('counts only the tracks with a song', () => {
+    expect(foundCount(initialRows(tracks))).toBe(0);
+    expect(foundCount(withResult(initialRows(tracks), 0, { kind: 'found', song: dawn }))).toBe(1);
   });
 });

@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type React
 import type { UsbDeviceHandle } from '../../platform';
 import { holdWakeLock } from '../../wake-lock';
 import { Action } from '../disc/Action';
+import { TRACKS_REGION_ID } from '../disc/DiscAreas';
 import type { DeckBusy } from '../disc/deck-busy';
 import type { DiscReader, UploadResult } from '../disc/disc-reader';
 import { useMessages, type Text } from '../language/LanguageContext';
@@ -77,6 +78,7 @@ export function useUploadFlow({
   const [dragging, setDragging] = useState(false);
   const m = useMessages();
   const input = useRef<HTMLInputElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
   const reasonId = useId();
   const cancelled = useRef(false);
   const mounted = useRef(true);
@@ -200,6 +202,7 @@ export function useUploadFlow({
   const addTracks = (
     <>
       <Action
+        ref={addButton}
         label={m.upload.addTracks}
         blocked={blocker !== null || disc === null}
         describedBy={reasonId}
@@ -253,6 +256,9 @@ export function useUploadFlow({
       </GlassAlert>
     );
 
+  /** Also after dropping files, which leaves the focus nowhere. An unreadable disc has no button. */
+  const returnFocus = () => addButton.current ?? document.getElementById(TRACKS_REGION_ID);
+
   const dialogs = (
     <>
       {files !== null && disc !== null && (
@@ -263,6 +269,7 @@ export function useUploadFlow({
           preferences={preferences}
           onUpload={start}
           onPreferences={remember}
+          returnFocus={returnFocus}
           onClose={() => {
             setFiles(null);
             setRefusal(null);
@@ -272,6 +279,7 @@ export function useUploadFlow({
       {progress !== null && (
         <UploadDialog
           progress={progress}
+          returnFocus={returnFocus}
           onCancel={() => {
             cancelled.current = true;
             setProgress((shown) => (shown === null ? shown : { ...shown, stopping: true }));

@@ -1,12 +1,15 @@
 import { GlassButton } from '@mdconnect/ui/components/glassyui/glass-button';
+import type { Ref } from 'react';
 
 /** A button that stays focusable while unavailable, so keyboard focus is not lost mid-edit. */
 export function Action({
+  ref,
   label,
   blocked,
   describedBy,
   onRun,
 }: {
+  ref?: Ref<HTMLButtonElement>;
   label: string;
   blocked: boolean;
   describedBy?: string | undefined;
@@ -14,6 +17,7 @@ export function Action({
 }) {
   return (
     <GlassButton
+      ref={ref}
       variant="soft"
       size="sm"
       aria-disabled={blocked}

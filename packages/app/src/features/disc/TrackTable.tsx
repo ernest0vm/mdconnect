@@ -94,7 +94,8 @@ export function TrackTable(props: TrackTableProps) {
       </thead>
       {props.disc.groups.map((group, i) => (
         <GroupRows
-          key={`${String(i)}-${group.title ?? ''}`}
+          // Not the title: a renamed group would lose the focus on its buttons.
+          key={i}
           {...props}
           group={group}
           dropHint={dropHint}

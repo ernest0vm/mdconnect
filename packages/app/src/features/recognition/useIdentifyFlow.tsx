@@ -16,6 +16,8 @@ export interface IdentifyFlowOptions {
   readonly shazam: ShazamAsk | undefined;
   /** Runs the title plan; resolves true once the device saved it. */
   readonly onEdit: (plan: EditPlan) => Promise<boolean>;
+  /** Why the last change to the disc was not saved, or null. */
+  readonly editProblem: string | null;
   /** Called when listening starts and ends, so the panel blocks the deck meanwhile. */
   readonly onListeningChange: (listening: boolean) => void;
   /**
@@ -37,6 +39,7 @@ export function useIdentifyFlow({
   disc,
   shazam,
   onEdit,
+  editProblem,
   onListeningChange,
   onInterrupted,
 }: IdentifyFlowOptions): IdentifyFlow {
@@ -52,6 +55,7 @@ export function useIdentifyFlow({
         deck={readerDeck(reader, disc.trackCount)}
         shazam={shazam}
         onApply={onEdit}
+        applyProblem={editProblem}
         onListeningChange={onListeningChange}
         onInterrupted={onInterrupted}
         onClose={() => {

@@ -154,8 +154,11 @@ function DiscEditor({
   const [focusRequest, setFocusRequest] = useState<{ readonly track: number } | null>(null);
   // Runs after React commits the re-read disc, so the row is the one in the updated table.
   useEffect(() => {
-    if (focusRequest !== null) trackRow(focusRequest.track)?.focus();
+    if (focusRequest === null) return;
+    // A blank disc has no rows.
+    (trackRow(focusRequest.track) ?? document.getElementById(TRACKS_REGION_ID))?.focus();
   }, [focusRequest]);
+  const selectAll = useRef<HTMLInputElement>(null);
   const reasonId = useId();
   const blocker = editBlocker({ writeProtected: raw.writeProtected, busy, deckBusy }, m);
   const locked = blocker !== null;
@@ -184,7 +187,11 @@ function DiscEditor({
     const before = chosen;
     void onEdit(plan).then((saved) => {
       // Edits that renumber tracks pass `selectAfter`; renames leave the numbers as they were.
-      if (!saved || selectAfter === undefined) return;
+      if (!saved) return;
+      if (selectAfter === undefined) {
+        afterSave?.();
+        return;
+      }
       if (latestChoice.current !== before) {
         setSelection(new Set());
         return;
@@ -290,6 +297,7 @@ function DiscEditor({
         >
           <label className="flex items-center gap-2 text-sm">
             <GlassCheckbox
+              ref={selectAll}
               checked={allState === 'all'}
               indeterminate={allState === 'some'}
               onChange={() => {
@@ -307,6 +315,8 @@ function DiscEditor({
               variant="ghost"
               size="sm"
               onClick={() => {
+                // This button goes away with the selection.
+                selectAll.current?.focus();
                 setSelection(new Set());
               }}
             >
@@ -410,7 +420,10 @@ function DiscEditor({
               setDialog({ kind: 'rename-group', track });
             }}
             onUngroup={(track) => {
-              edit(ungroupPlan(raw, track));
+              // The button goes away with the group; its first track stays.
+              edit(ungroupPlan(raw, track), undefined, () => {
+                setFocusRequest({ track });
+              });
             }}
             playState={(track) => trackPlayState(deviceStatus, track)}
             playBlocked={playBlocker !== null}
@@ -530,7 +543,10 @@ function DiscEditor({
           }}
           onConfirm={() => {
             deleteConfirmed.current = true;
-            edit(deleteTracksPlan(raw, dialog.tracks), new Set());
+            edit(deleteTracksPlan(raw, dialog.tracks), new Set(), () => {
+              // The toolbar goes away with the last track.
+              if (dialog.tracks.length === raw.trackCount) setFocusRequest({ track: 0 });
+            });
           }}
         />
       )}
@@ -725,6 +741,7 @@ export function DiscPanel({
     disc: status.kind === 'disc' ? status.raw : null,
     shazam,
     onEdit: runEdit,
+    editProblem: editState.kind === 'failed' ? editFailureMessage(editState.reason, m) : null,
     onListeningChange: (listening) => {
       setDeckBusy(listening ? 'identifying' : null);
     },

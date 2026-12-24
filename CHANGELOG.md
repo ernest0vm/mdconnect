@@ -2,6 +2,16 @@
 
 All notable changes to mdconnect are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The desktop and web apps share one version.
 
+## [Unreleased]
+
+### Fixed
+
+- Keyboard: the focus no longer gets lost after Exit, a cancelled device chooser or Clear, nor in Add tracks, Record and Identify when a file is removed, a question appears, or the work starts or ends.
+- Screen readers: the app says when a device connects or disconnects, which track is in progress and how an upload, a recording or an identification ended, without reading every percentage.
+- Identify says in its dialog why the new titles could not be saved.
+- A title that does not fit on the disc is marked as an error in its field.
+- The menus scroll when the window is too low to show them whole, and stay readable over the disc view.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

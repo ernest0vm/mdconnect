@@ -55,6 +55,8 @@ export const zhHant: Messages = {
     connect: '連接裝置',
     connectAnother: '連接其他裝置',
     connecting: '正在連接',
+    connected: (device) => `${device} 已連接。`,
+    disconnected: (device) => `${device} 已中斷連接。`,
     promptAll: '用 USB 接上 NetMD 或 Hi-MD 裝置，然後連接它。',
     promptNetMd: '用 USB 接上 NetMD 裝置（或處於 NetMD 模式的 Hi-MD 裝置），然後連接它。',
     toPlay: '連接裝置後即可播放。',
@@ -430,6 +432,7 @@ export const zhHant: Messages = {
     listening: (progress) => `${progress} — 正在聆聽`,
     asking: (progress, service) => `${progress} — 正在查詢 ${service}`,
     stopping: '正在停止…',
+    finished: (found, total) => `聆聽完成。找到的歌曲：${String(found)}/${String(total)}。`,
     stoppedTitle: '辨識已停止',
     notApplied: '新標題未套用。',
     ending: {

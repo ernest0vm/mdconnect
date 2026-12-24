@@ -192,6 +192,8 @@ describe('titleForm', () => {
       },
     );
     expect(form.fits).toBe(false);
+    // Either title could be the one left out, so neither is cleared.
+    expect(form).toMatchObject({ halfWidthFits: false, fullWidthFits: false });
   });
 
   it('fits a title that replaces one of the same length on a full disc (disc-editing: "Replacing a title on a full disc")', () => {
@@ -206,6 +208,21 @@ describe('titleForm', () => {
     ).toBe(0);
     const form = titleForm(full, { kind: 'track', index: 0 }, { halfWidth: 'New', fullWidth: '' });
     expect(form.fits).toBe(true);
+  });
+
+  it('says which of the two titles does not fit', () => {
+    const rename = (halfWidth: string, fullWidth: string) =>
+      titleForm(disc([track(0)]), { kind: 'track', index: 0 }, { halfWidth, fullWidth });
+    expect(rename('New', '夜'.repeat(1000))).toMatchObject({
+      fits: false,
+      halfWidthFits: true,
+      fullWidthFits: false,
+    });
+    expect(rename('x'.repeat(7 * 255), '夜')).toMatchObject({
+      fits: false,
+      halfWidthFits: false,
+      fullWidthFits: true,
+    });
   });
 
   it('counts the stored group entries when a track rename needs more space', () => {

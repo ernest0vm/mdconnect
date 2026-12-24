@@ -56,6 +56,8 @@ export const ja: Messages = {
     connect: '機器を接続',
     connectAnother: '別の機器を接続',
     connecting: '接続中',
+    connected: (device) => `${device} を接続しました。`,
+    disconnected: (device) => `${device} の接続が切れました。`,
     promptAll: 'NetMDまたはHi-MD機器をUSBでつなぎ、接続してください。',
     promptNetMd: 'NetMD機器（またはNetMDモードのHi-MD機器）をUSBでつなぎ、接続してください。',
     toPlay: '再生するには機器を接続してください。',
@@ -457,6 +459,8 @@ export const ja: Messages = {
     listening: (progress) => `${progress} — 聞き取り中`,
     asking: (progress, service) => `${progress} — ${service}に問い合わせ中`,
     stopping: '停止中…',
+    finished: (found, total) =>
+      `聞き取りが終わりました。見つかった曲：${String(total)} 曲中 ${String(found)} 曲。`,
     stoppedTitle: '認識が停止しました',
     notApplied: '新しいタイトルは適用されませんでした。',
     ending: {

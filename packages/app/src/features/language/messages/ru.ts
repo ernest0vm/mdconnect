@@ -62,6 +62,8 @@ export const ru: Messages = {
     connect: 'Подключить устройство',
     connectAnother: 'Подключить другое устройство',
     connecting: 'Подключение',
+    connected: (device) => `${device}: подключено.`,
+    disconnected: (device) => `${device}: отключено.`,
     promptAll: 'Подсоедините устройство NetMD или Hi-MD по USB, затем подключитесь к нему.',
     promptNetMd:
       'Подсоедините устройство NetMD (или Hi-MD в режиме NetMD) по USB, затем подключитесь к нему.',
@@ -518,6 +520,8 @@ export const ru: Messages = {
     listening: (progress) => `${progress} — прослушивание`,
     asking: (progress, service) => `${progress} — запрос в ${service}`,
     stopping: 'Остановка…',
+    finished: (found, total) =>
+      `Прослушивание завершено. Найдено песен: ${String(found)} из ${String(total)}.`,
     stoppedTitle: 'Распознавание остановлено',
     notApplied: 'Новые названия не применены.',
     ending: {

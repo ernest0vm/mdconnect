@@ -57,6 +57,8 @@ export const es419: Messages = {
     connect: 'Conectar dispositivo',
     connectAnother: 'Conectar otro dispositivo',
     connecting: 'Conectando',
+    connected: (device) => `${device} se conectó.`,
+    disconnected: (device) => `${device} se desconectó.`,
     promptAll: 'Conecta un dispositivo NetMD o Hi-MD por USB y luego enlázalo aquí.',
     promptNetMd:
       'Conecta un dispositivo NetMD (o uno Hi-MD en modo NetMD) por USB y luego enlázalo aquí.',
@@ -511,6 +513,8 @@ export const es419: Messages = {
     listening: (progress) => `${progress} — escuchando`,
     asking: (progress, service) => `${progress} — consultando a ${service}`,
     stopping: 'Deteniendo…',
+    finished: (found, total) =>
+      `La escucha terminó. Canciones encontradas: ${String(found)} de ${String(total)}.`,
     stoppedTitle: 'Identificación detenida',
     notApplied: 'Los títulos nuevos no se aplicaron.',
     ending: {

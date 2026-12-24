@@ -32,6 +32,9 @@ export interface TitleForm {
   /** Space left on the disc once these titles are saved. */
   readonly remaining: TitleSpace;
   readonly fits: boolean;
+  /** Which title is too long; neither fits when it can't be told apart. */
+  readonly halfWidthFits: boolean;
+  readonly fullWidthFits: boolean;
   /** A group needs a half-width title; an untitled group could not be renamed or ungrouped. */
   readonly missingTitle: boolean;
 }
@@ -127,6 +130,11 @@ export function titleForm(
   const balance = inDiscTitle
     ? titleSpaceBalance(changedDisc)
     : titleSpaceWithStoredTitle(disc, changedDisc);
+  const roomForHalfWidth = balance.halfWidth >= 0;
+  const roomForFullWidth = balance.fullWidth >= 0;
+  // The balance is an estimate. For edits that rewrite the disc title field (disc and group
+  // titles) the compiled field decides; a track rename does not rewrite it.
+  const fits = roomForHalfWidth && roomForFullWidth && (!inDiscTitle || groupsFit(changedDisc));
   return {
     halfWidth,
     fullWidth,
@@ -136,10 +144,9 @@ export function titleForm(
       halfWidth: Math.max(balance.halfWidth, 0),
       fullWidth: Math.max(balance.fullWidth, 0),
     },
-    // The balance is an estimate. For edits that rewrite the disc title field (disc and group
-    // titles) the compiled field decides; a track rename does not rewrite it.
-    fits:
-      balance.halfWidth >= 0 && balance.fullWidth >= 0 && (!inDiscTitle || groupsFit(changedDisc)),
+    fits,
+    halfWidthFits: fits || (roomForHalfWidth && !roomForFullWidth),
+    fullWidthFits: fits || (roomForFullWidth && !roomForHalfWidth),
     missingTitle: NEEDS_TITLE.has(target.kind) && halfWidth.trim() === '',
   };
 }

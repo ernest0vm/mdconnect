@@ -58,6 +58,8 @@ export const ko: Messages = {
     connect: '기기 연결',
     connectAnother: '다른 기기 연결',
     connecting: '연결 중',
+    connected: (device) => `${device}이(가) 연결되었습니다.`,
+    disconnected: (device) => `${device}의 연결이 끊어졌습니다.`,
     promptAll: 'NetMD 또는 Hi-MD 기기를 USB로 꽂은 다음 연결하세요.',
     promptNetMd: 'NetMD 기기(또는 NetMD 모드의 Hi-MD 기기)를 USB로 꽂은 다음 연결하세요.',
     toPlay: '재생하려면 기기를 연결하세요.',
@@ -449,6 +451,8 @@ export const ko: Messages = {
     listening: (progress) => `${progress} — 듣는 중`,
     asking: (progress, service) => `${progress} — ${service}에 문의 중`,
     stopping: '중지하는 중…',
+    finished: (found, total) =>
+      `듣기가 끝났습니다. 찾은 곡: ${String(total)}곡 중 ${String(found)}곡.`,
     stoppedTitle: '곡 인식 중단됨',
     notApplied: '새 제목이 적용되지 않았습니다.',
     ending: {

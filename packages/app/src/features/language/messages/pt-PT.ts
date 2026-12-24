@@ -57,6 +57,8 @@ export const ptPT: Messages = {
     connect: 'Ligar dispositivo',
     connectAnother: 'Ligar outro dispositivo',
     connecting: 'A ligar',
+    connected: (device) => `${device} ligado.`,
+    disconnected: (device) => `${device} desligado.`,
     promptAll: 'Ligue um dispositivo NetMD ou Hi-MD por USB e, em seguida, escolha-o aqui.',
     promptNetMd:
       'Ligue um dispositivo NetMD (ou um Hi-MD no modo NetMD) por USB e, em seguida, escolha-o aqui.',
@@ -505,6 +507,8 @@ export const ptPT: Messages = {
     listening: (progress) => `${progress} — a escutar`,
     asking: (progress, service) => `${progress} — a consultar ${service}`,
     stopping: 'A parar…',
+    finished: (found, total) =>
+      `A escuta terminou. Músicas encontradas: ${String(found)} de ${String(total)}.`,
     stoppedTitle: 'Identificação interrompida',
     notApplied: 'Os títulos novos não foram aplicados.',
     ending: {

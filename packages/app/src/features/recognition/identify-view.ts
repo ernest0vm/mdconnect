@@ -111,6 +111,11 @@ export function resultLabel(row: IdentifyRow, m: Messages): string {
   }
 }
 
+/** How many tracks have a song by now. */
+export function foundCount(rows: readonly IdentifyRow[]): number {
+  return rows.filter((row) => row.result.kind === 'found').length;
+}
+
 /** The ticked rows still without a new title, which the next listen is for. */
 export function rowsToListen(rows: readonly IdentifyRow[]): IdentifyRow[] {
   return rows.filter(
