@@ -15,5 +15,5 @@ This is a refactor, so its tests describe what the app already does: they pass b
 ## 3. By hand, with a deck and a disc whose content does not matter
 
 - [ ] 3.1 Move a track with the toolbar, then from its menu: it stays selected, and from the menu the focus follows it.
-- [ ] 3.2 Ungroup a group, select its tracks and group them again with a title: the group appears and nothing stays selected.
+- [ ] 3.2 Select two consecutive tracks that are in no group and group them with a title: the group appears and nothing stays selected. Then ungroup it: the focus goes to its first track.
 - [ ] 3.3 Delete one track from its menu, then every track: the focus stays in the track area.

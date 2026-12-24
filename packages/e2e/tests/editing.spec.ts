@@ -113,6 +113,31 @@ test('renames and ungroups a group from its heading', async ({ page }) => {
   await expectAccessible(page);
 });
 
+test('names a new group of consecutive tracks', async ({ page }) => {
+  await selectTrack(page, 3);
+  await selectTrack(page, 5);
+  const group = toolbarButton(page, 'Group');
+  await expect(group).toBeDisabled();
+  await expect(group).toHaveAccessibleDescription('Select consecutive tracks to group them.');
+  await page.getByRole('checkbox', { name: 'Select track 5', exact: true }).uncheck();
+  await selectTrack(page, 4);
+  await group.press('Enter');
+
+  const dialog = page.getByRole('dialog', { name: 'Group 2 tracks' });
+  await expect(dialog.getByRole('textbox', { name: 'Title', exact: true })).toBeFocused();
+  await expect(dialog.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('');
+  await expectAccessible(page);
+  await page.keyboard.press('Escape');
+  await expect(group).toBeFocused();
+
+  await group.press('Enter');
+  await page.keyboard.type('New group');
+  await page.keyboard.press('Enter');
+  await expectRefused(page);
+  await expect(page.getByRole('checkbox', { name: '2 tracks selected' })).toBeVisible();
+  await expectAccessible(page);
+});
+
 test('the menu of a track selects it and gives the focus back to its row', async ({ page }) => {
   await selectTrack(page, 5);
   await trackRow(page, 2).press('Shift+F10');
