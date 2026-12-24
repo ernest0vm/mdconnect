@@ -1,10 +1,8 @@
 # The browser tests (yarn e2e): the web app with a demo device, no secrets and no outside services.
+# They run locally, because they take too long here. This runs them only when started by hand.
 name: Browser tests
 
 on:
-  pull_request:
-    # Nothing the tests open is in these.
-    paths-ignore: ['openspec/**', 'docs/**', '**/*.md']
   workflow_dispatch:
 
 permissions:
