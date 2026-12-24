@@ -27,7 +27,7 @@ Hi-MD mode is not supported yet. Most testing so far was on macOS; [docs/platfor
 
 ## Download
 
-- **Web app:** open <https://mdconnect.vercel.app> in Google Chrome, Microsoft Edge, Opera or another Chromium-based browser. Firefox and Safari do not support WebUSB. Deployment is described in [docs/deployment.md](docs/deployment.md). The web app supports NetMD devices, including Hi-MD devices switched to NetMD mode.
+- **Web app:** offline for now (see [Sponsors](#sponsors)); use the desktop app meanwhile. When it is back, open <https://mdconnect.vercel.app> in Google Chrome, Microsoft Edge, Opera or another Chromium-based browser. Firefox and Safari do not support WebUSB. Deployment is described in [docs/deployment.md](docs/deployment.md). The web app supports NetMD devices, including Hi-MD devices switched to NetMD mode.
 - **Desktop app:** get the installer from [GitHub Releases](https://github.com/ernest0vm/mdconnect/releases):
 
   | Your computer               | File                                                                                        |
@@ -53,6 +53,18 @@ Reading, editing, playing and recording stay between the app and the deck. Four 
 | MusicBrainz               | Searching songs by name                  | The text you search for                         |
 
 The built-in encoder works offline and needs none of them.
+
+## Sponsors
+
+mdconnect is a free, open source, non-profit project without ads. It still has costs, and sponsors help pay for:
+
+- **Bringing the web app back:** <https://mdconnect.vercel.app> is offline because the project used up its free Vercel plan (Hobby). It needs hosting with more room.
+- **A domain name** of its own.
+- **A Claude subscription:** the AI assistant used to develop and maintain the project.
+
+Anything beyond that goes to making the infrastructure sturdier. The desktop app doesn't depend on the web app and keeps working.
+
+You can help through [GitHub Sponsors](https://github.com/sponsors/ernest0vm) or [PayPal](https://paypal.me/ernest0vm). Sponsoring is optional: every feature stays free for everyone.
 
 ## Credits and license
 
