@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { expectAccessible } from '../src/accessible';
+import { announcements, collectAnnouncements } from '../src/announcements';
 import { connectDemo, expect, selectTrack, test } from '../src/test';
 
 // Chromium plays a tone as the audio input.
@@ -41,6 +42,23 @@ test('a title that was typed leaves nothing to listen for', async ({ page }) => 
   const dialog = await openListening(page);
   await dialog.getByRole('textbox', { name: 'New title for track 1' }).fill('Dawn');
   await expect(dialog.getByRole('button', { name: /remaining by listening$/ })).toBeDisabled();
+});
+
+test('a title typed before the user agrees is kept and not listened for', async ({ page }) => {
+  await collectAnnouncements(page);
+  const dialog = await openListening(page);
+  const title = dialog.getByRole('textbox', { name: 'New title for track 1' });
+  await listenButton(dialog).press('Enter');
+  await title.fill('Dawn');
+  await dialog.getByRole('button', { name: 'Agree and continue' }).press('Enter');
+  await expect(dialog.getByRole('group', { name: 'Send data to AcoustID?' })).toBeHidden();
+  const listen = dialog.getByRole('button', { name: /remaining by listening$/ });
+  await expect(listen).toBeDisabled();
+  await expect(listen).toBeFocused();
+  await expect(title).toHaveValue('Dawn');
+  await expect(title).toBeEnabled();
+  await expect(dialog.getByRole('alert')).toBeHidden();
+  expect(await announcements(page)).not.toContain('Starting…');
 });
 
 test('while it listens the dialog stays open, and Cancel stops it', async ({ page }) => {

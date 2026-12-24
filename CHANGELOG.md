@@ -14,6 +14,7 @@ All notable changes to mdconnect are listed here, newest first. The format follo
 - Add tracks: the labels on files that are already encoded or will be skipped are easier to read in the light theme.
 - Keyboard: the focus stays in the track area when the selection changes while every track is being deleted.
 - A blank disc says why it can't be renamed.
+- Identify uses the titles and the search text as they are when you agree to send data, not as they were when it asked.
 
 ## [0.1.0] - 2026-12-23
 
