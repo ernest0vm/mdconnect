@@ -145,6 +145,48 @@ test('two tracks can be searched for at once', async ({ page }) => {
   await expect(dialog.getByRole('button', { name: 'Dawn — New Order' })).toBeVisible();
 });
 
+test('a search uses the text as it is when the user agrees', async ({ page }) => {
+  const searches: string[] = [];
+  await answerSearches(page, async (route, text) => {
+    searches.push(text);
+    await foundSong(route, text);
+  });
+  const dialog = await openSearch(page, 1);
+  await search(dialog, 1, 'Dawn');
+  await searchText(dialog, 1).fill('Dusk');
+  await agree(dialog).click();
+  await expect(dialog.getByRole('button', { name: 'Dusk — New Order' })).toBeVisible();
+  expect(searches).toEqual(['Dusk']);
+});
+
+test('a search whose text was cleared before the user agrees sends nothing', async ({ page }) => {
+  const dialog = await openSearch(page, 1);
+  await search(dialog, 1, 'Dawn');
+  await searchText(dialog, 1).fill('');
+  await agree(dialog).click();
+  await expect(agree(dialog)).toBeHidden();
+  await expect(searchText(dialog, 1)).toBeFocused();
+  await expect(dialog.getByText('Searching…')).toBeHidden();
+});
+
+test('the user cannot agree while the titles are being saved', async ({ page }) => {
+  const dialog = await openSearch(page, 1);
+  await search(dialog, 1, 'Dawn');
+  await newTitle(dialog, 1).fill('Mine');
+  await expect(agree(dialog)).toBeEnabled();
+  // The demo device refuses the titles at once, so the page itself notes that the button was off.
+  await agree(dialog).evaluate((button) => {
+    new MutationObserver(() => {
+      if (button.matches(':disabled')) document.body.dataset.agreeWasOff = 'true';
+    }).observe(button, { attributeFilter: ['disabled'] });
+  });
+  await dialog.getByRole('button', { name: 'Apply new titles' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Change not saved');
+  await expect(page.locator('body')).toHaveAttribute('data-agree-was-off', 'true');
+  await expect(agree(dialog)).toBeEnabled();
+  await expectAccessible(page);
+});
+
 test('says that a search failed', async ({ page }) => {
   await answerSearches(page, (route) => route.abort());
   const dialog = await openSearch(page, 1);
