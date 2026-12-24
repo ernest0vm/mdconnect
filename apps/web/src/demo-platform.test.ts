@@ -1,7 +1,7 @@
 import type { Platform, PlatformUsb } from '@mdconnect/app';
 import { describe, expect, it } from 'vitest';
 
-import { demoRequested, withDemoDevice } from './demo-platform';
+import { demoDisc, demoRequested, withDemoDevice } from './demo-platform';
 
 describe('demoRequested', () => {
   it('is on only when the URL has ?demo', () => {
@@ -9,6 +9,15 @@ describe('demoRequested', () => {
     expect(demoRequested('?x=1&demo=1')).toBe(true);
     expect(demoRequested('')).toBe(false);
     expect(demoRequested('?demonstration')).toBe(false);
+  });
+});
+
+describe('demoDisc', () => {
+  it('is the recorded disc unless the URL names another', () => {
+    expect(demoDisc('?demo')).toBe('grouped');
+    expect(demoDisc('?demo=1')).toBe('grouped');
+    expect(demoDisc('?demo=blank')).toBe('blank');
+    expect(demoDisc('?x=1&demo=erasable')).toBe('erasable');
   });
 });
 

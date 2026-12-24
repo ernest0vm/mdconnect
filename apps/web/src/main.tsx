@@ -21,7 +21,7 @@ async function platformForThisPage() {
   if (import.meta.env.DEV) {
     const demo = await import('./demo-platform');
     if (demo.demoRequested(window.location.search)) {
-      return demo.withDemoDevice(platform);
+      return demo.withDemoDevice(platform, demo.demoDisc(window.location.search));
     }
   }
   return platform;

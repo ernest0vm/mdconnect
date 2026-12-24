@@ -27,15 +27,18 @@ export const test = base.extend<{ guard: undefined }>({
 
 export { expect } from '@playwright/test';
 
+/** The discs the demo device can hold, besides the recorded one (`packages/netmd/src/demo.ts`). */
+export type DemoDisc = 'erasable' | 'blank';
+
 /** Opens the app with the demo device plugged in but not connected. */
-export async function openApp(page: Page): Promise<void> {
-  await page.goto('/?demo');
+export async function openApp(page: Page, disc?: DemoDisc): Promise<void> {
+  await page.goto(disc === undefined ? '/?demo' : `/?demo=${disc}`);
   await expect(page.getByRole('button', { name: 'Connect device' })).toBeVisible();
 }
 
 /** Opens the app and connects the demo device, a 60-track disc in three groups. */
-export async function connectDemo(page: Page): Promise<void> {
-  await openApp(page);
+export async function connectDemo(page: Page, disc?: 'erasable'): Promise<void> {
+  await openApp(page, disc);
   await page.getByRole('button', { name: 'Connect device' }).click();
   await expect(trackRow(page, 60)).toBeAttached();
 }
