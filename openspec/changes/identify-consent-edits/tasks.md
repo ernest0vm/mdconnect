@@ -7,4 +7,4 @@
 
 ## 2. By hand, with a deck
 
-- [ ] 2.1 Withdraw the consent to AcoustID in Settings and select two tracks. Press "Identify by listening", type a title for the first track, and agree: only the second track plays, and the typed title stays.
+- [ ] 2.1 Withdraw the consent to AcoustID in Settings, select two tracks and open Identify. Choose AcoustID, press "Identify by listening", type a title for the first track, and agree: only the second track plays, and the typed title stays.
