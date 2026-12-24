@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the automatic tests of the web app in a real browser: what they cover, how they check accessibility and contrast, and when they run on GitHub.
+Defines the automatic tests of the web app in a real browser: what they cover, how they check accessibility and contrast, and when they run.
 
 ## Requirements
 
@@ -50,12 +50,22 @@ The suite SHALL open the production build of the web app with the headers Vercel
 
 ### Requirement: When the suite runs
 
-GitHub SHALL run the suite on each pull request that changes more than documentation or planning files, and SHALL keep the report of a failed run.
+Contributors SHALL run the suite on their own computer before opening a pull request that changes an app or a package in more than its Markdown files, and again after each push that does. GitHub SHALL run it only when someone starts it by hand, and SHALL keep the report of a failed run.
+
+#### Scenario: Pull request
+
+- **WHEN** a pull request is opened or gets a new commit
+- **THEN** GitHub does not run the suite
 
 #### Scenario: Documentation only
 
 - **WHEN** a pull request changes only Markdown files
-- **THEN** the suite does not run
+- **THEN** the suite does not need to run
+
+#### Scenario: Started by hand
+
+- **WHEN** a maintainer starts the workflow on a branch
+- **THEN** GitHub runs the suite on that branch
 
 #### Scenario: Failed run
 
