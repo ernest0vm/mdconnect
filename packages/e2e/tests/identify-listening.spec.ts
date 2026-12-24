@@ -14,10 +14,12 @@ test.use({
 async function openListening(page: Page): Promise<Locator> {
   await connectDemo(page);
   await selectTrack(page, 1);
+  await expectAccessible(page);
   await page.getByRole('button', { name: 'Identify', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Identify track' });
   await dialog.getByRole('radio', { name: 'AcoustID' }).check();
   await expect(listenButton(dialog)).toBeEnabled();
+  await expectAccessible(page);
   return dialog;
 }
 

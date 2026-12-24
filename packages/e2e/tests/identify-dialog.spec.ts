@@ -8,9 +8,11 @@ import { connectDemo, expect, selectTrack, test } from '../src/test';
 async function openSearch(page: Page, ...tracks: number[]): Promise<Locator> {
   await connectDemo(page);
   for (const track of tracks) await selectTrack(page, track);
+  await expectAccessible(page);
   await page.getByRole('button', { name: 'Identify', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: /^Identify/ });
   await dialog.getByRole('radio', { name: 'Search by name' }).check();
+  await expectAccessible(page);
   return dialog;
 }
 
@@ -25,13 +27,21 @@ async function search(dialog: Locator, track: number, text: string): Promise<voi
   await searchText(dialog, track).press('Enter');
 }
 
+/** An answer that waits until the test lets it go. */
+function heldAnswer(): { readonly released: Promise<void>; readonly release: () => void } {
+  let release: () => void = () => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { released, release };
+}
+
 const agree = (dialog: Locator) => dialog.getByRole('button', { name: 'Agree and continue' });
 
 test('Shazam says why the web app cannot use it', async ({ page }) => {
   const dialog = await openSearch(page, 1);
   await expect(dialog.getByRole('radio', { name: 'Shazam' })).toBeDisabled();
   await expect(dialog.getByText('Shazam works only in the desktop app.')).toBeVisible();
-  await expectAccessible(page);
 });
 
 test('typing in a row keeps the focus and what was typed', async ({ page }) => {
@@ -116,12 +126,10 @@ test('an unavailable action says why', async ({ page }) => {
 });
 
 test('two tracks can be searched for at once', async ({ page }) => {
-  let answerFirst: () => void = () => undefined;
-  const firstMayAnswer = new Promise<void>((resolve) => {
-    answerFirst = resolve;
-  });
+  const dawn = heldAnswer();
+  const dusk = heldAnswer();
   await answerSearches(page, async (route, text) => {
-    if (text.includes('Dawn')) await firstMayAnswer;
+    await (text === 'Dawn' ? dawn : dusk).released;
     await foundSong(route, text);
   });
   const dialog = await openSearch(page, 1, 2);
@@ -130,9 +138,11 @@ test('two tracks can be searched for at once', async ({ page }) => {
   await expect(dialog.getByText('Searching…')).toBeVisible();
   await search(dialog, 2, 'Dusk');
   await expect(dialog.getByText('Searching…')).toHaveCount(2);
-  answerFirst();
-  await expect(dialog.getByRole('button', { name: 'Dawn — New Order' })).toBeVisible();
+  dusk.release();
   await expect(dialog.getByRole('button', { name: 'Dusk — New Order' })).toBeVisible();
+  await expect(dialog.getByText('Searching…')).toHaveCount(1);
+  dawn.release();
+  await expect(dialog.getByRole('button', { name: 'Dawn — New Order' })).toBeVisible();
 });
 
 test('says that a search failed', async ({ page }) => {
