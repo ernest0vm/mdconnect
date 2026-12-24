@@ -1,5 +1,11 @@
 import type { Platform, UsbDeviceHandle } from '@mdconnect/app';
-import { DEMO_PRODUCT_ID, DEMO_VENDOR_ID, demoDevice } from '@mdconnect/netmd/demo';
+import {
+  DEMO_DISCS,
+  DEMO_PRODUCT_ID,
+  DEMO_VENDOR_ID,
+  demoDevice,
+  type DemoDisc,
+} from '@mdconnect/netmd/demo';
 
 /**
  * Whether the URL asks for the demo device with `?demo`. Callers only load this module in
@@ -9,12 +15,18 @@ export function demoRequested(search: string): boolean {
   return new URLSearchParams(search).has('demo');
 }
 
+/** The disc in the demo device: `?demo=erasable` or `?demo=blank`, and the recorded one otherwise. */
+export function demoDisc(search: string): DemoDisc {
+  const asked = new URLSearchParams(search).get('demo');
+  return DEMO_DISCS.find((disc) => disc === asked) ?? 'grouped';
+}
+
 /**
  * The browser platform with the chooser answered by a demo MZ-NE410 that replays a recorded disc.
- * Edits are rejected, as the recording holds no replies for them.
+ * Edits are rejected, as the recording holds no replies for them, except deletions on `erasable`.
  */
-export function withDemoDevice(platform: Platform): Platform {
-  const device = demoDevice();
+export function withDemoDevice(platform: Platform, disc?: DemoDisc): Platform {
+  const device = demoDevice(disc);
   const handle: UsbDeviceHandle = {
     vendorId: DEMO_VENDOR_ID,
     productId: DEMO_PRODUCT_ID,

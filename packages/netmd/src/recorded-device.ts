@@ -37,6 +37,11 @@ const fromHex = (hex: string) =>
 export interface RecordedDeviceOptions {
   /** Accept uploads with synthetic replies (see demo-upload.ts), appending after this many tracks. */
   readonly uploadsAfterTrack?: number;
+  /**
+   * The reply (status byte included) that replaces the recorded one, or undefined to keep it.
+   * Commands and replies are lowercase hex.
+   */
+  readonly override?: (command: string) => string | undefined;
 }
 
 export function recordedDevice(
@@ -71,7 +76,10 @@ export function recordedDevice(
       if (setup.request === REQUEST_SEND) {
         const sent = toHex(data);
         pending = fromHex(
-          replies.get(sent) ?? uploads?.reply(sent) ?? STATUS_REJECTED + sent.slice(2),
+          options.override?.(sent) ??
+            replies.get(sent) ??
+            uploads?.reply(sent) ??
+            STATUS_REJECTED + sent.slice(2),
         );
       }
       return Promise.resolve({ status: 'ok' });
