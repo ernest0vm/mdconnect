@@ -87,12 +87,13 @@ export function ConvertRow({
           />
         </div>
       )}
-      <p className="ms-8 flex flex-wrap items-center gap-2 text-xs opacity-80">
-        <bdi className="[overflow-wrap:anywhere]">{item.file.name}</bdi>
+      {/* The badges are not faded: they would not have enough contrast. */}
+      <p className="ms-8 flex flex-wrap items-center gap-2 text-xs">
+        <bdi className="[overflow-wrap:anywhere] opacity-80">{item.file.name}</bdi>
         {item.durationSeconds !== null && item.problem === null && (
-          <span>{formatSeconds(item.durationSeconds)}</span>
+          <span className="opacity-80">{formatSeconds(item.durationSeconds)}</span>
         )}
-        {item.durationSeconds === null && <span>{m.upload.reading}</span>}
+        {item.durationSeconds === null && <span className="opacity-80">{m.upload.reading}</span>}
         {item.atrac !== null && (
           <GlassBadge tone="blue">{m.upload.already(modeLabel(item.atrac, m))}</GlassBadge>
         )}

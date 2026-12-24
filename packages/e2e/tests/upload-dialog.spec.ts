@@ -199,6 +199,7 @@ test('a file that cannot be uploaded says why and does not count', async ({ page
   await expect(row(dialog, 1)).toContainText('Will be skipped: it could not be decoded');
   await expect(row(dialog, 2)).not.toContainText('Will be skipped');
   await expect(upload(dialog)).toBeEnabled();
+  await expectAccessible(page);
 
   await dialog.getByRole('button', { name: 'Remove track 2' }).click();
   const nothing = upload(dialog, '0 tracks');
@@ -271,6 +272,7 @@ test('the question follows the list of files', async ({ page }) => {
   await connectDemo(page);
   const dialog = await addTracks(page, song('ready.wav', lp2Wav()), song('a.wav'), song('b.wav'));
   await expect(row(dialog, 1)).toContainText('Already LP2');
+  await expectAccessible(page);
   await chooseOnline(dialog);
   await upload(dialog, '3 tracks').click();
   // A file that is already encoded is not sent.
