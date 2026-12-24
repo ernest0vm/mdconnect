@@ -50,7 +50,7 @@ The suite SHALL open the production build of the web app with the headers Vercel
 
 ### Requirement: When the suite runs
 
-Contributors SHALL run the suite on their own computer before opening a pull request that changes an app or a package, and again after each push that changes one. GitHub SHALL run it only when someone starts it by hand, and SHALL keep the report of a failed run.
+Contributors SHALL run the suite on their own computer before opening a pull request that changes an app or a package in more than its Markdown files, and again after each push that does. GitHub SHALL run it only when someone starts it by hand, and SHALL keep the report of a failed run.
 
 #### Scenario: Pull request
 
